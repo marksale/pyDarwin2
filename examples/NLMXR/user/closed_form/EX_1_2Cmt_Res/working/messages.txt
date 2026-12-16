@@ -1,0 +1,40 @@
+[09:01:43] Model run priority is below_normal
+[09:01:43] Using darwin.MemoryModelCache
+[09:01:43] Writing intermediate output to C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/output\results.csv
+[09:01:43] Models will be saved in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/working\models.json
+[09:01:43] Template file found at template.txt
+[09:01:43] Tokens file found at tokens.json
+[09:01:43] Algorithm: EX
+[09:01:43] Engine: NLMXR
+[09:01:43] random_seed: 17844958
+[09:01:43] use_effect_limit: False
+[09:01:43] Project dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res
+[09:01:43] Data dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res
+[09:01:43] Project working dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/working
+[09:01:43] Project temp dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run
+[09:01:43] Project output dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/output
+[09:01:43] Key models dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/working\key_models
+[09:01:43] Search space size: 6
+[09:01:43] nlmixr2 is installed
+[09:01:43] Search start time: Wed Dec 16 09:01:43 2026
+[09:01:43] Not using Post Run R code
+[09:01:43] Not using Post Run Python code
+[09:01:43] Checking files in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res\run\0\2
+[09:01:43] Data set # 1 was found: C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Res/data.csv
+[09:02:17] Iteration =     0, Model     2,           Done,    fitness =   -25.150,  message = No important warnings
+[09:02:17] Iteration =     0, Model     1,           Done,    fitness =    65.674,  message = No important warnings, error = last objective function was not at minim
+[09:02:17] Iteration =     0, Model     3,           Done,    fitness =   162.887,  message = No important warnings, error = last objective function was not at minim
+[09:02:19] Iteration =     0, Model     4,           Done,    fitness =    72.947,  message = No important warnings
+[09:02:42] Iteration =     0, Model     5,           Done,    fitness =   161.516,  message = No important warnings, error = last objective function was not at minim
+[09:02:43] Iteration =     0, Model     6,           Done,    fitness =    69.124,  message = No important warnings
+[09:02:43] Current Best fitness = -25.149600000000007
+[09:02:43] Final output from best model is in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/output\FinalResultFile.out
+[09:02:43] Number of considered models: 6
+[09:02:43] Number of models that were run during the search: 6
+[09:02:43] Number of unique models to best model: 1
+[09:02:43] Time to best model: 0.6 minutes
+[09:02:43] Best overall fitness: -25.149600, iteration 0, model 2
+[09:02:43] Elapsed time: 1.0 minutes 
+
+[09:02:43] Search end time: Wed Dec 16 09:02:43 2026
+

@@ -1,0 +1,7 @@
+{
+	"algorithm":"EXHAUSTIVE",
+	"exhaustive_batch_size": 100,
+	"num_parallel": 4,
+
+	"nmfe_path": "c:/nm741/util/nmfe74.bat"
+}

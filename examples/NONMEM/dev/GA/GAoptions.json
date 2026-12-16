@@ -1,0 +1,25 @@
+{
+	"algorithm":"GA",
+
+	"random_seed": 11,
+	"population_size": 10,
+	"num_parallel": 4,
+	"num_generations": 6,
+
+	"downhill_period": 5,
+	"num_niches": 2,
+	"niche_radius": 2,
+	"local_2_bit_search": true,
+	"final_downhill_search": true,
+
+	"nmfe_path": "c:/nm75g64/util/nmfe75.bat",
+
+    "postprocess": {
+		"use_r": true,
+	    "r_timeout": 30,
+		"post_run_r_code": "{project_dir}/simplefunc.r",
+		"rscript_path": "C:/Program Files/R/R-4.0.2/bin/Rscript.exe",
+		"use_python": true,
+		"post_run_python_code": "{project_dir}/../simplefunc_common.py"
+	}
+}

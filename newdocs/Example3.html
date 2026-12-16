@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="pandoc" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style type="text/css">
+@font-face {
+font-family: octicons-link;
+src: url(data:font/woff;charset=utf-8;base64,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) format('woff');
+}
+body {
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+color: #333;
+font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, freesans, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+font-size: 16px;
+line-height: 1.6;
+word-wrap: break-word;
+}
+a {
+background-color: transparent;
+}
+a:active,
+a:hover {
+outline: 0;
+}
+strong {
+font-weight: bold;
+}
+h1 {
+font-size: 2em;
+margin: 0.67em 0;
+}
+img {
+border: 0;
+}
+hr {
+box-sizing: content-box;
+height: 0;
+}
+pre {
+overflow: auto;
+}
+code,
+kbd,
+pre {
+font-family: monospace, monospace;
+font-size: 1em;
+}
+input {
+color: inherit;
+font: inherit;
+margin: 0;
+}
+html input[disabled] {
+cursor: default;
+}
+input {
+line-height: normal;
+}
+input[type="checkbox"] {
+box-sizing: border-box;
+padding: 0;
+}
+table {
+border-collapse: collapse;
+border-spacing: 0;
+}
+td,
+th {
+padding: 0;
+}
+* {
+box-sizing: border-box;
+}
+input {
+font: 13px / 1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+a {
+color: #4078c0;
+text-decoration: none;
+}
+a:hover,
+a:active {
+text-decoration: underline;
+}
+hr {
+height: 0;
+margin: 15px 0;
+overflow: hidden;
+background: transparent;
+border: 0;
+border-bottom: 1px solid #ddd;
+}
+hr:before {
+display: table;
+content: "";
+}
+hr:after {
+display: table;
+clear: both;
+content: "";
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 15px;
+margin-bottom: 15px;
+line-height: 1.1;
+}
+h1 {
+font-size: 30px;
+}
+h2 {
+font-size: 21px;
+}
+h3 {
+font-size: 16px;
+}
+h4 {
+font-size: 14px;
+}
+h5 {
+font-size: 12px;
+}
+h6 {
+font-size: 11px;
+}
+blockquote {
+margin: 0;
+}
+ul,
+ol {
+padding: 0;
+margin-top: 0;
+margin-bottom: 0;
+}
+ol ol,
+ul ol {
+list-style-type: lower-roman;
+}
+ul ul ol,
+ul ol ol,
+ol ul ol,
+ol ol ol {
+list-style-type: lower-alpha;
+}
+dd {
+margin-left: 0;
+}
+code {
+font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+font-size: 12px;
+}
+pre {
+margin-top: 0;
+margin-bottom: 0;
+font: 12px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+.select::-ms-expand {
+opacity: 0;
+}
+.octicon {
+font: normal normal normal 16px/1 octicons-link;
+display: inline-block;
+text-decoration: none;
+text-rendering: auto;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+.octicon-link:before {
+content: '\f05c';
+}
+.markdown-body:before {
+display: table;
+content: "";
+}
+.markdown-body:after {
+display: table;
+clear: both;
+content: "";
+}
+.markdown-body>*:first-child {
+margin-top: 0 !important;
+}
+.markdown-body>*:last-child {
+margin-bottom: 0 !important;
+}
+a:not([href]) {
+color: inherit;
+text-decoration: none;
+}
+.anchor {
+display: inline-block;
+padding-right: 2px;
+margin-left: -18px;
+}
+.anchor:focus {
+outline: none;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 1em;
+margin-bottom: 16px;
+font-weight: bold;
+line-height: 1.4;
+}
+h1 .octicon-link,
+h2 .octicon-link,
+h3 .octicon-link,
+h4 .octicon-link,
+h5 .octicon-link,
+h6 .octicon-link {
+color: #000;
+vertical-align: middle;
+visibility: hidden;
+}
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+text-decoration: none;
+}
+h1:hover .anchor .octicon-link,
+h2:hover .anchor .octicon-link,
+h3:hover .anchor .octicon-link,
+h4:hover .anchor .octicon-link,
+h5:hover .anchor .octicon-link,
+h6:hover .anchor .octicon-link {
+visibility: visible;
+}
+h1 {
+padding-bottom: 0.3em;
+font-size: 2.25em;
+line-height: 1.2;
+border-bottom: 1px solid #eee;
+}
+h1 .anchor {
+line-height: 1;
+}
+h2 {
+padding-bottom: 0.3em;
+font-size: 1.75em;
+line-height: 1.225;
+border-bottom: 1px solid #eee;
+}
+h2 .anchor {
+line-height: 1;
+}
+h3 {
+font-size: 1.5em;
+line-height: 1.43;
+}
+h3 .anchor {
+line-height: 1.2;
+}
+h4 {
+font-size: 1.25em;
+}
+h4 .anchor {
+line-height: 1.2;
+}
+h5 {
+font-size: 1em;
+}
+h5 .anchor {
+line-height: 1.1;
+}
+h6 {
+font-size: 1em;
+color: #777;
+}
+h6 .anchor {
+line-height: 1.1;
+}
+p,
+blockquote,
+ul,
+ol,
+dl,
+table,
+pre {
+margin-top: 0;
+margin-bottom: 16px;
+}
+hr {
+height: 4px;
+padding: 0;
+margin: 16px 0;
+background-color: #e7e7e7;
+border: 0 none;
+}
+ul,
+ol {
+padding-left: 2em;
+}
+ul ul,
+ul ol,
+ol ol,
+ol ul {
+margin-top: 0;
+margin-bottom: 0;
+}
+li>p {
+margin-top: 16px;
+}
+dl {
+padding: 0;
+}
+dl dt {
+padding: 0;
+margin-top: 16px;
+font-size: 1em;
+font-style: italic;
+font-weight: bold;
+}
+dl dd {
+padding: 0 16px;
+margin-bottom: 16px;
+}
+blockquote {
+padding: 0 15px;
+color: #777;
+border-left: 4px solid #ddd;
+}
+blockquote>:first-child {
+margin-top: 0;
+}
+blockquote>:last-child {
+margin-bottom: 0;
+}
+table {
+display: block;
+width: 100%;
+overflow: auto;
+word-break: normal;
+word-break: keep-all;
+}
+table th {
+font-weight: bold;
+}
+table th,
+table td {
+padding: 6px 13px;
+border: 1px solid #ddd;
+}
+table tr {
+background-color: #fff;
+border-top: 1px solid #ccc;
+}
+table tr:nth-child(2n) {
+background-color: #f8f8f8;
+}
+img {
+max-width: 100%;
+box-sizing: content-box;
+background-color: #fff;
+}
+code {
+padding: 0;
+padding-top: 0.2em;
+padding-bottom: 0.2em;
+margin: 0;
+font-size: 85%;
+background-color: rgba(0,0,0,0.04);
+border-radius: 3px;
+}
+code:before,
+code:after {
+letter-spacing: -0.2em;
+content: "\00a0";
+}
+pre>code {
+padding: 0;
+margin: 0;
+font-size: 100%;
+word-break: normal;
+white-space: pre;
+background: transparent;
+border: 0;
+}
+.highlight {
+margin-bottom: 16px;
+}
+.highlight pre,
+pre {
+padding: 16px;
+overflow: auto;
+font-size: 85%;
+line-height: 1.45;
+background-color: #f7f7f7;
+border-radius: 3px;
+}
+.highlight pre {
+margin-bottom: 0;
+word-break: normal;
+}
+pre {
+word-wrap: normal;
+}
+pre code {
+display: inline;
+max-width: initial;
+padding: 0;
+margin: 0;
+overflow: initial;
+line-height: inherit;
+word-wrap: normal;
+background-color: transparent;
+border: 0;
+}
+pre code:before,
+pre code:after {
+content: normal;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font-size: 11px;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.pl-c {
+color: #969896;
+}
+.pl-c1,
+.pl-s .pl-v {
+color: #0086b3;
+}
+.pl-e,
+.pl-en {
+color: #795da3;
+}
+.pl-s .pl-s1,
+.pl-smi {
+color: #333;
+}
+.pl-ent {
+color: #63a35c;
+}
+.pl-k {
+color: #a71d5d;
+}
+.pl-pds,
+.pl-s,
+.pl-s .pl-pse .pl-s1,
+.pl-sr,
+.pl-sr .pl-cce,
+.pl-sr .pl-sra,
+.pl-sr .pl-sre {
+color: #183691;
+}
+.pl-v {
+color: #ed6a43;
+}
+.pl-id {
+color: #b52a1d;
+}
+.pl-ii {
+background-color: #b52a1d;
+color: #f8f8f8;
+}
+.pl-sr .pl-cce {
+color: #63a35c;
+font-weight: bold;
+}
+.pl-ml {
+color: #693a17;
+}
+.pl-mh,
+.pl-mh .pl-en,
+.pl-ms {
+color: #1d3e81;
+font-weight: bold;
+}
+.pl-mq {
+color: #008080;
+}
+.pl-mi {
+color: #333;
+font-style: italic;
+}
+.pl-mb {
+color: #333;
+font-weight: bold;
+}
+.pl-md {
+background-color: #ffecec;
+color: #bd2c00;
+}
+.pl-mi1 {
+background-color: #eaffea;
+color: #55a532;
+}
+.pl-mdr {
+color: #795da3;
+font-weight: bold;
+}
+.pl-mo {
+color: #1d3e81;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font: 11px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.task-list-item {
+list-style-type: none;
+}
+.task-list-item+.task-list-item {
+margin-top: 3px;
+}
+.task-list-item input {
+margin: 0 0.35em 0.25em -1.6em;
+vertical-align: middle;
+}
+:checked+.radio-label {
+z-index: 1;
+position: relative;
+border-color: #4078c0;
+}
+.sourceLine {
+display: inline-block;
+}
+code .kw { color: #000000; }
+code .dt { color: #ed6a43; }
+code .dv { color: #009999; }
+code .bn { color: #009999; }
+code .fl { color: #009999; }
+code .ch { color: #009999; }
+code .st { color: #183691; }
+code .co { color: #969896; }
+code .ot { color: #0086b3; }
+code .al { color: #a61717; }
+code .fu { color: #63a35c; }
+code .er { color: #a61717; background-color: #e3d2d2; }
+code .wa { color: #000000; }
+code .cn { color: #008080; }
+code .sc { color: #008080; }
+code .vs { color: #183691; }
+code .ss { color: #183691; }
+code .im { color: #000000; }
+code .va {color: #008080; }
+code .cf { color: #000000; }
+code .op { color: #000000; }
+code .bu { color: #000000; }
+code .ex { color: #000000; }
+code .pp { color: #999999; }
+code .at { color: #008080; }
+code .do { color: #969896; }
+code .an { color: #008080; }
+code .cv { color: #008080; }
+code .in { color: #008080; }
+</style>
+<style>
+body {
+box-sizing: border-box;
+min-width: 200px;
+max-width: 980px;
+margin: 0 auto;
+padding: 45px;
+padding-top: 0px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<h1 id="example3-pk-model-ode-model">Example3: PK Model, ODE model</h1>
+<h1 id="example-3-pk-model-ode-model">Example 3: PK Model, ODE
+model</h1>
+<p>Example 3 is quite different from the two previous examples. First,
+it is an ODE model, using ADVAN13. Second, different models in the
+search space required different data sets. Therefore, there is a token
+in the $DATA record. Next, urine PK is included in the model. Finally,
+this example involves Michaelis-Menten, whereas the previous examples
+were linear. The token groups/set are quite complex.</p>
+<p>While the search space is small (324 models), we&#39;ll perform an
+exhaustive search. Because of the complexity of the model and the ODE
+solution, model run times are long. For faster search, the FO method is
+used.</p>
+<h2 id="the-template-file">The Template file</h2>
+<pre><code>$PROBLEM ORAL BOLUS WITH PLASMA AND URINE OBSERVATIONS  
+ ; 
+ ; NUMBER OF COMPARTMENTS        : 1 OR 2 OR 3
+ ; 
+ ; ABSORPTION                    : ZERO-ORDER OR FIRST-ORDER OR ZERO-ORDER FOLLOWED BY FIRST-ORDER
+ ; 
+ ; ELIMINATION                   : FIRST-ORDER OR MICHAELIS-MENTEN
+ ; 
+ ; BIOAVAILABLITY                : EITHER 1 OR BETWEEN 0 AND 1 (ASSOCIATED IIV IS ALSO SEARCHED)
+ ;
+ ; RESIDUAL ERROR FOR PLASMA OBS : PROPORTIONAL OR COMBINED
+ ; RESIDUAL ERROR FOR URINE OBS  : ADDITIVE OR PROPORTIONAL OR COMBINED 
+
+
+; ====================================================================================================
+; DATA
+; ====================================================================================================          
+
+$INPUT       ID TIME AMT CMT {ODE[1]} DV DVID EVID MDV 
+$DATA      {data_dir}/{ODE[2]} IGNORE=@
+
+
+; ====================================================================================================
+; SUBROUTINE
+; ====================================================================================================          
+$SUBROUTINE ADVAN13 TOL = 6
+
+$MODEL
+NCOMP = {ODE[3]}
+COMP = (URINE)
+
+
+; ===================================================================================================
+; STRUCTURAL PARAMETERS 
+; ===================================================================================================
+$PK      
+
+{ODE[4]}
+
+{BIOAVAIL[1]}
+
+; ====================================================================================================
+; INITIAL VALUES FOR FIXED EFFECTS
+; ====================================================================================================
+$THETA  
+
+{ODE[5]} 
+{BIOAVAIL[2]}  
+
+
+; ====================================================================================================
+; INITIAL VALUES FOR OMEGA
+; ====================================================================================================
+$OMEGA 
+
+{ODE[6]}
+{BIOAVAIL[3]}
+
+
+; ====================================================================================================
+; ODE MODEL 
+; ====================================================================================================
+$DES
+
+{ODE[7]}
+
+
+; ===================================================================================================
+; RESIDUAL ERROR MODEL
+; ===================================================================================================
+$ERROR  
+
+; IPRED 
+{ODE[8]}
+
+; RESIDUAL ERROR MODEL 
+IF (DVID == 1) Y = IPREDC {RESERRC[1]}
+IF (DVID == 2) Y = IPREDU {RESERRU[1]}
+
+
+$SIGMA  
+
+{RESERRC[2]}
+{RESERRU[2]}
+
+
+; ==================================================================================================
+; ESTIMATION METHOD AND SE 
+; ================================================================================================== 
+
+$EST METHOD = 0 NOABORT MAX = 9999 SIGL = 6 NSIG = 2 PRINT = 5
+
+$COV UNCOND PRINT = E</code></pre>
+<p>Example 3 template file: <a href="../examples/NONMEM/user/Example3/template.txt">text</a></p>
+<h2 id="the-tokens-file">The Tokens file</h2>
+<p>The tokens file is quite complex:</p>
+<pre><code>{
+   &quot;ODE&quot;: [
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt2.csv&quot;,
+         &quot; 2 \n COMP = (CENTRAL)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 50) \t ; THETA(ODER1F) TVR1 \n (0, 5) \t ; THETA(ODEVCF) TVVC \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEVCR) ETA ON VC \n {ELIM[3]}&quot;, 
+         &quot;C = A(1)/VC \n \n DADT(1) = - {ELIM[4]} \n DADT(2) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(1)/VC \n IPREDU = A(2)&quot;
+      ],
+      [&quot;DROP&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt3.csv&quot;,
+         &quot; 3 \n COMP = (DEPOT) \n COMP = (CENTRAL)&quot;, 
+         &quot;KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) - {ELIM[4]} \n DADT(3) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(3)&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt3.csv&quot;,
+         &quot; 3 \n COMP = (DEPOT) \n COMP = (CENTRAL)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 5000) \t ; THETA(ODER1F) TVR1 \n (0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) - {ELIM[4]} \n DADT(3) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(3)&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt3.csv&quot;,
+         &quot; 3 \n COMP = (CENTRAL) \n COMP = (PERIPH)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 50) \t ; THETA(ODER1F) TVR1 \n (0, 5) \t ; THETA(ODEVCF) TVVC \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEVCR) ETA ON VC \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ \n {ELIM[3]}&quot;, 
+         &quot;C = A(1)/VC \n \n DADT(1) = - {ELIM[4]} - CLQ * (A(1)/VC - A(2)/VP) \n DADT(2) = CLQ * (A(1)/VC - A(2)/VP) \n DADT(3) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(1)/VC \n IPREDU = A(3)&quot;
+      ],
+      [&quot;DROP&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt4.csv&quot;,
+         &quot; 4 \n COMP = (DEPOT) \n COMP = (CENTRAL) \n COMP = (PERIPH)&quot;, 
+         &quot;KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) - {ELIM[4]} - CLQ * (A(2)/VC - A(3)/VP) \n DADT(3) = CLQ * (A(2)/VC - A(3)/VP) \n DADT(4) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(4)&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt4.csv&quot;,
+         &quot; 4 \n COMP = (DEPOT) \n COMP = (CENTRAL) \n COMP = (PERIPH)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 5000) \t ; THETA(ODER1F) TVR1 \n (0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) - {ELIM[4]} - CLQ * (A(2)/VC - A(3)/VP) \n DADT(3) = CLQ * (A(2)/VC - A(3)/VP) \n DADT(4) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(4)&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt4.csv&quot;,
+         &quot; 4 \n COMP = (CENTRAL) \n COMP = (PERIPH) \n COMP = (PERIPH2)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR)) \n \n VP2 = THETA(ODEVP2F) * EXP(ETA(ODEVP2R)) \n \n CLQ2 = THETA(ODECLQ2F) * EXP(ETA(ODECLQ2R)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 50) \t ; THETA(ODER1F) TVR1 \n (0, 5) \t ; THETA(ODEVCF) TVVC  \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n (0, 0.1) \t ; THETA(ODEVP2F) TVVP2  \n (0, 1) \t ; THETA(ODECLQ2F) TVCLQ2 \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEVCR) ETA ON VC  \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ  \n 1 \t ; ETA(ODEVP2R) ETA ON VP2 \n 1 \t ; ETA(ODECLQ2R) ETA ON CLQ2 \n {ELIM[3]}&quot;, 
+         &quot;C = A(1)/VC \n \n DADT(1) = - {ELIM[4]} - CLQ * (A(1)/VC - A(2)/VP) - CLQ2 * (A(1)/VC - A(3)/VP2) \n DADT(2) = CLQ * (A(1)/VC - A(2)/VP) \n DADT(3) = CLQ2 * (A(1)/VC - A(3)/VP2) \n DADT(4) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(1)/VC \n IPREDU = A(4)&quot;
+      ],
+      [&quot;DROP&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt5.csv&quot;,
+         &quot; 5 \n COMP = (DEPOT) \n COMP = (CENTRAL) \n COMP = (PERIPH) \n COMP = (PERIPH2)&quot;, 
+         &quot;KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR))\n \n VP2 = THETA(ODEVP2F) * EXP(ETA(ODEVP2R)) \n \n CLQ2 = THETA(ODECLQ2F) * EXP(ETA(ODECLQ2R)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC  \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n (0, 0.1) \t ; THETA(ODEVP2F) TVVP2 \n (0, 1) \t ; THETA(ODECLQ2F) TVCLQ2 \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC  \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ \n 1 \t ; ETA(ODEVP2R) ETA ON VP2 \n 1 \t ; ETA(ODECLQ2R) ETA ON CLQ2 \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) - {ELIM[4]} - CLQ * (A(2)/VC - A(3)/VP) - CLQ2 * (A(2)/VC - A(4)/VP2) \n DADT(3) = CLQ * (A(2)/VC - A(3)/VP) \n DADT(4) = CLQ2 * (A(2)/VC - A(4)/VP2) \n DADT(5) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(5)&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;OralBolus_PlasmaUrine_ResetCpt5.csv&quot;,
+         &quot; 5 \n COMP = (DEPOT) \n COMP = (CENTRAL) \n COMP = (PERIPH) \n COMP = (PERIPH2)&quot;, 
+         &quot;R1 = THETA(ODER1F) * EXP(ETA(ODER1R)) \n \n KA = THETA(ODEKAF) * EXP(ETA(ODEKAR)) \n \n VC = THETA(ODEVCF) * EXP(ETA(ODEVCR)) \n \n VP = THETA(ODEVPF) * EXP(ETA(ODEVPR)) \n \n CLQ = THETA(ODECLQF) * EXP(ETA(ODECLQR)) \n \n VP2 = THETA(ODEVP2F) * EXP(ETA(ODEVP2R)) \n \n CLQ2 = THETA(ODECLQ2F) * EXP(ETA(ODECLQ2R)) \n \n {ELIM[1]}&quot;,
+         &quot;(0, 5000) \t ; THETA(ODER1F) TVR1 \n (0, 1) \t ; THETA(ODEKAF) TVKA \n (0, 5) \t ; THETA(ODEVCF) TVVC \n (0, 5) \t ; THETA(ODEVPF) TVVP \n (0, 1) \t ; THETA(ODECLQF) TVCLQ \n (0, 0.1) \t ; THETA(ODEVP2F) TVVP2 \n (0, 1) \t ; THETA(ODECLQ2F) TVCLQ2 \n {ELIM[2]}&quot;,
+         &quot;1 \t ; ETA(ODER1R) ETA ON R1 \n 1 \t ; ETA(ODEKAR) ETA ON KA \n 1 \t ; ETA(ODEVCR) ETA ON VC \n 1 \t ; ETA(ODEVPR) ETA ON VP \n 1 \t ; ETA(ODECLQR) ETA ON CLQ \n 1 \t ; ETA(ODEVP2R) ETA ON VP2 \n 1 \t ; ETA(ODECLQ2R) ETA ON CLQ2 \n {ELIM[3]}&quot;, 
+         &quot;C = A(2)/VC \n \n DADT(1) = - KA * A(1) \n DADT(2) = KA * A(1) -{ELIM[4]} - CLQ * (A(2)/VC - A(3)/VP) - CLQ2 * (A(2)/VC - A(4)/VP2) \n DADT(3) = CLQ * (A(2)/VC - A(3)/VP) \n DADT(4) = CLQ2 * (A(2)/VC - A(4)/VP2) \n DADT(5) = {ELIM[4]}&quot;,
+         &quot;IPREDC = A(2)/VC \n IPREDU = A(5)&quot;
+      ]
+   ], 
+
+   &quot;ELIM&quot;:[
+      [&quot;CLC = THETA(ODECLCF) * EXP(ETA(ODECLCR))&quot;, 
+         &quot;(0, 2) \t ; THETA(ODECLCF) TVCLC&quot;, 
+         &quot;1 \t ; ETA(ODECLCR) ETA ON CLC&quot;, 
+         &quot;CLC * C&quot;
+      ],
+      [&quot;VM = THETA(ODEVMF) * EXP(ETA(ODEVMR)) \n \n KM = THETA(ODEKMF) * EXP(ETA(ODEKMR))&quot;, 
+         &quot;(0, 20) \t ; THETA(ODEVMF) TVVM \n (0, 10) \t ; THETA(ODEKMF) TVKM&quot;,
+         &quot;1 \t ; ETA(ODEVMR) ETA ON VM \n 1 \t ; ETA(ODEKMR) ETA ON KM&quot;,
+         &quot;VM * C/(KM + C)&quot;
+      ]
+   ],
+
+
+   &quot;BIOAVAIL&quot;: [
+      [&quot;&quot;, 
+         &quot;&quot;,
+         &quot;&quot;
+      ], 
+      [&quot;F1 = THETA(BIOAVAIL)&quot;,
+         &quot;(0, 0.9, 1) \t ; THETA(BIOAVAIL) TVF&quot;,
+         &quot;&quot;
+      ], 
+      [&quot;TEMP = EXP(THETA(BIOAVAILF) + ETA(BIOAVAILR)) \n F1 = TEMP/(1 + TEMP)&quot;,
+         &quot;3 \t ; THETA(BIOAVAILF) TVLOGITF&quot;,
+         &quot;1 \t ; ETA(BIOAVAILR) ETA ON LOGITF&quot;
+      ]
+   ], 
+
+   &quot;RESERRC&quot;:[
+      [&quot;* (1 + EPS(RESERRCP))&quot;,
+         &quot;0.01 \t ; EPS(RESERRCP) VARIANCE OF PROPORTIONAL ERROR FOR PLASMA OBSERVATION&quot;
+      ],
+      [&quot;* (1 + EPS(RESERRCP)) + EPS(RESERRCA)&quot;,
+         &quot;0.01 \t ; EPS(RESERRCP)) VARIANCE OF PROPORTIONAL ERROR FOR PLASMA OBSERVATIONS \n 0.1 \t ; EPS(RESERRCA) VARIANCE OF ADDITIVE ERROR FOR PLASMA OBSERVATIONS&quot;
+      ]
+   ], 
+
+   &quot;RESERRU&quot;:[
+      [&quot;+ EPS(RESERRUA)&quot;,
+         &quot;0.1 \t ; EPS(RESERRUA) VARIANCE OF ADDITIVE ERROR FOR URINE OBSERVATIONS&quot;
+      ],
+      [&quot;* (1 + EPS(RESERRUP))&quot;,
+         &quot;0.01 \t ; EPS(RESERRUP) VARIANCE OF PROPORTIONAL ERROR FOR URINE OBSERVATIONS&quot;
+      ],
+      [&quot;* (1 + EPS(RESERRUP)) + EPS(RESERRUA)&quot;,
+         &quot;0.01 \t ; EPS(RESERRUP)) VARIANCE OF PROPORTIONAL ERROR FOR URINE OBSERVATIONS \n 0.1 \t ; EPS(RESERRUA) VARIANCE OF ADDITIVE ERROR FOR URINE OBSERVATIONS&quot;
+      ]
+   ]
+
+   }</code></pre>
+<p>Note again, the use of THETA(parameter identifier), e.g.,</p>
+<pre><code>(-4,.7,4) \t; THETA(CL~WT)</code></pre>
+<p>for <strong>ALL</strong> initial estimate token text (THETA, OMEGA,
+and SIGMA).</p>
+<p>Example 3 tokens file: <a href="../examples/NONMEM/user/Example3/tokens.json">json</a></p>
+<h2 id="the-options-file">The Options file</h2>
+<p>The options file is traditional, exhaustive search. Note that the
+NONMEM timeout is long (9600 seconds), as the run time for the ODE
+solution is long.</p>
+<p>The user should provide an appropriate path for “nmfe_path”. NONMEM
+version 7.4 and 7.5 are supported.</p>
+<p>Note that, to run in the environment used for this example, the
+directories are set to:</p>
+<p>:</p>
+<pre><code>&quot;working_dir&quot;: &quot;u:/pyDarwin/example3/working&quot;,
+&quot;temp_dir&quot;: &quot;u:/pyDarwin/example3/rundir&quot;,
+&quot;output_dir&quot;: &quot;u:/pyDarwin/example3/output&quot;,</code></pre>
+<p>It is recommended that the user set the directories to something
+appropriate for their environment. If directories are not set, the
+default is:</p>
+<pre><code>{user_dir}\pydarwin\{project_name}</code></pre>
+<p>In either case, the folder names are given in the initial and final
+output to facilitate finding the files and debugging.</p>
+<pre><code>{
+ &quot;author&quot;: &quot;Certara&quot;,
+
+ &quot;algorithm&quot;: &quot;EX&quot;,
+ &quot;exhaustive_batch_size&quot;: 100,
+
+ &quot;working_dir&quot;: &quot;u:/pyDarwin/example3/working&quot;,
+ &quot;temp_dir&quot;: &quot;u:/pyDarwin/example3/rundir&quot;,
+ &quot;output_dir&quot;: &quot;u:/pyDarwin/example3/output&quot;,
+ &quot;num_parallel&quot;: 4,
+
+ &quot;crash_value&quot;: 99999999999,
+
+ &quot;penalty&quot;: {
+     &quot;theta&quot;: 2,
+     &quot;omega&quot;: 2,
+     &quot;sigma&quot;: 2,
+     &quot;convergence&quot;: 100,
+     &quot;covariance&quot;: 100,
+     &quot;correlation&quot;: 100,
+     &quot;condition_number&quot;: 100,
+     &quot;non_influential_tokens&quot;: 0.00001
+ },
+
+ &quot;remove_run_dir&quot;: false,
+
+ &quot;nmfe_path&quot;: &quot;c:/nm744/util/nmfe74.bat&quot;,
+ &quot;model_run_timeout&quot;: 9600
+}</code></pre>
+<p>Example 3 options file: <a href="../examples/NONMEM/user/Example3/options.json">json</a></p>
+<h2 id="execute-search">Execute Search</h2>
+<p>Usage details for starting a search in <code>pyDarwin</code> can be
+found here.</p>
+<p>See “Examples” for additional details about accessing example
+files.</p>
+<p>Initialization output should look like:</p>
+<pre><code>[12:30:54] Options file found at ..\examples\user\Example3\options.json
+[12:30:54] Preparing project working folder...
+[12:30:54] Preparing project output folder...
+[12:30:54] Preparing project temp folder...
+[12:30:54] Model run priority is below_normal
+[12:30:54] Using darwin.MemoryModelCache
+[12:30:54] Project dir: c:\fda\pyDarwin\examples\user\Example3
+[12:30:54] Data dir: c:\fda\pyDarwin\examples\user\Example3
+[12:30:54] Project working dir: u:/pyDarwin/example3/working
+[12:30:54] Project temp dir: u:/pyDarwin/example3/rundir
+[12:30:54] Project output dir: u:/pyDarwin/example3/output
+[12:30:54] Writing intermediate output to u:/pyDarwin/example3/output\results.csv
+[12:30:54] Models will be saved in u:/pyDarwin/example3/working\models.json
+[12:30:54] Template file found at ..\examples\user\Example3\template.txt
+[12:30:54] Tokens file found at ..\examples\user\Example3\tokens.json
+[12:30:54] Search start time = Sun Jul 31 12:30:54 2022
+[12:30:54] Total of 324 to be run in exhaustive search
+[12:30:54] NMFE found: c:/nm744/util/nmfe74.bat
+[12:30:54] Not using Post Run R code
+[12:30:54] Not using Post Run Python code
+[12:30:54] Checking files in u:\pyDarwin\example3\rundir\0\001
+[12:30:54] Data set # 1 was found: c:\fda\pyDarwin\examples\user\Example3/OralBolus_PlasmaUrine_ResetCpt2.csv</code></pre>
+
+</body>
+</html>

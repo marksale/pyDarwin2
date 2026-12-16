@@ -1,0 +1,241 @@
+I examined your repository: marksale/pyDarwin.
+
+The good news is that your repository already has the basic structure needed for pip installation. In particular, it already contains:
+- pyproject.toml
+- setup.cfg
+- src/darwin/ — your Python package
+- README.md
+- LICENSE
+Your project uses a src layout, which is a good packaging practice.
+
+Your README currently describes installation from Certara's private JFrog PyPI repository. You can also support installation directly from your GitHub repository.
+1. Issues I found in the existing configuration
+There are two things I would fix before relying on GitHub installation.
+
+A. Conflicting package metadata
+
+Your pyproject.toml currently specifies:
+[project]
+name = "pyDarwin"
+version = "3.3.0"
+
+
+But setup.cfg specifies:
+[metadata]
+name = pyDarwin
+version = 3.3.0
+
+
+These should be consolidated. I would retain pyDarwin-Certara and version 3.2.0 to preserve consistency with your existing Certara package.
+
+B. Incomplete dependencies
+
+Your setup.cfg lists these dependencies:
+- deap
+- numpy
+- scikit-learn
+- psutil
+- pymoo
+- pyswarms
+- scikit-optimize-Certara
+- scipy
+- xmltodict
+However, your pyproject.toml currently lists only rpy2.
+
+This needs to be corrected so pip installs the dependencies automatically.
+2. My recommended pyproject.toml
+I would replace the existing file with:
+
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyDarwin"
+version = "3.3.0"
+description = "Machine learning for population PK model selection"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+
+dependencies = [
+    "deap",
+    "numpy",
+    "scikit-learn",
+    "psutil",
+    "pymoo",
+    "pyswarms",
+    "scikit-optimize-Certara>=0.9.1",
+    "scipy",
+    "xmltodict",
+    "rpy2>=3.6.9"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["darwin*"]
+
+
+
+This uses automatic package discovery rather than explicitly listing the five darwin subpackages in setup.cfg.
+
+I would also remove the duplicate packaging metadata from setup.cfg (or remove that file if it has no other configuration you need).
+3. Installing directly from GitHub
+Once you commit these changes, users can install pyDarwin with:
+pip install git+https://github.com/marksale/pyDarwin.git
+
+
+For a particular version:
+pip install git+https://github.com/marksale/pyDarwin.git@v3.2.0
+
+
+This works without cloning the repository.
+4. Important: Certara-specific dependency
+There is one additional issue worth checking.
+
+Your dependencies include:
+"scikit-optimize-Certara>=0.9.1"
+
+
+This appears to be a Certara-specific package. If it is available only through your JFrog repository, pip will need access to that repository when installing pyDarwin.
+
+In that case, use:
+pip install git+https://github.com/marksale/pyDarwin.git ^
+  --index-url https://certara.jfrog.io/artifactory/api/pypi/certara-pypi-release-public/simple ^
+  --extra-index-url https://pypi.org/simple/
+
+
+You will also need to consider the R installation required by rpy2.
+5. Test the package before pushing
+From your local pyDarwin repository directory, run:
+python -m pip install --upgrade build
+python -m build
+
+
+This should produce:
+dist/
+    pydarwin_certara-3.2.0.tar.gz
+    pydarwin_certara-3.2.0-py3-none-any.whl
+
+
+Then test the wheel in a clean virtual environment:
+python -m venv test_env
+
+test_env\Scripts\activate
+
+pip install dist\pydarwin_certara-3.2.0-py3-none-any.whl
+
+
+Test the import:
+import darwin
+
+
+
+And test the command-line entry point you currently document:
+python -m darwin.run_search
+
+
+
+6. One final recommendation
+I would eventually add a GitHub Actions workflow that automatically builds the wheel and runs installation tests whenever you push changes.
+
+This would help ensure that pyDarwin remains pip-installable as the project evolves.
+
+One distinction: GitHub installation and PyPI publication are separate. You can accomplish your immediate goal without publishing anything to PyPI.
+
+The two files I would address first are pyproject.toml and setup.cfg. The most important issue is making their package metadata and dependency definitions consistent.
+
+References: pyDarwin repository, Python Packaging User Guide.
+
+
+can the 
+"scikit-optimize-Certara>=0.9.1" code by copied to the pyDarwin repo?
+Yes. You can include scikit-optimize-Certara directly in the pyDarwin GitHub repository so that users don't need access to Certara's private JFrog repository to install pyDarwin.
+
+There are two approaches, and I recommend the second if you want to maintain a self-contained pyDarwin installation.
+Option 1: Vendor the package inside pyDarwin
+Copy the scikit-optimize-Certara source code into your repository, for example:
+pyDarwin/
+│
+├── pyproject.toml
+├── src/
+│   └── darwin/
+│       └── ...
+│
+└── vendor/
+    └── skopt/
+        ├── __init__.py
+        ├── optimizer/
+        ├── learning/
+        └── ...
+You would then modify the Python import paths and package configuration as necessary.
+
+The disadvantage is that you are incorporating another package's source code into your project, which requires checking its license and maintaining the copied code.
+Option 2: Include it as a bundled Python package (my recommendation)
+The cleaner approach is to put the skopt package alongside darwin under your existing src directory:
+pyDarwin/
+│
+├── pyproject.toml
+│
+└── src/
+    ├── darwin/
+    │   ├── __init__.py
+    │   └── ...
+    │
+    └── skopt/
+        ├── __init__.py
+        ├── optimizer/
+        ├── learning/
+        ├── space/
+        ├── utils/
+        └── ...
+This is particularly useful because existing pyDarwin code can continue to use imports such as:
+from skopt import gp_minimizefrom skopt.space import Real, Integer, Categorical
+You won't need to rewrite those imports.
+
+The package configuration would then include both packages:
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["darwin*", "skopt*"]
+You would remove this dependency from pyproject.toml:
+"scikit-optimize-Certara>=0.9.1"
+Keep the other dependencies that skopt requires, such as NumPy, SciPy, scikit-learn, and joblib.
+3. Preserve the license
+The upstream scikit-optimize project uses the BSD 3-Clause license. The Certara repository is a fork of that project. GitHub+1
+
+
+Before copying it, check the Certara fork's license and any additional modifications. Retain its copyright notices and license file in your pyDarwin repository.
+4. Test the resulting installation
+After copying the source and updating pyproject.toml:
+python -m build
+Then install the wheel in a clean environment:
+pip install dist/pydarwin_certara-3.2.0-py3-none-any.whl
+Test both packages:
+import darwinimport skoptfrom skopt import gp_minimize
+My recommendation: Bundle the Certara version of skopt under src/skopt, rather than putting it in a separate vendor directory. This preserves the existing import statements and makes the wheel self-contained with respect to scikit-optimize.
+
+One caveat: this removes the JFrog dependency for scikit-optimize, but other private dependencies, if any, will still need to be addressed.
+For the GitHub Actions build workflow, here's one runner option.
+Ad
+Ad options
+Learn more
+
+do you have the URL for the Certara fork of scikit-optimize?
+Yes. I found the public Certara fork:
+
+certara/scikit-optimize-Certara on GitHub
+
+Direct URL:
+https://github.com/certara/scikit-optimize-Certara
+
+It is a public fork of scikit-optimize/scikit-optimize.
+
+You can clone it with:
+git clone https://github.com/certara/scikit-optimize-Certara.git
+For your pyDarwin project, I would use this repository as the source for bundling skopt under src/, preserving the Certara modifications rather than substituting the upstream version.

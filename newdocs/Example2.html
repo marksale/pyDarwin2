@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="pandoc" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style type="text/css">
+@font-face {
+font-family: octicons-link;
+src: url(data:font/woff;charset=utf-8;base64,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) format('woff');
+}
+body {
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+color: #333;
+font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, freesans, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+font-size: 16px;
+line-height: 1.6;
+word-wrap: break-word;
+}
+a {
+background-color: transparent;
+}
+a:active,
+a:hover {
+outline: 0;
+}
+strong {
+font-weight: bold;
+}
+h1 {
+font-size: 2em;
+margin: 0.67em 0;
+}
+img {
+border: 0;
+}
+hr {
+box-sizing: content-box;
+height: 0;
+}
+pre {
+overflow: auto;
+}
+code,
+kbd,
+pre {
+font-family: monospace, monospace;
+font-size: 1em;
+}
+input {
+color: inherit;
+font: inherit;
+margin: 0;
+}
+html input[disabled] {
+cursor: default;
+}
+input {
+line-height: normal;
+}
+input[type="checkbox"] {
+box-sizing: border-box;
+padding: 0;
+}
+table {
+border-collapse: collapse;
+border-spacing: 0;
+}
+td,
+th {
+padding: 0;
+}
+* {
+box-sizing: border-box;
+}
+input {
+font: 13px / 1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+a {
+color: #4078c0;
+text-decoration: none;
+}
+a:hover,
+a:active {
+text-decoration: underline;
+}
+hr {
+height: 0;
+margin: 15px 0;
+overflow: hidden;
+background: transparent;
+border: 0;
+border-bottom: 1px solid #ddd;
+}
+hr:before {
+display: table;
+content: "";
+}
+hr:after {
+display: table;
+clear: both;
+content: "";
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 15px;
+margin-bottom: 15px;
+line-height: 1.1;
+}
+h1 {
+font-size: 30px;
+}
+h2 {
+font-size: 21px;
+}
+h3 {
+font-size: 16px;
+}
+h4 {
+font-size: 14px;
+}
+h5 {
+font-size: 12px;
+}
+h6 {
+font-size: 11px;
+}
+blockquote {
+margin: 0;
+}
+ul,
+ol {
+padding: 0;
+margin-top: 0;
+margin-bottom: 0;
+}
+ol ol,
+ul ol {
+list-style-type: lower-roman;
+}
+ul ul ol,
+ul ol ol,
+ol ul ol,
+ol ol ol {
+list-style-type: lower-alpha;
+}
+dd {
+margin-left: 0;
+}
+code {
+font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+font-size: 12px;
+}
+pre {
+margin-top: 0;
+margin-bottom: 0;
+font: 12px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+.select::-ms-expand {
+opacity: 0;
+}
+.octicon {
+font: normal normal normal 16px/1 octicons-link;
+display: inline-block;
+text-decoration: none;
+text-rendering: auto;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+.octicon-link:before {
+content: '\f05c';
+}
+.markdown-body:before {
+display: table;
+content: "";
+}
+.markdown-body:after {
+display: table;
+clear: both;
+content: "";
+}
+.markdown-body>*:first-child {
+margin-top: 0 !important;
+}
+.markdown-body>*:last-child {
+margin-bottom: 0 !important;
+}
+a:not([href]) {
+color: inherit;
+text-decoration: none;
+}
+.anchor {
+display: inline-block;
+padding-right: 2px;
+margin-left: -18px;
+}
+.anchor:focus {
+outline: none;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 1em;
+margin-bottom: 16px;
+font-weight: bold;
+line-height: 1.4;
+}
+h1 .octicon-link,
+h2 .octicon-link,
+h3 .octicon-link,
+h4 .octicon-link,
+h5 .octicon-link,
+h6 .octicon-link {
+color: #000;
+vertical-align: middle;
+visibility: hidden;
+}
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+text-decoration: none;
+}
+h1:hover .anchor .octicon-link,
+h2:hover .anchor .octicon-link,
+h3:hover .anchor .octicon-link,
+h4:hover .anchor .octicon-link,
+h5:hover .anchor .octicon-link,
+h6:hover .anchor .octicon-link {
+visibility: visible;
+}
+h1 {
+padding-bottom: 0.3em;
+font-size: 2.25em;
+line-height: 1.2;
+border-bottom: 1px solid #eee;
+}
+h1 .anchor {
+line-height: 1;
+}
+h2 {
+padding-bottom: 0.3em;
+font-size: 1.75em;
+line-height: 1.225;
+border-bottom: 1px solid #eee;
+}
+h2 .anchor {
+line-height: 1;
+}
+h3 {
+font-size: 1.5em;
+line-height: 1.43;
+}
+h3 .anchor {
+line-height: 1.2;
+}
+h4 {
+font-size: 1.25em;
+}
+h4 .anchor {
+line-height: 1.2;
+}
+h5 {
+font-size: 1em;
+}
+h5 .anchor {
+line-height: 1.1;
+}
+h6 {
+font-size: 1em;
+color: #777;
+}
+h6 .anchor {
+line-height: 1.1;
+}
+p,
+blockquote,
+ul,
+ol,
+dl,
+table,
+pre {
+margin-top: 0;
+margin-bottom: 16px;
+}
+hr {
+height: 4px;
+padding: 0;
+margin: 16px 0;
+background-color: #e7e7e7;
+border: 0 none;
+}
+ul,
+ol {
+padding-left: 2em;
+}
+ul ul,
+ul ol,
+ol ol,
+ol ul {
+margin-top: 0;
+margin-bottom: 0;
+}
+li>p {
+margin-top: 16px;
+}
+dl {
+padding: 0;
+}
+dl dt {
+padding: 0;
+margin-top: 16px;
+font-size: 1em;
+font-style: italic;
+font-weight: bold;
+}
+dl dd {
+padding: 0 16px;
+margin-bottom: 16px;
+}
+blockquote {
+padding: 0 15px;
+color: #777;
+border-left: 4px solid #ddd;
+}
+blockquote>:first-child {
+margin-top: 0;
+}
+blockquote>:last-child {
+margin-bottom: 0;
+}
+table {
+display: block;
+width: 100%;
+overflow: auto;
+word-break: normal;
+word-break: keep-all;
+}
+table th {
+font-weight: bold;
+}
+table th,
+table td {
+padding: 6px 13px;
+border: 1px solid #ddd;
+}
+table tr {
+background-color: #fff;
+border-top: 1px solid #ccc;
+}
+table tr:nth-child(2n) {
+background-color: #f8f8f8;
+}
+img {
+max-width: 100%;
+box-sizing: content-box;
+background-color: #fff;
+}
+code {
+padding: 0;
+padding-top: 0.2em;
+padding-bottom: 0.2em;
+margin: 0;
+font-size: 85%;
+background-color: rgba(0,0,0,0.04);
+border-radius: 3px;
+}
+code:before,
+code:after {
+letter-spacing: -0.2em;
+content: "\00a0";
+}
+pre>code {
+padding: 0;
+margin: 0;
+font-size: 100%;
+word-break: normal;
+white-space: pre;
+background: transparent;
+border: 0;
+}
+.highlight {
+margin-bottom: 16px;
+}
+.highlight pre,
+pre {
+padding: 16px;
+overflow: auto;
+font-size: 85%;
+line-height: 1.45;
+background-color: #f7f7f7;
+border-radius: 3px;
+}
+.highlight pre {
+margin-bottom: 0;
+word-break: normal;
+}
+pre {
+word-wrap: normal;
+}
+pre code {
+display: inline;
+max-width: initial;
+padding: 0;
+margin: 0;
+overflow: initial;
+line-height: inherit;
+word-wrap: normal;
+background-color: transparent;
+border: 0;
+}
+pre code:before,
+pre code:after {
+content: normal;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font-size: 11px;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.pl-c {
+color: #969896;
+}
+.pl-c1,
+.pl-s .pl-v {
+color: #0086b3;
+}
+.pl-e,
+.pl-en {
+color: #795da3;
+}
+.pl-s .pl-s1,
+.pl-smi {
+color: #333;
+}
+.pl-ent {
+color: #63a35c;
+}
+.pl-k {
+color: #a71d5d;
+}
+.pl-pds,
+.pl-s,
+.pl-s .pl-pse .pl-s1,
+.pl-sr,
+.pl-sr .pl-cce,
+.pl-sr .pl-sra,
+.pl-sr .pl-sre {
+color: #183691;
+}
+.pl-v {
+color: #ed6a43;
+}
+.pl-id {
+color: #b52a1d;
+}
+.pl-ii {
+background-color: #b52a1d;
+color: #f8f8f8;
+}
+.pl-sr .pl-cce {
+color: #63a35c;
+font-weight: bold;
+}
+.pl-ml {
+color: #693a17;
+}
+.pl-mh,
+.pl-mh .pl-en,
+.pl-ms {
+color: #1d3e81;
+font-weight: bold;
+}
+.pl-mq {
+color: #008080;
+}
+.pl-mi {
+color: #333;
+font-style: italic;
+}
+.pl-mb {
+color: #333;
+font-weight: bold;
+}
+.pl-md {
+background-color: #ffecec;
+color: #bd2c00;
+}
+.pl-mi1 {
+background-color: #eaffea;
+color: #55a532;
+}
+.pl-mdr {
+color: #795da3;
+font-weight: bold;
+}
+.pl-mo {
+color: #1d3e81;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font: 11px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.task-list-item {
+list-style-type: none;
+}
+.task-list-item+.task-list-item {
+margin-top: 3px;
+}
+.task-list-item input {
+margin: 0 0.35em 0.25em -1.6em;
+vertical-align: middle;
+}
+:checked+.radio-label {
+z-index: 1;
+position: relative;
+border-color: #4078c0;
+}
+.sourceLine {
+display: inline-block;
+}
+code .kw { color: #000000; }
+code .dt { color: #ed6a43; }
+code .dv { color: #009999; }
+code .bn { color: #009999; }
+code .fl { color: #009999; }
+code .ch { color: #009999; }
+code .st { color: #183691; }
+code .co { color: #969896; }
+code .ot { color: #0086b3; }
+code .al { color: #a61717; }
+code .fu { color: #63a35c; }
+code .er { color: #a61717; background-color: #e3d2d2; }
+code .wa { color: #000000; }
+code .cn { color: #008080; }
+code .sc { color: #008080; }
+code .vs { color: #183691; }
+code .ss { color: #183691; }
+code .im { color: #000000; }
+code .va {color: #008080; }
+code .cf { color: #000000; }
+code .op { color: #000000; }
+code .bu { color: #000000; }
+code .ex { color: #000000; }
+code .pp { color: #999999; }
+code .at { color: #008080; }
+code .do { color: #969896; }
+code .an { color: #008080; }
+code .cv { color: #008080; }
+code .in { color: #008080; }
+</style>
+<style>
+body {
+box-sizing: border-box;
+min-width: 200px;
+max-width: 980px;
+margin: 0 auto;
+padding: 45px;
+padding-top: 0px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<h1 id="example2-pk-model-2-simulation-model-by-gp-with-python-code">Example2:
+PK Model 2, Simulation model by GP with Python code</h1>
+<h1 id="example-2-pk-model-2-simulation-model-by-gp-with-python-code">Example
+2: PK Model 2, Simulation model by GP with Python code</h1>
+<p>Example 2 is also a simple search. The search space contains 12,960
+models, 10 dimensions. The dimensions are:</p>
+<table style="width:97%;">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 30%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Description</th>
+<th>Token Stem</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of compartments</td>
+<td>ADVAN</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Is K23 related to weight?</td>
+<td>K23~WT</td>
+<td>Yes|No</td>
+</tr>
+<tr>
+<td>Is there ETA on Ka?</td>
+<td>KAETA</td>
+<td>Yes|No</td>
+</tr>
+<tr>
+<td>Is V2 related to weight?</td>
+<td>V2~WT</td>
+<td>Noneexponential</td>
+</tr>
+<tr>
+<td>Is V2 related to Gender?</td>
+<td>V2~GENDER</td>
+<td>Yes|No</td>
+</tr>
+<tr>
+<td>Is CL related to weight?</td>
+<td>CL~WT</td>
+<td>Noneexponential</td>
+</tr>
+<tr>
+<td>Is CL related to Age?</td>
+<td>CL~AGE</td>
+<td>Yes|No</td>
+</tr>
+<tr>
+<td><div class="line-block">Is there ETA on D1<br />
+and/or ALAG1 (nested in<br />
+the D1LAG token group)</div></td>
+<td><div class="line-block">ETAD1LAG<br />
+<br />
+</div></td>
+<td><div class="line-block">None or ETA on D1 or<br />
+ETA on ALAGa or<br />
+ETA on both (BLOCK)</div></td>
+</tr>
+<tr>
+<td><div class="line-block">Is the zero order<br />
+infusion and/or ALAG1</div></td>
+<td><div class="line-block">D1LAG<br />
+</div></td>
+<td><div class="line-block">D1 or ALAG or Both<br />
+</div></td>
+</tr>
+<tr>
+<td><div class="line-block">Residual Error Model<br />
+</div></td>
+<td><div class="line-block">RESERR<br />
+</div></td>
+<td><div class="line-block">Additive or combined<br />
+Additive and Proportional</div></td>
+</tr>
+</tbody>
+</table>
+
+<p>This gives a search space of 3 x 2 x 2 x 3 x 2 x 3 x 2 x 5 x 3 x 2 =
+12960 models. We&#39;ll use the Gaussian Process algorithm for the search,
+with a population size of 40 models, for up to 7 iterations. We&#39;ll run
+the downhill (1 and 2 bit local search, each with 5 iterations). The
+downhill step will be done starting with the 2 models that are in
+different niches, i.e., differ by at least the niche radius. The models
+are selected as the best in each of the two best niches.</p>
+<p>To select the best models in each of 2 niches, first the best model
+in the entire population is identified. This will be the model for the
+first niche. Then all models within a niche radius of 2 are identified.
+The best in the 2nd niche then is the best model that is not in a niche.
+In this way we ensure that the downhill step is done starting with 2
+models that are at least somewhat dissimilar (by at least a distance of
+2).</p>
+<p>Commonly the niche radius would be larger than 2, but, given that
+there are only 10 bits in the entire genome, a 2 bit radius will span a
+significant part of the search space. All parsimony penalties (THETA,
+OMEGA, and SIGMA) will be 10 points, and we would really like a model
+that converges, has a successful covariance step, passes the correlation
+test, and has a condition number &lt; 1000, so all of these penalties
+will be 100. As there are nested tokens in this search, there is a
+reason to penalize models with non-influential tokens, the penalty for
+non-influential tokens will be set to 0.00001. This small penalty is
+only to insure that in a tournament selection, the model that does not
+have non-influential tokens will be selected.</p>
+<h2 id="the-template-file">The Template file</h2>
+<p>The template file for example 2 is given below:</p>
+<pre><code>$PROBLEM    2 compartment fitting
+$INPUT       ID TIME AMT DV WTKG GENDER AGE {D1LAG[1]}
+$DATA      {data_dir}/datalarge.csv IGNORE=@
+
+$SUBROUTINE {ADVAN[1]} ;; ADVAN2, ADVAN4, ADVAN12
+$PK      
+CWTKGONE = WTKG/70  ;; CENTERED ON ONE
+CWTKGZERO = WTKG-70  ;; CENTERED ON ZERO
+CAGE = AGE/40 
+TVV2=THETA(2){V2~WT[1]} {V2~GENDER[1]} ;; optional covariates effects of WT and Gender
+V2=TVV2*EXP(ETA(2)) 
+TVCL= THETA(1) {CL~WT[1]}  {CL~AGE[1]} ;; optional covariates effects of WT and AGE
+CL=TVCL*EXP(ETA(1)) 
+K=CL/V2  
+{ADVAN[2]}         ;; for K23,K32,K24,K42 needed?
+{D1LAG[2]}         ;; include D1 and lag, with diag or block OMEGA
+
+TVKA=THETA(3) 
+KA=TVKA  {KAETA[1]}  
+S2   = V2/1000 
+$ERROR     
+REP = IREP      
+IPRED =F  
+IOBS = F {RESERR[1]}
+Y=IOBS
+$THETA  ;; must be one THETA per line.
+(0.001,100)  ; THETA(1) CL UNITS =  L/HR
+(0.001,500)  ; THETA(2) V  UNITS = L
+(0.001,2)    ; THETA(3) KA UNITS = 1/HR  
+
+{ADVAN[3]}  ;; are initial estimates for K23,K32,K24,K42 needed?
+{V2~WT[2]}   ;;; is initial estimate for Volume a function of weight needed?
+{V2~GENDER[2]}   ;;; is initial estimate for Volume a function of gender needed?
+{CL~WT[2]} 
+{CL~AGE[2]} 
+{D1LAG[3]}
+$OMEGA   ;; must be one ETA/line
+0.2          ; ETA(1) CLEARANCE
+$OMEGA 
+0.2  ; ETA(2) VOLUME
+;; optional $OMEGA blocks
+{KAETA[2]}   ;; optional initial estimates for ETA on KA
+
+{D1LAG[4]}   ;; optional initial estimates for ETA on D1 and ALAG1
+$SIGMA   
+
+{RESERR[2]}   ;; additive or proportional or combined
+$EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 
+$COV UNCOND PRINT=E</code></pre>
+<p>Example 2 template file: <a href="../examples/NONMEM/user/Example2/template.txt">text</a></p>
+<h2 id="the-tokens-file">The Tokens file</h2>
+<p>Notes:</p>
+<div id="Example2_nested_tokens">
+
+<ol style="list-style-type: decimal">
+<li>The example includes nested tokens. The K23~WT token group is nested
+within the ADVAN token group and the ETAD1LAG token group is nested
+within the D1LAG group.</li>
+<li>Nested tokens can result in non-influential tokens. For example, if
+ADVAN2 is selected, the selection of K23~WT tokens will have no effect
+on the constructed control file.</li>
+</ol>
+</div>
+
+<pre><code>{
+   &quot;ADVAN&quot;: [
+      [&quot;ADVAN2 ;; advan2&quot;,
+         &quot;;; PK 1 compartment &quot;,
+         &quot;;; THETA 1 compartment&quot;
+      ],
+      [&quot;ADVAN4 ;; advan4&quot;,
+         &quot; K23=THETA(ADVANA){K23~WT[1]}\n K32=THETA(ADVANB){K23~WT[1]}&quot;,
+         &quot;  (0.001,0.02)  \t ;; THETA(ADVANA) K23 \n (0.001,0.3) \t ;; THETA(ADVANB) K32 \n{K23~WT[2]} \t ;; init for K23~WT &quot;
+      ],
+      [&quot;ADVAN12 ;; advan12&quot;,
+         &quot; K23=THETA(ADVANA){K23~WT[1]}\n  K32=THETA(ADVANB){K23~WT[1]}\n  K24=THETA(ADVANC)\n  K42=THETA(ADVAND)&quot;,
+         &quot;  (0.001,0.1) \t;; THETA(ADVANA) k23 \n (0.001,0.1) \t ;;THETA(ADVANB) k32 \n (0.001,0.1) \t;; THETA(ADVANC) k24  \n (0.001,0.1) \t;; THETA(ADVAND)k42  \n {K23~WT[2]} \t ;; init for K23~WT&quot;
+      ]
+   ],
+   &quot;K23~WT&quot;: [
+      [&quot;&quot;,
+      &quot;&quot;
+      ],
+      [&quot;*CWTKGONE**THETA(K23~WT)&quot;,
+         &quot;  (0,0.1) \t; THETA(K23~WT) K23~WT&quot;
+      ]
+   ],
+   &quot;KAETA&quot;: [
+      [&quot;&quot;,
+      &quot;&quot;
+      ],
+      [&quot;*EXP(ETA(KAETA)) &quot;,
+         &quot;$OMEGA ;; 2nd??OMEGA block \n  0.1\t\t; ETA(KAETA) ETA ON KA&quot;
+      ]
+   ],
+   &quot;V2~WT&quot;: [
+      [&quot;&quot;,
+      &quot;&quot;
+      ],
+      [&quot;*CWTKGONE**THETA(V2~WT)&quot;,
+         &quot;  (-4,0.8,4) \t; THETA(V2~WT) POWER volume ~WT &quot;
+      ],
+      [&quot;*EXP(CWTKGZERO*THETA(V2~WT))&quot;,
+         &quot;  (-1,0.01,2) \t; THETA(V2~WT) EXPONENTIAL volume ~WT &quot;
+      ]
+   ],
+
+   &quot;V2~GENDER&quot;: [
+      [&quot;&quot;,
+         &quot;&quot;
+      ],
+      [&quot;*CWTKGONE**THETA(V2~GENDER)&quot;,
+         &quot;  (-4,0.1,4) \t; THETA(V2~GENDER) POWER volume ~SEX &quot;
+      ]
+   ],
+   &quot;CL~WT&quot;: [
+      [&quot;&quot;,
+         &quot;&quot;
+      ],
+      [&quot;*CWTKGONE**THETA(CL~WT)&quot;,
+         &quot;  (-4,.7,4) \t; THETA(CL~WT) POWER clearance~WT &quot;
+      ],
+      [&quot;*EXP(CWTKGZERO*THETA(CL~WT))&quot;,
+         &quot;  (-1,0.01,4) \t; THETA(CL~WT) EXPONENTIAL clearance~WT &quot;
+      ]
+   ],
+   &quot;CL~AGE&quot;: [
+      [&quot;&quot;,
+      &quot;&quot;
+      ],
+      [&quot;*CAGE**THETA(CL~AGE)&quot;,
+         &quot;  (-4,-0.2,4) \t; THETA(CL~AGE) POWER clearance~AGE &quot;
+      ]
+   ],
+   &quot;ETAD1LAG&quot;: [
+      [&quot;&quot;,
+         &quot;&quot;,
+         &quot;&quot;
+      ],
+      [&quot;*EXP(ETA(ETALAG))&quot;,
+         &quot;&quot;,
+         &quot;$OMEGA ;; 3rd OMEGA block \n  0.1 \t\t;; ETA(ETALAG) ETA ON ALAG1&quot;
+      ],
+      [&quot;&quot;,
+         &quot;*EXP(ETA(ETALAG1))&quot;,
+         &quot;$OMEGA ;; 3rd??OMEGA block \n  0.1 \t\t;; ETA(ETALAG1) ETA ON D1&quot;
+      ],
+      [&quot;*EXP(ETA(ETALAG1))&quot;,
+         &quot;*EXP(ETA(ETALAG2))&quot;,
+         &quot;$OMEGA  ;; diagonal OMEGA \n  0.1 \t\t;; ETA(ETALAG1) ETA ON ALAG1\n  0.1 \t\t;; ETA(ETALAG2) ETA ON D1&quot;
+      ],
+      [&quot;*EXP(ETA(ETALAG1))&quot;,
+         &quot;*EXP(ETA(ETALAG2))&quot;,
+         &quot;$OMEGA BLOCK(2) ;; block OMEGA block \n  0.1 \t\t;; ETA(ETALAG1) ETA ON ALAG1\n  0.01 0.1 \t\t;; ETA(ETALAG2) ETA ON D1&quot;
+      ]
+   ],
+   &quot;D1LAG&quot;: [
+      [&quot;DROP&quot;,
+         &quot; ALAG1=THETA(ALAG){ETAD1LAG[1]}\n;; No D1&quot;,
+         &quot;  (0.001,0.3) \t; ALAG1 THETA(ALAG) &quot;,
+         &quot;{ETAD1LAG[3]}&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;  D1=THETA(D1) {ETAD1LAG[1]} ; infusion only&quot;,
+         &quot;  (0.01,0.2) \t\t;; D1 THETA &quot;,
+         &quot;{ETAD1LAG[3]} \t\t;; D1 ETA only&quot;
+      ],
+      [&quot;RATE&quot;,
+         &quot;  ALAG1=THETA(ALAG){ETAD1LAG[1]}\n  D1=THETA(D1){ETAD1LAG[2]}&quot;,
+         &quot;  (0.001,0.1,1) \t\t;; D1 THETA Init\n  (0.001,0.1,1) ;; ALAG THETA Init&quot;,
+         &quot;{ETAD1LAG[3]} \t\t;; ETA on D1 and lag, block&quot;
+      ]
+   ],
+   &quot;RESERR&quot;: [
+      [&quot;*EXP(EPS(RESERRA))+EPS(RESERRB)&quot;,
+         &quot;  0.3 \t; EPS(RESERRA) proportional error\n  0.3 \t; EPS(RESERRB) additive error&quot;
+      ],
+      [&quot;+EPS(RESERRA)&quot;,
+         &quot;  3000 \t; EPS(RESERRA) additive error&quot;
+      ]
+   ]
+}</code></pre>
+<p>Note again, the use of THETA(parameter identifier), e.g.,</p>
+<pre><code>(-4,.7,4) \t; THETA(CL~WT)</code></pre>
+<p>for <strong>ALL</strong> initial estimate token text (THETA, OMEGA,
+and SIGMA).</p>
+<p>Example 2 tokens file: <a href="../examples/NONMEM/user/Example2/tokens.json">json</a></p>
+<h2 id="the-options-file">The Options file</h2>
+<p>The user should provide an appropriate path for “nmfe_path”. NONMEM
+version 7.4 and 7.5 are supported.</p>
+<p>Note that, to run in the environment used for this example, the
+directories are set to:</p>
+<p>:</p>
+<pre><code>&quot;working_dir&quot;: &quot;u:/pyDarwin/example2/working&quot;,
+&quot;temp_dir&quot;: &quot;u:/pyDarwin/example2rundir&quot;,
+&quot;output_dir&quot;: &quot;u:/pyDarwin/example2/output&quot;,</code></pre>
+<p>It is recommended that the user set the directories to something
+appropriate for their environment. If directories are not set, the
+default is:</p>
+<pre><code>{user_dir}\pydarwin\{project_name}</code></pre>
+<p>In either case, the folder names are given in the initial and final
+output to facilitate finding the files and debugging.</p>
+<pre><code>{
+ &quot;author&quot;: &quot;Certara&quot;,
+ &quot;algorithm&quot;: &quot;GP&quot;,
+ &quot;num_opt_chains&quot;: 2,
+
+ &quot;random_seed&quot;: 11,
+ &quot;population_size&quot;: 10,
+ &quot;num_parallel&quot;: 4,
+ &quot;num_generations&quot;: 7,
+
+ &quot;downhill_period&quot;: 5,
+ &quot;num_niches&quot;: 2,
+ &quot;niche_radius&quot;: 2,
+ &quot;local_2_bit_search&quot;: false,
+ &quot;final_downhill_search&quot;: true,
+
+ &quot;crash_value&quot;: 99999999,
+
+ &quot;penalty&quot;: {
+     &quot;theta&quot;: 10,
+     &quot;omega&quot;: 10,
+     &quot;sigma&quot;: 10,
+     &quot;convergence&quot;: 100,
+     &quot;covariance&quot;: 100,
+     &quot;correlation&quot;: 100,
+     &quot;condition_number&quot;: 100,
+     &quot;non_influential_tokens&quot;: 0.00001
+ },
+
+ &quot;remove_run_dir&quot;: false,
+
+ &quot;nmfe_path&quot;: &quot;c:/nm744/util/nmfe74.bat&quot;,
+ &quot;model_run_timeout&quot;: 1200
+}</code></pre>
+<p>Once again, note that remove_run_dir is set to false, so NONMEM model
+and output files will be preserved in the temp_dir.</p>
+<p>Example 2 options file: <a href="../examples/NONMEM/user/Example2/options.json">json</a></p>
+<h2 id="execute-search">Execute Search</h2>
+<p>Usage details for starting a search in <code>pyDarwin</code> can be
+found here.</p>
+<p>See “Examples” for additional details about accessing example
+files.</p>
+<h3 id="notes-on-gaussian-process-performance">Notes on Gaussian Process
+performance</h3>
+<p>Gaussian Process is an approach in <a href="https://proceedings.neurips.cc/paper/2012/file/05311655a15b75fab86956663e1819cd-Paper.pdf">Bayesian
+Optimization</a> (<a href="https://scikit-optimize.github.io/stable/auto_examples/bayesian-optimization.html#sphx-glr-auto-examples-bayesian-optimization-py">scikit-optimize</a>)
+where the samples are drawn from a Gaussian Process. There are reasons
+to believe that this approach should be the most efficient (fewer reward
+evaluations to convergence), other than downhill search. However, the
+sampling itself can be very computationally expensive. Therefore, the GP
+option is best suited when the number of reward calculations (number of
+NONMEM models run) is relatively small, perhaps &lt; 1000, and the
+NONMEM run time is long (1 hour). Below is a table of the <a href="https://scikit-optimize.github.io/stable/modules/optimizer.html#">ask
+and tell</a> step times (h:mm:ss), by iteration. The sample size was 80,
+with 4 chains on a 4 core computer:</p>
+<table>
+<thead>
+<tr>
+<th align="left">iteration</th>
+<th align="left">ask</th>
+<th align="left">tell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">1</td>
+<td align="left"></td>
+<td align="left">0:00:15</td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left">0:01:18</td>
+<td align="left">0:00:35</td>
+</tr>
+<tr>
+<td align="left">3</td>
+<td align="left">0:03:12</td>
+<td align="left">0:01:03</td>
+</tr>
+<tr>
+<td align="left">4</td>
+<td align="left">0:05:56</td>
+<td align="left">0:01:55</td>
+</tr>
+<tr>
+<td align="left">5</td>
+<td align="left">0:09:33</td>
+<td align="left">0:03:55</td>
+</tr>
+<tr>
+<td align="left">6</td>
+<td align="left">0:16:22</td>
+<td align="left">0:04:47</td>
+</tr>
+<tr>
+<td align="left">7</td>
+<td align="left">0:25:25</td>
+<td align="left">0:08:30</td>
+</tr>
+<tr>
+<td align="left">8</td>
+<td align="left">0:33:43</td>
+<td align="left">0:09:30</td>
+</tr>
+<tr>
+<td align="left">9</td>
+<td align="left">0:50:11</td>
+<td align="left">0:10:26</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">0:55:32</td>
+<td align="left">0:13:52</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">1:09:00</td>
+<td align="left">0:17:14</td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left">1:22:18</td>
+<td align="left">0:21:14</td>
+</tr>
+<tr>
+<td align="left">13</td>
+<td align="left">1:40:25</td>
+<td align="left"></td>
+</tr>
+</tbody>
+</table>
+<p>Note the essentially linear increase in the ask step time (time to
+generate samples for next iteration) as the dataset size increases. For
+problems with larger search spaces and greater number of model
+evaluations, Genetic algorithm or Random Forest may be more
+appropriate.</p>
+<p>See algorithm recommendations.</p>
+
+</body>
+</html>

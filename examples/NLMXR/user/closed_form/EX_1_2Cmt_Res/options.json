@@ -1,0 +1,24 @@
+{
+    "author": "Mark Sale",
+    "algorithm": "EX",
+    "engine_adapter": "nlmxr",
+    "num_parallel": 4,
+    "penalty": {
+        "theta": 10,
+        "omega": 10,
+        "sigma": 10,
+        "convergence": 100,
+        "covariance": 100,
+        "correlation": 100,
+        "condition_number": 100,
+        "non_influential_tokens": 0.00001
+    },
+    "keep_files": ["output.json", "err1"],
+    "remove_run_dir": false,
+    "rscript_path": "C:/Program Files/R/R-4.6.1/bin/Rscript.exe",
+    "working_dir": "{project_dir}/working",
+    "output_dir": "{project_dir}/output",
+    "temp_dir": "{project_dir}/run",
+
+    "model_run_timeout": 1200 
+}

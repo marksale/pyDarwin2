@@ -1,0 +1,10 @@
+{"GOF":[{"OBJF":-107.1126,"AIC":-10.4081,"BIC":2.2385,"Log-likelihood":12.2041,"Condition#(Cov)":192121.9323,"Condition#(Cor)":57462.6293,"_row":"FOCEi"}],"ntheta":[3],"nomega":[3],"nsigma":[1],"maxCorr":[0.8018],"condNum":[57462.6293],"messages":["r,s (full) covariance needs a positive-definite S; kept r,s","last objective function was not at minimum, possible problems in optimization","ETAs were reset to zero during optimization; (Can control by foceiControl(resetEtaP=.))"]}
+OFV = -107.1126
+success = False
+covariance = True
+correlation = True
+Condition # = 57462.6293
+Num Non fixed THETAs = 3
+Num Non fixed OMEGAs = 3
+Num Non fixed SIGMAs = 1
+Original run directory = C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\3

@@ -1,0 +1,33 @@
+{
+	"algorithm":"EXHAUSTIVE",
+	"exhaustive_batch_size": 100,
+
+	"num_parallel": 4,
+
+	"nmfe_path": "c:/nm74g64/util/nmfe74.bat",
+    "model_run_timeout": 1200,
+
+    "postprocess": {
+		"use_r": true,
+		"post_run_r_code": "{project_dir}/simplefunc.r",
+	    "r_timeout": 30,
+		"use_python": true,
+		"post_run_python_code": "{project_dir}/simplefunc_local.py",
+		"rscript_path": "c:/Program Files/R/R-4.0.2/bin/Rscript.exe"
+	},
+
+	"use_saved_models": true,
+	"saved_models_file": "{output_dir}/models0.json",
+
+
+	"generic_grid_adapter": {
+		"poll_interval": "10",
+		"python_path": "~/venv1/Scripts/python",
+		"submit_command": "qsub",
+		"submit_job_name_arg": "-N",
+		"submit_job_id_re": "Your job (\\w+) \\(\".+?\"\\) has been submitted",
+		"poll_command": "qstat -s z",
+		"poll_job_id_re": "^\\s+(\\w+)",
+		"delete_command": "qdel"
+	}
+}

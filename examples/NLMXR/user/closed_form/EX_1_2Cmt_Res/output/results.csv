@@ -1,0 +1,7 @@
+iteration,model number,run directory,ref run,status,ntheta,nomega,nsigm,model,fitness,ofv,r penalty,python penalty,condition num,success,covariance,correlation,translation messages,runtime errors
+0,2,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\2,,Done,0,0,0,01,-25.149600,-115.1496,0,0,37.3307,True,True,True,,
+0,1,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\1,,Done,0,0,0,00,65.674000,-104.326,0,0,147.2594,False,True,True,,last objective function was not at minim
+0,3,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\3,,Done,0,0,0,10,162.887400,-107.1126,0,0,57462.6293,False,True,True,,last objective function was not at minim
+0,4,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\4,,Done,0,0,0,11,72.947300,-117.0527,0,0,201.3035,True,True,False,,
+0,5,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\5,,Done,0,0,0,20,161.515700,-118.4843,0,0,2865821.8374,False,True,True,,last objective function was not at minim
+0,6,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Res/run\0\6,,Done,0,0,0,21,69.123800,-130.8762,0,0,229.8267,True,True,False,,

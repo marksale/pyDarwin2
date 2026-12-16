@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+<meta name="date" content="2026-12-07" />
+
+<title>Understanding runInfo messages</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Understanding runInfo messages</h1>
+<h4 class="date">2026-12-07</h4>
+
+
+
+<p>Every nlmixr2 fit carries a character vector,
+<code>fit$runInfo</code>, which lists notes and warnings raised while
+the model was estimated. When you print a fit, they appear under the
+heading <em>Information about run found
+(<code>$runInfo</code>)</em>.</p>
+<p>This article is a reference for those messages. It explains what each
+one means and whether you can still trust the fit. Where one exists, it
+also gives the closest equivalent message from <strong>NONMEM</strong>
+or <strong>Monolix</strong>.</p>
+<div id="how-runinfo-is-filled" class="section level1">
+<h1>How <code>$runInfo</code> is filled</h1>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">nlmixr2</span>(one.cmt, theo_sd, <span class="at">est =</span> <span class="st">&quot;focei&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>fit<span class="sc">$</span>runInfo   <span class="co"># character vector; also printed with the fit</span></span></code></pre></div>
+<ul>
+<li><strong>Every <code>warning()</code> raised during estimation is
+collected.</strong> nlmixr2 runs the estimation inside a warning
+collector. Every warning raised during the run is stored, with
+duplicates removed. This includes warnings from nlmixr2est, rxode2 (data
+translation and ODE solving), and the underlying optimizer packages such
+as <code>nlme</code>, <code>minqa</code>, <code>stats::nlminb</code> and
+<code>lbfgsb3c</code>. Collected warnings are not repeated on the
+console.</li>
+<li><strong>The order follows the steps of the run:</strong>
+<ol style="list-style-type: decimal">
+<li>model/data pre-processing checks;</li>
+<li>the estimation method itself, including its covariance step and
+table step;</li>
+<li>post-fit checks, such as shrinkage, bounds, correlation and
+condition number.</li>
+</ol>
+Within each stage, the most recent warning is listed first.</li>
+<li><strong>Messages are not warnings.</strong> Progress messages and
+<code>cli</code> notes printed during the fit are <em>not</em>
+stored.</li>
+<li><strong>Turning collection off.</strong>
+<code>options(nlmixr2.collectWarnings = FALSE)</code> stops the
+collection, so warnings are raised normally and <code>$runInfo</code>
+stays empty.</li>
+<li><strong><code>$message</code> is different from
+<code>$runInfo</code>.</strong> <code>fit$message</code> holds the
+optimizer’s own termination message. For <code>est = &quot;nonmem&quot;</code> and
+<code>est = &quot;monolix&quot;</code>, the engine’s status text goes into
+<code>$message</code> rather than <code>$runInfo</code>. This article
+marks those messages as <strong><code>$message</code></strong>.</li>
+<li><strong>Some paths have no <code>$runInfo</code> at all:</strong>
+<ul>
+<li>Simulation-only methods: <code>est = &quot;rxSolve&quot;</code>,
+<code>&quot;simulate&quot;</code>, <code>&quot;simulation&quot;</code>,
+<code>&quot;predict&quot;</code>. These solve the model rather than estimate it,
+so no <code>$runInfo</code> is created and any warnings are printed
+normally.</li>
+<li><code>est = &quot;pknca&quot;</code>, which returns a PKNCA object rather than
+a fit.</li>
+<li>Fits imported with <code>as.nlmixr2()</code> from nonmem2rx or
+monolix2rx.</li>
+<li>Warnings from building a control object (for example
+<code>foceiControl(...)</code>) before the call to
+<code>nlmixr2()</code>. These go to the console.</li>
+</ul></li>
+</ul>
+<div id="convergence-legend" class="section level2">
+<h2>Convergence legend</h2>
+<p>Each message below is tagged with what it says about convergence:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>✅ <strong>Converged</strong></td>
+<td>Informational. The fit converged and nothing needs fixing.</td>
+</tr>
+<tr class="even">
+<td>⚠️ <strong>Converged, check</strong></td>
+<td>The estimates are at an optimum, but a diagnostic flags something to
+look at, such as an identifiability, shrinkage or bound problem. The fit
+is usable after review.</td>
+</tr>
+<tr class="odd">
+<td>🟡 <strong>Converged, SEs unreliable</strong></td>
+<td>The point estimates are fine, but the covariance step failed or had
+to be repaired. Treat standard errors, RSEs and CIs with caution, or
+don’t use them.</td>
+</tr>
+<tr class="even">
+<td>❌ <strong>Not converged</strong></td>
+<td>The optimizer did not reach a verified minimum, or the result is
+numerically unreliable. Do not use it for inference without fixing the
+cause.</td>
+</tr>
+<tr class="odd">
+<td>🛠 <strong>Setup</strong></td>
+<td>A note about the data or model. It does not by itself say anything
+about convergence, but it may explain later problems.</td>
+</tr>
+</tbody>
+</table>
+<p>In the tables, <code>&lt;...&gt;</code> marks text that is filled in
+at run time. The last column gives the closest <strong>NONMEM
+(NM)</strong> and <strong>Monolix (MLX)</strong> analogue. These are
+analogies: the algorithms differ, so they are not exact equivalents.</p>
+</div>
+</div>
+<div id="all-methods-data-and-model-pre-processing" class="section level1">
+<h1>All methods: data and model pre-processing</h1>
+<p>These come from checks that run before any estimation method
+starts.</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;n&gt; DV &lt;= 0 on &lt;transform&gt; endpoint &#39;&lt;cond&gt;&#39;</code></td>
+<td>Some uncensored observations are ≤ 0 on an endpoint whose transform
+needs positive DV (log, Box-Cox, etc.).</td>
+<td>🛠 Setup</td>
+<td>Check the data, or censor/drop the zero or negative values.</td>
+<td>NM: no check; <code>LOG(DV)</code> gives an error or a PRDERR. MLX:
+data-format error for log-normal error models.</td>
+</tr>
+<tr class="even">
+<td><code>censoring ignored for &#39;&lt;dist&gt;&#39; endpoint(s)</code></td>
+<td>The data has censoring columns, but the endpoint uses a non-normal
+likelihood that does not support censoring.</td>
+<td>🛠 Setup</td>
+<td>Use a normal-type error model, or remove the CENS/LIMIT values.</td>
+<td>NM: you code M3/M4 by hand. MLX: censoring is supported only for
+continuous outputs.</td>
+</tr>
+<tr class="odd">
+<td><code>‘&lt;cond&gt;’ add sd ‘&lt;name&gt;’=&lt;sd&gt; &lt; 1% median
+|DV| &lt;med&gt;; try ~&lt;x&gt;</code></td>
+<td>The initial additive residual SD is tiny compared with the data
+scale.</td>
+<td>🛠 Setup</td>
+<td>Use the suggested starting value.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>DV near ODE atol; rescale units or lower atol</code></td>
+<td>The smallest DV is within about 1000×<code>atol</code>, so solver
+error is close to the size of the data.</td>
+<td>🛠 Setup</td>
+<td>Rescale the units, or lower <code>atol</code>.</td>
+<td>NM: TOL/ATOL in <code>$SUBROUTINES</code>. MLX: none.</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;&lt;par&gt;&#39; does not affect the objective function</code></td>
+<td>An estimated parameter is not used anywhere in the likelihood.</td>
+<td>🛠 Setup</td>
+<td>Fix it or remove it. Otherwise it is not identifiable.</td>
+<td>NM: a zero element in the GRADIENT line at iteration 0.</td>
+</tr>
+<tr class="even">
+<td><code>the first record of tte() endpoint &#39;&lt;cond&gt;&#39; is an event for some subjects; ...</code></td>
+<td>A time-to-event subject starts with an event record.</td>
+<td>🛠 Setup</td>
+<td>Add a DV=0 start record, or use
+<code>tte(origin = TRUE)</code>.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;&lt;est&gt;&#39; cannot use the analytic &#39;linCmt()&#39; in a model that also has ODEs (...)</code></td>
+<td>A mixed <code>linCmt()</code>/ODE model is solved fully as ODEs,
+which is slower. <code>saem</code> keeps the analytic solution.</td>
+<td>🛠 Setup</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>mixed &#39;linCmt()&#39;/ODE model: compartments were renumbered from &#39;...&#39; to &#39;...&#39;</code></td>
+<td>The compartment numbering changed.</td>
+<td>🛠 Setup</td>
+<td>Refer to compartments by name in <code>cmt</code>.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>linCmt() solved as ODEs: etas need &lt;n&gt; of &lt;m&gt; carry columns</code></td>
+<td>The etas need more sensitivity carry columns than are available, so
+<code>linCmt()</code> was converted to ODEs. Gradients stay exact.</td>
+<td>🛠 Setup</td>
+<td>Informational; the fit is slower.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>mu-reference transform (...) for &#39;&lt;theta&gt;&#39; lost since bounded (and performance degraded)</code>
+and
+<code>to keep mu-referencing remove bounds or use control=list(boundedTransform=FALSE)</code></td>
+<td>A bound on a mu-referenced theta forced a transform that breaks
+mu-referencing.</td>
+<td>🛠 Setup</td>
+<td>To keep mu-referencing speed, remove the bounds.</td>
+<td>MLX: bounds come from the parameter distribution (logit/log), so
+this issue does not arise.</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;&lt;theta&gt;&#39; fit as log(1+&lt;theta&gt;), mu-referenced</code>
+/
+<code>bounds of &#39;&lt;theta&gt;&#39; not enforced when mu-referenced</code></td>
+<td>Notes about the mu5 rewrite.</td>
+<td>🛠 Setup</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>mu-referenced theta &#39;&lt;t&gt;&#39; has boundaries and cannot benefit from the mu-referenced speed gains ...</code>
+(also the covariate-coefficient form)</td>
+<td>A bounded mu theta is estimated by the outer optimizer.</td>
+<td>🛠 Setup</td>
+<td>Remove the bounds for speed.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;reason&gt;; used iovMethod=&#39;theta&#39;</code></td>
+<td>The method’s native IOV handling declined this model, so IOV is
+estimated as thetas.</td>
+<td>🛠 Setup</td>
+<td>Informational.</td>
+<td>NM: IOV is always coded as extra ETAs. MLX: native occasion
+support.</td>
+</tr>
+<tr class="even">
+<td><code>&#39;&lt;model&gt;&#39; has the following user-defined boundaries: &lt;thetas&gt; which are ignored in &#39;&lt;method&gt;&#39;</code></td>
+<td>The method (saem, nlm, nls, n1qn1, uobyqa, trust, optim without
+L-BFGS-B, …) does not support bounds.</td>
+<td>🛠 Setup</td>
+<td>Re-parameterize (for example, log) or use a bounded method.</td>
+<td>MLX: no theta bounds.</td>
+</tr>
+<tr class="odd">
+<td><code>some etas defaulted to non-mu referenced, possible parsing error: ...</code></td>
+<td>The parser could not find a mu-reference for an eta.</td>
+<td>🛠 Setup</td>
+<td>Rewrite as <code>tv + eta</code> / <code>exp(tv + eta)</code> for
+speed and SAEM efficiency.</td>
+<td>NM: MU_ referencing for SAEM/IMP. MLX: everything is mu-referenced
+by design.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="focei-family" class="section level1">
+<h1>FOCEi family</h1>
+<p>This covers <code>focei</code>, <code>foce</code>, <code>foi</code>,
+<code>fo</code>, <code>laplace</code>, <code>agq</code> and
+<code>posthoc</code>, and their variants. Several other methods reuse
+the same engine (<code>imp</code>, <code>impmap</code>,
+<code>npag</code>, <code>npb</code>, and the
+<code>vae</code>/<code>vi</code> back ends), so they can show the same
+messages.</p>
+<div id="optimization-and-termination" class="section level2">
+<h2>Optimization and termination</h2>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>last objective function was not at minimum, possible problems in optimization</code></td>
+<td>The lowest OFV seen is not at the final iteration.</td>
+<td>❌ Not converged</td>
+<td>Restart from the final estimates, change <code>outerOpt</code>, or
+simplify the model.</td>
+<td>NM: <code>MINIMIZATION TERMINATED</code> (no exact analogue).</td>
+</tr>
+<tr class="even">
+<td><code>final objective (&lt;x&gt;) is above the initial estimates&#39; (&lt;y&gt;)</code></td>
+<td>The fit ended worse than where it started.</td>
+<td>❌ Not converged</td>
+<td>Check the initial estimates and the model; restart.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>final objective is &lt;d&gt; above the best evaluated; not converged</code></td>
+<td>The best point evaluated was better than the reported end
+point.</td>
+<td>❌ Not converged</td>
+<td>Refit from the best point.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>final estimates replaced by the lowest evaluated point</code>
+/
+<code>final ETAs of &lt;n&gt; subjects re-solved from the best iterate&#39;s</code></td>
+<td>nlmixr2 replaced the end point with the best point evaluated.</td>
+<td>⚠️ Converged, check</td>
+<td>Confirm with a restart.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>Hessian reset during optimization; (can control by foceiControl(resetHessianAndEta=.))</code></td>
+<td>The inner (per-subject eta) Hessian was reset together with the
+ETAs.</td>
+<td>⚠️ Converged, check</td>
+<td>Usually harmless. If it repeats, check the eta estimates and
+omega.</td>
+<td>none (NONMEM’s <code>RESET HESSIAN, TYPE I/II</code> refers to the
+outer search).</td>
+</tr>
+<tr class="even">
+<td><code>initial ETAs were nudged; (can control by foceiControl(etaNudge=., etaNudge2=))</code></td>
+<td>Inner problems started at eta=0 were stuck at a saddle point, so
+they were restarted nearby.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>ETAs were reset to zero during optimization; (Can control by foceiControl(resetEtaP=.))</code></td>
+<td>Some EBEs were reset to 0 because they drifted far.</td>
+<td>⚠️ Converged, check</td>
+<td>Check the omega estimates and the eta distributions.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>mu-referenced Thetas were reset during optimization; (Can control by foceiControl(resetThetaP=.,...))</code></td>
+<td>The mean of the etas drifted, so the population thetas were
+re-centred and the fit restarted.</td>
+<td>⚠️ Converged, check</td>
+<td>Usually fine. Check ETABAR.</td>
+<td>NM: ETABAR significantly ≠ 0 in the <code>.lst</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>thetas were reset during optimization because of a zero gradient</code></td>
+<td>A zero gradient triggered a theta reset.</td>
+<td>⚠️ Converged, check</td>
+<td>Look for parameters that the data does not inform.</td>
+<td>NM: a zero element in the GRADIENT line of the iteration trace.</td>
+</tr>
+<tr class="even">
+<td><code>Theta reset (zero/bad gradient values); Switch to bobyqa</code></td>
+<td>The gradient-based optimizer gave up, so a derivative-free one was
+used.</td>
+<td>⚠️ Converged, check</td>
+<td>Check identifiability.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>Theta reset (ETA drift)</code> /
+<code>Posthoc reset</code></td>
+<td>Restart notes.</td>
+<td>⚠️ Converged, check</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>reset of &#39;&lt;theta&gt;&#39; skipped: back at its bound</code> /
+<code>theta reset moved one or more parameters back within their bounds</code></td>
+<td>A reset hit a bound.</td>
+<td>⚠️ Converged, check</td>
+<td>Check whether that theta is at a bound.</td>
+<td>NM: <code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>&#39;&lt;theta&gt;&#39; has a flat gradient; fixed at its initial value</code></td>
+<td>The parameter does not change the OFV.</td>
+<td>⚠️ Converged, check</td>
+<td>It is not identifiable; fix it or remove it.</td>
+<td>NM: a persistent zero in the GRADIENT line.</td>
+</tr>
+<tr class="even">
+<td><code>zero gradient replaced with small number (&lt;x&gt;)</code></td>
+<td>Some gradient elements were exactly 0.</td>
+<td>⚠️ Converged, check</td>
+<td>Check that parameter’s identifiability.</td>
+<td>NM: a zero element in the GRADIENT line.</td>
+</tr>
+<tr class="odd">
+<td><code>gradient problems with initial estimate; see $scaleInfo</code>
+(also <code>... and covariance</code> /
+<code>... with covariance</code>)</td>
+<td>The Gill finite-difference step search failed for some
+parameters.</td>
+<td>⚠️ Converged, check</td>
+<td>Look at <code>fit$scaleInfo</code>; improve the starting values or
+the scaling.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>tolerances were reduced during Gill Gradient, so it was repeated &lt;n&gt;/&lt;m&gt; times</code></td>
+<td>The gradient search was retried with tighter tolerances.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>tolerances (atol/rtol) were increased (after &lt;n&gt; bad solves) for some difficult ODE solving during the optimization</code>
+(also the <em>temporarily increased</em> form)</td>
+<td>The ODE was hard to solve, so the tolerances were relaxed.</td>
+<td>⚠️ Converged, check</td>
+<td>Consider a stiff solver, rescaling, or
+<code>odeSettleCheck=TRUE</code>.</td>
+<td>NM: PRDERR /
+<code>NUMERICAL DIFFICULTIES OBTAINING THE SOLUTION</code>.</td>
+</tr>
+<tr class="even">
+<td><code>analytic gradient: tolerances increased for some subjects</code>
+(also the temporary form)</td>
+<td>The same, for the analytic gradient solves.</td>
+<td>⚠️ Converged, check</td>
+<td>As above.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>analytic outer gradient declined; used finite differences</code>
+/ <code>analytic gradient off: external likelihood contribution</code> /
+<code>analytic gradient: pooled solve disabled (...)</code></td>
+<td>The analytic gradient was not used.</td>
+<td>✅ Converged</td>
+<td>Informational (slower).</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>outer bobyqa search stalled; retrying with a wider rhobeg</code></td>
+<td>The derivative-free outer optimizer was restarted.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>Outer Hessian unavailable; restarting gradient-only nlminb</code>
+/ <code>analytic outer Hessian ... trust uses BFGS</code></td>
+<td>Outer-optimizer fallbacks.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>outer trust stopped short of a stationary point</code></td>
+<td>The trust-region outer optimizer did not reach a stationary
+point.</td>
+<td>❌ Not converged</td>
+<td>Refit, or change <code>outerOpt</code>.</td>
+<td>NM: <code>MINIMIZATION TERMINATED</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>mu-referenced regression clamped &lt;...&gt; to the parameter boundaries; see foceiControl(muModelClampRetries=)</code></td>
+<td>A mu-model regression result was clamped to its bounds.</td>
+<td>⚠️ Converged, check</td>
+<td>Check the bounds.</td>
+<td>NM: <code>NEAR ITS BOUNDARY</code>.</td>
+</tr>
+<tr class="even">
+<td><code>bad solve during optimization</code></td>
+<td>A subject’s solve at eta=0 failed during a reset; that evaluation’s
+likelihood was NA, but the run continued.</td>
+<td>⚠️ Converged, check (❌ if it persists or the final OFV is
+affected)</td>
+<td>Fix the model, the initial estimates, or the solver settings.</td>
+<td>NM: PRDERR,
+<code>ERROR IN ... OBJECTIVE FUNCTION ... INFINITE</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>stopped at the time limit</code> /
+<code>stopped early by user request</code></td>
+<td><code>maxTime</code> was reached or a stop file was found. Applies
+to any method.</td>
+<td>❌ Not converged</td>
+<td>Refit with more time, or continue from these estimates.</td>
+<td>NM: <code>MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED</code>
+(MAXEVAL).</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="ebes-omega-and-model-setup" class="section level2">
+<h2>EBEs, omega and model setup</h2>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&lt;n&gt; subjects have non-stationary EBEs; see $ebeStationarity</code></td>
+<td>Some inner (eta) optimizations did not converge.</td>
+<td>⚠️ Converged, check</td>
+<td>Look at <code>fit$ebeStationarity</code>; consider raising
+<code>maxInnerIterations</code>.</td>
+<td>NM: none (NONMEM does not report per-subject inner
+convergence).</td>
+</tr>
+<tr class="even">
+<td><code>&lt;n&gt; EBEs re-solved from their probe; OFV changed by &lt;d&gt;</code></td>
+<td>Better EBEs were found with a restart.</td>
+<td>⚠️ Converged, check</td>
+<td>Informational, unless the OFV change is large.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>non-positive definite individual Hessian at solution(ID=&lt;id&gt;); FOCEi objective functions may not be comparable</code></td>
+<td>Posthoc or frozen run where a subject’s Hessian is not PD.</td>
+<td>⚠️ Converged, check</td>
+<td>Be careful when comparing OFVs.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>some of the predictions do not depend on &#39;ETA&#39;</code></td>
+<td>Some ETAs do not affect the predictions.</td>
+<td>🛠 Setup</td>
+<td>Check the model code.</td>
+<td>NM: zero ETA gradient. MLX: none.</td>
+</tr>
+<tr class="odd">
+<td><code>IDs without observations dropped: &lt;ids&gt;</code></td>
+<td>Subjects without observations were removed.</td>
+<td>🛠 Setup</td>
+<td>Informational.</td>
+<td>NM: these subjects are kept, and contribute 0.</td>
+</tr>
+<tr class="even">
+<td><code>no population parameters to estimate; changing to a EBE estimation</code></td>
+<td>Everything is fixed, so only the EBEs are estimated.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>NM: <code>MAXEVAL=0</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>Passed the initial etas from the last fit</code></td>
+<td>The EBEs were warm-started.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>NM: <code>$ETAS</code> / <code>FNLETA</code>.</td>
+</tr>
+<tr class="even">
+<td><code>omega block zero cov is estimated: ...</code> /
+<code>omega same() sharing dropped to build the inverse</code> /
+<code>omega refused; used a floored diagonal instead</code></td>
+<td>Omega had to be repaired so it could be inverted.</td>
+<td>⚠️ Converged, check</td>
+<td>Simplify the omega structure.</td>
+<td>NM: <code>INITIAL ESTIMATE OF OMEGA IS NOT POSITIVE DEFINITE</code>
+(error).</td>
+</tr>
+<tr class="odd">
+<td><code>omega nearly singular; corrected within cholAccept</code> /
+<code>omega not positive definite; tables use its nearest PD matrix</code>
+/ <code>singular omega; used a floored diagonal for tables</code> /
+<code>non-finite omega values zeroed for tables</code></td>
+<td>Omega was repaired for posthoc or for the tables.</td>
+<td>⚠️ Converged, check</td>
+<td>Check omega.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>omega collapse probe lowered objective by &lt;d&gt;: &lt;etas&gt;</code>
+/
+<code>omega collapse probe kept the original fit: &lt;etas&gt;</code></td>
+<td>nlmixr2 tested whether removing a near-zero omega improves the
+fit.</td>
+<td>⚠️ Converged, check</td>
+<td>Consider removing those etas.</td>
+<td>NM: OMEGA estimate → 0. MLX: none.</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;reason&gt;: linCmt() carry gradient off for this fit</code>
+/
+<code>linCmt() ... carry detection failed; standard gradient used</code>
+/
+<code>&lt;eta&gt; has an approximate gradient (&lt;n&gt; carry columns)</code></td>
+<td>Notes about linCmt gradient carry columns.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>dosing-parameter (f/alag) event sensitivities not loaded</code></td>
+<td>Dosing etas with <code>eventSens=&quot;jump&quot;</code>.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>error calculating tables, returning without table step</code>
+(a related console-only warning,
+<code>tables step failed, fit has no tables (see $runInfo)</code>, is
+raised after <code>$runInfo</code> is assembled)</td>
+<td>The estimates are available, but there is no residual table.</td>
+<td>⚠️ Converged, check</td>
+<td>Read the error, then use <code>addTable()</code>.</td>
+<td>NM: <code>$TABLE</code> failure.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="imp-impmap-npag-npb-agq" class="section level2">
+<h2>imp / impmap, npag / npb, agq</h2>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Method</th>
+<th>Meaning</th>
+<th>Converged?</th>
+<th>Analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gammaMethod=&quot;individual&quot;...</code> /
+<code>gammaMethod=&quot;global&quot;...</code> (long explanation)</td>
+<td>impmap</td>
+<td>How the importance-sampling scale was chosen.</td>
+<td>✅ Converged</td>
+<td>NM: <code>IMPMAP</code> options.</td>
+</tr>
+<tr class="even">
+<td><code>E-step only (nIter=0): fixed parameters, &lt;...&gt;</code></td>
+<td>imp/impmap</td>
+<td>Only the expectation step ran, so OFV and SEs are evaluated at fixed
+values.</td>
+<td>✅ Converged (no estimation)</td>
+<td>NM: <code>EONLY=1</code>,
+<code>EXPECTATION ONLY PROCESS</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>omega variance floored at 1e-6: &lt;etas&gt;</code></td>
+<td>imp, npag</td>
+<td>An omega variance collapsed.</td>
+<td>⚠️ Converged, check</td>
+<td>NM: OMEGA → 0.</td>
+</tr>
+<tr class="even">
+<td><code>lnorm/log endpoint has a &lt;=0 prediction; drop 0-prediction obs</code></td>
+<td>npag/npb</td>
+<td>Predictions ≤ 0 on a log scale.</td>
+<td>🛠 Setup</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>npBurke: interior-point solver hit the iteration cap (&lt;n&gt;) without converging (...)</code></td>
+<td>npag/npb</td>
+<td>The weight optimizer did not converge.</td>
+<td>❌ Not converged</td>
+<td>Pmetrics: NPAG cycle-limit warning.</td>
+</tr>
+<tr class="even">
+<td><code>residual param endpoint unknown; moment warm start skipped</code>
+and other <em>warm start</em> notes</td>
+<td>npag/npb</td>
+<td>Initialization notes.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>large AGQ grid: &lt;n&gt;^&lt;d&gt; = &lt;N&gt; nodes; consider a lower nAGQ</code>
+/ <code>large quadrature grid: ...</code></td>
+<td>agq</td>
+<td>The grid is expensive.</td>
+<td>✅ Converged</td>
+<td>NM: none (no AGQ). MLX: none.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="covariance-step" class="section level1">
+<h1>Covariance step</h1>
+<p>These apply to every method that computes a covariance matrix.
+Whatever their text, they never change the point estimates. They only
+affect the standard errors.</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>R matrix non-positive definite but corrected by R = sqrtm(R%*%R)</code></td>
+<td>The Hessian (R) was not positive definite, so it was repaired.</td>
+<td>🟡 SEs unreliable</td>
+<td>Usually means a saddle point or an unidentifiable parameter. Check
+the model, or refit.</td>
+<td>NM:
+<code>R MATRIX ALGORITHMICALLY NON-POSITIVE-SEMIDEFINITE BUT NONSINGULAR</code>,
+with <code>COVARIANCE STEP OMITTED/ABORTED</code>. MLX: Fisher
+information not positive definite.</td>
+</tr>
+<tr class="even">
+<td><code>R matrix non-positive definite but corrected (because of cholAccept)</code></td>
+<td>Mild repair of R within tolerance.</td>
+<td>🟡 SEs unreliable (mild)</td>
+<td>Compare with <code>$covR</code> / <code>$covS</code>.</td>
+<td>NM:
+<code>R MATRIX ALGORITHMICALLY NON-POSITIVE-SEMIDEFINITE BUT NONSINGULAR</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>S matrix non-positive definite but corrected by S = sqrtm(S%*%S)</code>
+/
+<code>S matrix non-positive definite but corrected (because of cholAccept)</code></td>
+<td>The cross-product gradient matrix (S) was repaired.</td>
+<td>🟡 SEs unreliable</td>
+<td>Compare with <code>$covR</code>; often too few subjects for the
+number of parameters.</td>
+<td>NM: <code>S MATRIX ALGORITHMICALLY SINGULAR</code>.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;R or S&gt; matrix seems singular; Using pseudo-inverse</code></td>
+<td>A pseudo-inverse was used.</td>
+<td>🟡 SEs unreliable</td>
+<td>Look for parameters that are fixed or not informed by the data.</td>
+<td>NM: <code>R MATRIX ALGORITHMICALLY SINGULAR</code>,
+<code>MATRIX ALGORITHMICALLY SINGULAR AND ...</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>sandwich matrix corrected; compare it to $covR or $covS</code></td>
+<td>The default R⁻¹SR⁻¹ needed a correction.</td>
+<td>🟡 SEs unreliable</td>
+<td>Compare the covariance matrices.</td>
+<td>NM: default <code>MATRIX=</code> (sandwich).</td>
+</tr>
+<tr class="even">
+<td><code>“&lt;request&gt;” not usable (&lt;why&gt;); &lt;installed “x”
+| no covariance&gt;</code> where <code>&lt;why&gt;</code> is
+e.g. <code>R not PD: &lt;names&gt; uninformed/negative/unidentified/collinear</code>,
+<code>S not PD: &lt;n&gt; subjects &lt; &lt;p&gt; parameters</code>,
+<code>R failed</code>, <code>sandwich doubtful</code>,
+<code>all variances &lt; 1e-7</code></td>
+<td>The requested covariance type was rejected. nlmixr2 either installed
+a fallback or no covariance at all.</td>
+<td>🟡 SEs unreliable (or none)</td>
+<td>The named parameters are the problem. Fix them or
+re-parameterize.</td>
+<td>NM: <code>COVARIANCE STEP ABORTED</code>. MLX: <code>NaN</code> in
+s.e.</td>
+</tr>
+<tr class="odd">
+<td><code>covariance step failed</code> /
+<code>covariance step failed: &lt;why&gt;</code> /
+<code>covariance failed: objective not evaluable at its tolerances</code>
+/
+<code>FOCEi covariance not computed/installed (&lt;why&gt;)</code></td>
+<td>No covariance matrix.</td>
+<td>🟡 No SEs</td>
+<td>Try another <code>covMethod</code>, or fix identifiability.</td>
+<td>NM: <code>COVARIANCE STEP ABORTED</code>.</td>
+</tr>
+<tr class="even">
+<td><code>&quot;t1&quot;, &quot;t2&quot; near boundary; covariance not calculated</code></td>
+<td>Estimates near a bound.</td>
+<td>🟡 No SEs</td>
+<td>Remove or relax the bounds, or re-parameterize.</td>
+<td>NM: <code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code> (by default
+the covariance step is still run).</td>
+</tr>
+<tr class="odd">
+<td><code>“&lt;m&gt;” is not positive definite; installed as
+“&lt;|m|&gt;” (sqrtm)</code> /
+<code>&quot;&lt;label&gt;&quot; installed instead of the requested &quot;&lt;what&gt;&quot;</code>
+/ <code>&quot;&lt;m&gt;&quot; &lt;reason&gt;; kept &quot;&lt;x&gt;&quot;</code></td>
+<td>Covariance install fallbacks.</td>
+<td>🟡 SEs unreliable</td>
+<td>Note which matrix was used (<code>fit$covMethod</code>).</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>covariance step: inner sensitivities approximated by numeric differences</code>
+/
+<code>numerical difficulties solving forward sensitivity inner problem...</code>
+/ <code>covariance step: atol/rtol increased ...</code></td>
+<td>The covariance was computed with less exact derivatives.</td>
+<td>🟡 SEs approximate</td>
+<td>Usually acceptable.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;&lt;covMethod&gt;&quot; is conditional on the ETAs; setCov() gives the marginal</code></td>
+<td>The covariance is conditional on the ETAs
+(<code>maxInnerIterations=0</code>).</td>
+<td>🟡 SEs approximate</td>
+<td>Use <code>setCov()</code> for the marginal covariance.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>covariance not in proper form, can access value in $covDebug</code></td>
+<td>A malformed matrix.</td>
+<td>🟡 No SEs</td>
+<td>Look at <code>$covDebug</code>.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;n&gt; residual degrees of freedom; covariance step failed</code>
+/ <code>&quot;nls&quot; &lt;reason&gt;; covariance step failed</code> /
+<code>R matrix &lt;reason&gt;; corrected as &quot;r+&quot;</code> or
+<code>“|r|”</code></td>
+<td>nlm-family covariance.</td>
+<td>🟡 SEs unreliable / none</td>
+<td>As above.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>no population parameters in the model, no covariance matrix calculated</code>
+/ <code>&quot;linFim&quot; failed; ...</code> /
+<code>no &quot;&lt;label&gt;&quot; SE for non-mu-referenced theta(s) ...</code></td>
+<td>saem covariance (linearized Fisher information).</td>
+<td>🟡 SEs partial / none</td>
+<td>Mu-reference the thetas to get SEs.</td>
+<td>MLX: the linearization Fisher-information method does not give SEs
+for some parameters. NM: <code>$COV</code> after SAEM.</td>
+</tr>
+<tr class="odd">
+<td><code>mixture proportion near 0/1; its SE is shrunk by the p(1-p) scale</code>
+/
+<code>mixture proportion SE skipped; not at the score-zero point</code></td>
+<td>Mixture SEs.</td>
+<td>🟡 SEs unreliable</td>
+<td>Check the mixture separation.</td>
+<td>NM: <code>$MIX</code> probability at its bound.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="saem" class="section level1">
+<h1>saem</h1>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>parameters plateaued; stopped at iteration &lt;i&gt; of &lt;n&gt;</code></td>
+<td>Auto-stop detected that the parameters had stabilized.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>MLX: SAEM auto-stop (exploratory phase ended). NM:
+<code>STOCHASTIC PORTION WAS COMPLETED</code> (CTYPE).</td>
+</tr>
+<tr class="even">
+<td><code>auto burn-in used &lt;n&gt; iterations</code></td>
+<td>Adaptive burn-in.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>MLX: auto exploratory/smoothing iterations.</td>
+</tr>
+<tr class="odd">
+<td><code>burn-in hit nBurnMax, still trending: &lt;pars&gt;</code></td>
+<td>Burn-in ended before the parameters stabilized.</td>
+<td>⚠️ Converged, check</td>
+<td>Increase <code>nBurn</code>/<code>nBurnMax</code>; check the traces
+with <code>traceplot(fit)</code>.</td>
+<td>NM: CTYPE convergence test not met before NBURN ended. MLX: the
+exploratory phase reached its maximum number of iterations.</td>
+</tr>
+<tr class="even">
+<td><code>estimates diverged: &lt;pars&gt;</code></td>
+<td>Parameters went to ±Inf or NaN.</td>
+<td>❌ Not converged</td>
+<td>Fix the initial estimates, the bounds or the model.</td>
+<td>NM: <code>OPTIMIZATION WAS NOT COMPLETED</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>omega has non-finite values; model may be over-parameterized</code>
+/ <code>all omega variances are zero; ...</code> /
+<code>omega variance collapsed to zero: &lt;etas&gt;</code></td>
+<td>Degenerate random effects.</td>
+<td>⚠️ Converged, check (❌ if non-finite)</td>
+<td>Remove the collapsed etas.</td>
+<td>NM: OMEGA → 0. MLX: omega → 0 (consider removing the random
+effect).</td>
+</tr>
+<tr class="even">
+<td><code>MCMC acceptance low (...); try a smaller rmcmc</code> /
+<code>MCMC acceptance high (...); try a larger rmcmc</code></td>
+<td>The MCMC kernel is poorly tuned.</td>
+<td>⚠️ Converged, check</td>
+<td>Adjust <code>rmcmc</code>.</td>
+<td>MLX: the acceptance rates shown on the convergence plots. NM:
+<code>ISAMPLE</code> tuning.</td>
+</tr>
+<tr class="odd">
+<td><code>closed form: ...; numerical (newuoa): ...; stochastic: ...</code></td>
+<td>How each parameter was updated in the M-step.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>NM: MU-referencing (closed form) vs non-MU (slower M-step).</td>
+</tr>
+<tr class="even">
+<td><code>variance residual estimates transformed from standard deviation</code></td>
+<td>Residual parameterization note.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>one or more estimated mixture probabilities collapsed toward 0/1 or required rescaling; ...</code></td>
+<td>Mixture is not identifiable.</td>
+<td>⚠️ Converged, check</td>
+<td>Reconsider the mixture.</td>
+<td>NM: <code>$MIX</code> P → 0/1.</td>
+</tr>
+<tr class="even">
+<td><code>conditional mode failed for &lt;n&gt; subjects; kept SAEM eta</code></td>
+<td>The EBE refinement failed for some subjects.</td>
+<td>⚠️ Converged, check</td>
+<td>Informational.</td>
+<td>MLX: conditional mode estimation.</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;what&gt; not PD; used its nearest PD matrix</code> /
+<code>&lt;what&gt; repair changed its variances</code></td>
+<td>Omega repair inside SAEM.</td>
+<td>⚠️ Converged, check</td>
+<td>Simplify the omega.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>etas not matched to the SAEM Omega columns; Omega rows left out</code></td>
+<td>Internal mismatch.</td>
+<td>⚠️ Converged, check</td>
+<td>Report it as an issue.</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>fit degraded, no tables: &lt;error&gt;</code></td>
+<td>The table step failed.</td>
+<td>⚠️ Converged, check</td>
+<td>Use <code>addTable()</code>.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>-2LL grid too large; used nnodesGq=&lt;n&gt;</code></td>
+<td>The likelihood quadrature grid was reduced.</td>
+<td>✅ Converged</td>
+<td>Informational. Note that the OFV is approximate.</td>
+<td>MLX: Gaussian-quadrature vs importance-sampling log-likelihood.</td>
+</tr>
+<tr class="odd">
+<td><code>modeled residual error for &#39;&lt;cond&gt;&#39;; fit as dnorm() likelihood</code>
+/
+<code>residual error depends on an eta; MCMC nu raised to &lt;nu&gt;</code>
+/ <code>temporary eta for eta-less likelihood theta(s): ...</code></td>
+<td>saem pre-processing notes.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>random draws exceed the seed range; some seeds repeat</code></td>
+<td>Very long runs.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="nlme" class="section level1">
+<h1>nlme</h1>
+<p>nlmixr2 passes the <code>nlme</code> package’s own warnings through
+as they are. Warnings that mention <code>PNLS</code> are also copied
+into <code>$message</code>, with <em>(carefully review results)</em>
+added.</p>
+<p>By default, <code>nlmeControl(returnObject = FALSE)</code>, so nlme
+turns the iteration limit and PNLS failures into
+<strong>errors</strong>: the fit fails and there is no
+<code>$runInfo</code>. The rows below appear only with
+<code>returnObject = TRUE</code>, which returns the last iterate.</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning</th>
+<th>Converged?</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>maximum number of iterations (maxIter = &lt;n&gt;) reached without convergence</code></td>
+<td>nlme hit <code>maxIter</code>.</td>
+<td>❌ Not converged</td>
+<td>NM: <code>MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED</code>.</td>
+</tr>
+<tr class="even">
+<td><code>... PNLS step ...</code> (for example <em>step halving factor
+reduced below minimum in PNLS step</em>)</td>
+<td>The penalized nonlinear least squares step failed.</td>
+<td>❌ Not converged</td>
+<td>NM:
+<code>MINIMIZATION TERMINATED ... DUE TO ROUNDING ERRORS</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>Iteration &lt;i&gt;, LME step: nlminb() did not converge (code = &lt;c&gt;).</code></td>
+<td>The LME step’s optimizer did not converge.</td>
+<td>⚠️ / ❌</td>
+<td>NM: none.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="nlm-family-optimizers" class="section level1">
+<h1>nlm-family optimizers</h1>
+<p>This covers <code>nlm</code>, <code>optim</code>,
+<code>nlminb</code>, <code>bobyqa</code>, <code>lbfgsb3c</code>,
+<code>n1qn1</code>, <code>newuoa</code>, <code>uobyqa</code>,
+<code>nls</code> and <code>trust</code>. These are population-only (no
+random effects) optimizers. Every warning from the underlying optimizer
+is passed through to <code>$runInfo</code>.</p>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning</th>
+<th>Converged?</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>final objective (&lt;x&gt;) is above the initial estimates&#39; (&lt;y&gt;)</code></td>
+<td>Ended worse than the start.</td>
+<td>❌ Not converged</td>
+<td>Check the initial estimates.</td>
+</tr>
+<tr class="even">
+<td><code>exited without a verified stationary point; try larger rmax/iterlim</code></td>
+<td>trust did not confirm an optimum.</td>
+<td>❌ Not converged</td>
+<td>Increase <code>rmax</code>/<code>iterlim</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>NaN symbolic gradients were resolved with finite differences</code></td>
+<td>Gradient fallback.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+</tr>
+<tr class="even">
+<td><code>solved items that were NaN/NA were replaced with 0.0</code></td>
+<td>Some predictions could not be solved.</td>
+<td>⚠️ Converged, check</td>
+<td>Check the solving.</td>
+</tr>
+<tr class="odd">
+<td><code>tolerances (atol/rtol) were increased ...</code></td>
+<td>Same as in FOCEi.</td>
+<td>⚠️ Converged, check</td>
+<td>As in FOCEi.</td>
+</tr>
+<tr class="even">
+<td><code>some of the predictions do not depend on &#39;THETA&#39;</code></td>
+<td>A model-structure note.</td>
+<td>🛠 Setup</td>
+<td>Check the model.</td>
+</tr>
+<tr class="odd">
+<td><code>matExp() with indLin() forcing: sensitivities use the ODE form</code></td>
+<td>Informational.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>Optimizer-native warnings (for example from <code>nlminb</code>,
+<code>lbfgsb3c</code> or <code>minqa</code>)</td>
+<td>Passed through.</td>
+<td>Depends; read the text</td>
+<td>Compare with <code>fit$message</code> (the optimizer’s convergence
+code).</td>
+</tr>
+</tbody>
+</table>
+<p>The closest NONMEM analogue is a population-only model
+(<code>$EST</code> with no <code>$OMEGA</code>). Monolix has no
+equivalent.</p>
+</div>
+<div id="vae-vi-emvi-and-mixture-models" class="section level1">
+<h1>vae, vi (emvi) and mixture models</h1>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Method</th>
+<th>Meaning</th>
+<th>Converged?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ELBO converged at iteration &lt;i&gt; of &lt;n&gt; (emviControl(tol=))</code></td>
+<td>vi</td>
+<td>The ELBO convergence criterion was met.</td>
+<td>✅ Converged</td>
+</tr>
+<tr class="even">
+<td><code>step-size search hit the top of etaCandidates; consider widening</code>
+(also <code>bottom</code>)</td>
+<td>vi</td>
+<td>The step-size search hit an edge of its range.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="odd">
+<td><code>time-varying covariate(s) were excluded from automatic covariate search: ...</code>
+/ <code>covariate(s) with missing values were excluded ...</code> /
+<code>level(s) below catCutoff lumped with reference: ...</code> /
+<code>non-positive covariate(s), log shapes skipped: ...</code> /
+<code>hockey skipped, &lt;5% of subjects one side of the knot: ...</code></td>
+<td>vae</td>
+<td>Covariate-search exclusions.</td>
+<td>🛠 Setup</td>
+</tr>
+<tr class="even">
+<td><code>covariate search used L0Learn, not the exact search</code> /
+<code>encoder: small parallel deviation; ...</code> /
+<code>pinCovariates=FALSE: ...</code> /
+<code>covariate selection pinned to model-specified covariates</code> /
+<code>fixCov=TRUE ...</code></td>
+<td>vae</td>
+<td>Search-mode notes.</td>
+<td>✅ Converged</td>
+</tr>
+<tr class="odd">
+<td><code>correlated etas found; declare an omega block to refine jointly</code></td>
+<td>vae</td>
+<td>The etas look correlated.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="even">
+<td><code>mStepObjective=&quot;elbo&quot;: used nonMuTheta=&quot;regress&quot;</code> /
+<code>analytic gradient out of scope; used nonMuTheta=&quot;regress&quot;</code></td>
+<td>vae</td>
+<td>Fallback notes.</td>
+<td>✅ Converged</td>
+</tr>
+<tr class="odd">
+<td><code>mixture class &lt;k&gt; has no subjects (max posterior &lt; &lt;p&gt;); try new starts</code></td>
+<td>mixtures</td>
+<td>A mixture class is empty.</td>
+<td>❌ Not converged (not identifiable)</td>
+</tr>
+<tr class="even">
+<td><code>mixture classes &lt;i&gt; and &lt;j&gt; are indistinguishable at the estimates</code></td>
+<td>mixtures</td>
+<td>Two classes have merged.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;n&gt; subject(s) had zero/underflowed mixture likelihood in all components; falling back to prior probabilities ...</code></td>
+<td>mixtures</td>
+<td>Numerical underflow.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+</tbody>
+</table>
+<p>For mixtures, NONMEM’s analogue is <code>$MIX</code> with P → 0/1 or
+a subpopulation that no subject is assigned to. Monolix’s analogue is a
+mixture class with no subjects (in its mixture-of-distributions or
+categorical latent covariate features).</p>
+</div>
+<div id="post-fit-checks-all-methods" class="section level1">
+<h1>Post-fit checks (all methods)</h1>
+<p>These run after <strong>every</strong> estimation, including NONMEM
+and Monolix fits run through babelmixr2. Each threshold can be set
+through the method’s control.</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning / trigger</th>
+<th>Converged?</th>
+<th>What to do</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>high eta shrinkage (&gt;=30%): eta.ka, eta.cl, +N more</code></td>
+<td>SD shrinkage ≥ <code>shrinkEtaWarn</code> (default 30%).</td>
+<td>⚠️ Converged, check</td>
+<td>EBE-based diagnostics for those etas are unreliable.</td>
+<td>NM: <code>ETASHRINKSD(%)</code> in the <code>.lst</code>. MLX:
+η-shrinkage table in the results.</td>
+</tr>
+<tr class="even">
+<td><code>estimate at its bound: &quot;t1&quot;, ...</code></td>
+<td>A theta is within <code>thetaBoundWarn</code> of its bound.</td>
+<td>⚠️ Converged, check</td>
+<td>Re-parameterize, or relax the bound.</td>
+<td>NM: <code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>omega collapsed (&lt;&lt;limit&gt; x initial): &lt;etas&gt;</code>
+/
+<code>omega at lower bound (initial/&lt;v&gt;): &lt;etas&gt;</code></td>
+<td>Omega shrank below <code>omegaCollapseWarn</code> (default 0.001)
+times its initial value.</td>
+<td>⚠️ Converged, check</td>
+<td>Consider removing those etas.</td>
+<td>NM: OMEGA → 0 (often with <code>NEAR ITS BOUNDARY</code>). MLX:
+omega → 0.</td>
+</tr>
+<tr class="even">
+<td><code>highly correlated estimates: a/b (0.97), ...</code></td>
+<td>|r| ≥ <code>corWarn</code> (default 0.95) in the covariance.</td>
+<td>⚠️ Converged, check</td>
+<td>Possible over-parameterization.</td>
+<td>NM: correlation matrix of estimates. MLX: correlation matrix of the
+estimates.</td>
+</tr>
+<tr class="odd">
+<td><code>covariance condition number is large (&lt;c&gt; &gt; &lt;limit&gt;)</code></td>
+<td>Condition number &gt; <code>condWarn</code> (default 1000).</td>
+<td>⚠️ Converged, check</td>
+<td>The model may be ill-conditioned.</td>
+<td>NM: <code>PRINT=E</code> eigenvalues (condition number &gt; 1000
+rule of thumb). MLX: correlation and min/max eigenvalue ratio in the
+Fisher information output.</td>
+</tr>
+<tr class="even">
+<td><code>SEs at a non-stationary estimate (decrement &lt;d&gt;); polish with focei</code></td>
+<td>The Newton decrement shows the reported point is not exactly at the
+optimum.</td>
+<td>⚠️ Converged, check (🟡 SEs)</td>
+<td>Polish the fit with <code>focei</code>.</td>
+<td>NM: <code>MINIMIZATION SUCCESSFUL</code> with large gradients (no
+explicit message).</td>
+</tr>
+<tr class="odd">
+<td><code>IWRES positively/negatively autocorrelated within subjects: Durbin-Watson &lt;x&gt;</code></td>
+<td>DW &lt; 1.5 or &gt; 2.5.</td>
+<td>⚠️ Converged, check</td>
+<td>Model misspecification or an autocorrelated error.</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>OFV moves &lt;x&gt; at 10x tighter ODE tolerance</code> /
+<code>OFV not finite at 10x tighter ODE tolerance</code></td>
+<td>With <code>odeSettleCheck=TRUE</code>, the OFV is sensitive to the
+ODE tolerance.</td>
+<td>⚠️ Converged, check (❌ if not finite)</td>
+<td>Tighten <code>atol</code>/<code>rtol</code> and refit.</td>
+<td>NM: changing <code>TOL</code> changes the OFV.</td>
+</tr>
+<tr class="odd">
+<td><code>could not evaluate the likelihood penalty at the estimates</code>
+/
+<code>population likelihood penalty added to objective after fit</code>
+/
+<code>likelihood penalty excluded from objective (see $likPenalty)</code></td>
+<td>Likelihood-penalty notes.</td>
+<td>⚠️ / ✅</td>
+<td>See <code>$likPenalty</code>.</td>
+<td>NM: <code>$PRIOR</code>. MLX: priors.</td>
+</tr>
+<tr class="even">
+<td><code>BIC could not link thetas to etas; they use log(nobs)</code></td>
+<td>BIC note.</td>
+<td>✅ Converged</td>
+<td>Informational.</td>
+<td>MLX: BICc.</td>
+</tr>
+<tr class="odd">
+<td><code>IWRES shrinkage is strongly negative; check the residual model</code></td>
+<td>Negative ε-shrinkage.</td>
+<td>⚠️ Converged, check</td>
+<td>Check the residual error model.</td>
+<td>NM: <code>EPSSHRINK</code>. MLX: none.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="tables-residuals-and-rxode2-solving" class="section level1">
+<h1>Tables, residuals and rxode2 solving</h1>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning</th>
+<th>Converged?</th>
+<th>NONMEM / Monolix analogue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>some ID(s) could not solve the ODEs correctly; These values are replaced with &#39;NA&#39;</code></td>
+<td>Some subjects failed to solve.</td>
+<td>❌ Not converged (if during estimation) / ⚠️ (if only in
+tables)</td>
+<td>NM: PRDERR,
+<code>NUMERICAL DIFFICULTIES OBTAINING THE SOLUTION</code>.</td>
+</tr>
+<tr class="even">
+<td><code>some ID(s) did not converge the inductive linearization; ...</code></td>
+<td>The inductive linearization solver failed.</td>
+<td>❌ Not converged</td>
+<td>NM: as above.</td>
+</tr>
+<tr class="odd">
+<td><code>steady state did not converge within &#39;maxSS&#39; doses ...</code></td>
+<td>Steady state was not reached.</td>
+<td>⚠️ Converged, check</td>
+<td>NM: steady-state convergence errors (controlled by
+<code>SSTOL</code>/<code>SSATOL</code>).</td>
+</tr>
+<tr class="even">
+<td><code>dose to compartment &lt;n&gt; ignored (not in system; &#39;id=&lt;id&gt;&#39;)</code></td>
+<td>A dose went to an unknown compartment.</td>
+<td>🛠 Setup</td>
+<td>NM: <code>CMT</code> out of range (data error).</td>
+</tr>
+<tr class="odd">
+<td><code>exited from at least one while after &lt;n&gt; iterations, ...</code></td>
+<td>A <code>while()</code> loop in the model hit its iteration cap.</td>
+<td>⚠️ Converged, check</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>&#39;addl&#39; is ignored with observations</code> /
+<code>&#39;ss&#39; is ignored with &#39;EVID=2&#39;</code> /
+<code>missing &#39;TIME&#39; values do not make sense (ignored)</code> /
+<code>while censoring is included in dataset, no observations are censored</code>
+/ <code>&#39;dv&#39; and &#39;limit&#39; swapped since &#39;limit&#39; &gt; &#39;dv&#39;</code> /
+incorrectly sorted evid=3/4 data</td>
+<td>Data-translation notes.</td>
+<td>🛠 Setup</td>
+<td>NM: NM-TRAN data warnings (<code>(DATA WARNING ...)</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>npde decorrelation used &lt;Cholesky pseudo-inverse |
+Eigen-values | …&gt; for &lt;p&gt;%, id: &lt;ids&gt;</code> /
+<code>npde decorrelation failed (return normalized prediction discrepancies)</code></td>
+<td>NPDE fallbacks.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>some duplicate columns were dropped</code> /
+<code>change model defined &#39;&lt;a&gt;&#39; to &#39;&lt;b&gt;&#39; in table (conflicts with reserved names)</code>
+/ <code>censoring method requires npde, adding npde</code> /
+<code>&#39;keep&#39; contains &lt;...&gt; which are output when needed, ignoring these items</code></td>
+<td>Table assembly notes.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>mixture not passed to table; mixest/mixnum read 0</code></td>
+<td>Mixture table note.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><code>the confidence interval of &#39;&lt;n&gt;&#39; was dropped: its back-transform could not be reproduced</code>
+/
+<code>unknown function &#39;&lt;f&gt;&#39; for manual backtransform, ...</code></td>
+<td>Parameter-table notes.</td>
+<td>✅ Converged</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td><code>IOV variable &#39;&lt;d&gt;&#39; is not present in the shrinkage results ...</code>
+/
+<code>IOV variable &#39;&lt;d&gt;&#39; has the same number of levels as the random effect ...</code></td>
+<td>IOV shrinkage notes.</td>
+<td>🛠 Setup</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="external-engines-babelmixr2" class="section level1">
+<h1>External engines (babelmixr2)</h1>
+<p>With <code>est = &quot;nonmem&quot;</code> or <code>est = &quot;monolix&quot;</code>, the
+run goes through the same collector. So <code>$runInfo</code> holds:</p>
+<ul>
+<li>the babelmixr2 warnings listed below;</li>
+<li>every post-fit check listed above.</li>
+</ul>
+<p>The engine’s <strong>own</strong> status text goes into
+<strong><code>fit$message</code></strong>.</p>
+<div id="est-nonmem-runinfo" class="section level2">
+<h2><code>est = &quot;nonmem&quot;</code>: <code>$runInfo</code></h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Meaning</th>
+<th>Converged?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NONMEM terminated due to rounding errors, but reading into nlmixr2/rxode2 anyway</code></td>
+<td>Minimization ended with rounding errors, and
+<code>nonmemControl(readRounding=TRUE)</code> is set.</td>
+<td>❌ Not converged (estimates are often usable as a start)</td>
+</tr>
+<tr class="even">
+<td><code>NONMEM unsuccessful, but reading into nlmixr2/rxode2 anyway</code></td>
+<td>Minimization was not successful, and <code>readBadOpt=TRUE</code> is
+set.</td>
+<td>❌ Not converged</td>
+</tr>
+<tr class="odd">
+<td><code>NONMEM exited with status &lt;s&gt; after estimation; its output (like the tables) may be incomplete</code></td>
+<td>Non-zero exit status after estimation.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="even">
+<td><code>since NONMEM did not output between subject variability, assuming all ETA(#) are zero</code></td>
+<td>No ETA table.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="odd">
+<td><code>without predictions output, absolute/relative difference between nlmixr2 and NONMEM predictions cannot be calculated</code></td>
+<td>No sdtab, so the translation could not be validated.</td>
+<td>⚠️ Converged, check</td>
+</tr>
+<tr class="even">
+<td><code>with $ABBR PROTECT, NONMEM writes &#39;&lt;base&gt;^&lt;expo&gt;&#39; as PEXP(E*PLOG(B)) which is wrong for a base &lt;= 0; consider nonmemControl(protect=FALSE)</code></td>
+<td>A translation caveat.</td>
+<td>🛠 Setup</td>
+</tr>
+</tbody>
+</table>
+<p>If NONMEM fails and neither <code>read*</code> option allows reading
+the results, the call stops with an <strong>error</strong> (“nonmem
+minimization not successful”), so no fit is returned.</p>
+</div>
+<div id="est-nonmem-nonmems-own-messages-in-message" class="section level2">
+<h2><code>est = &quot;nonmem&quot;</code>: NONMEM’s own messages (in
+<code>$message</code>)</h2>
+<p><code>$message</code> holds the NM-TRAN messages, NONMEM’s
+termination block exactly as NONMEM wrote it, the nlmixr2-vs-NONMEM
+prediction comparison, and the model path.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>NONMEM text (in <code>$message</code>)</th>
+<th>Converged?</th>
+<th>Closest nlmixr2 message</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0MINIMIZATION SUCCESSFUL</code></td>
+<td>✅ Converged</td>
+<td>(no message; normal end)</td>
+</tr>
+<tr class="even">
+<td><code>0MINIMIZATION TERMINATED DUE TO ROUNDING ERRORS (ERROR=134)</code></td>
+<td>❌ Not converged (often a near-optimum)</td>
+<td><code>last objective function was not at minimum...</code></td>
+</tr>
+<tr class="odd">
+<td><code>0MINIMIZATION TERMINATED DUE TO MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED</code></td>
+<td>❌ Not converged</td>
+<td><code>stopped at the time limit</code> / optimizer iteration-limit
+warnings</td>
+</tr>
+<tr class="even">
+<td><code>0MINIMIZATION TERMINATED DUE TO PROXIMITY OF LAST ITERATION EST. TO A VALUE AT WHICH THE OBJ. FUNC. IS INFINITE</code></td>
+<td>❌ Not converged</td>
+<td><code>bad solve during optimization</code></td>
+</tr>
+<tr class="odd">
+<td><code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code></td>
+<td>⚠️ Converged, check</td>
+<td><code>estimate at its bound: ...</code> /
+<code>omega at lower bound ...</code></td>
+</tr>
+<tr class="even">
+<td>A zero element in the GRADIENT line of the iteration trace</td>
+<td>⚠️ Converged, check</td>
+<td><code>thetas were reset ... zero gradient</code> /
+<code>&#39;&lt;theta&gt;&#39; has a flat gradient</code></td>
+</tr>
+<tr class="odd">
+<td><code>NUMERICAL DIFFICULTIES OBTAINING THE SOLUTION</code> (with a
+PRDERR file)</td>
+<td>⚠️ Converged, check</td>
+<td><code>tolerances (atol/rtol) were increased...</code> /
+<code>some ID(s) could not solve the ODEs correctly</code></td>
+</tr>
+<tr class="even">
+<td><code>R MATRIX ALGORITHMICALLY SINGULAR</code> /
+<code>... NON-POSITIVE-SEMIDEFINITE</code></td>
+<td>🟡 SEs unreliable</td>
+<td><code>R matrix non-positive definite but corrected...</code> /
+<code>R matrix seems singular; Using pseudo-inverse</code></td>
+</tr>
+<tr class="odd">
+<td><code>S MATRIX ALGORITHMICALLY SINGULAR</code></td>
+<td>🟡 SEs unreliable</td>
+<td><code>S matrix ... corrected</code> /
+<code>S not PD: ...</code></td>
+</tr>
+<tr class="even">
+<td><code>COVARIANCE STEP ABORTED</code> /
+<code>COVARIANCE STEP OMITTED</code></td>
+<td>🟡 No SEs</td>
+<td><code>covariance step failed</code> /
+<code>&quot;&lt;request&gt;&quot; not usable ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>ETABAR</code> p-values &lt; 0.05</td>
+<td>⚠️ Converged, check</td>
+<td><code>mu-referenced Thetas were reset during optimization</code></td>
+</tr>
+<tr class="even">
+<td><code>OPTIMIZATION WAS COMPLETED</code> /
+<code>STOCHASTIC PORTION WAS COMPLETED</code> (SAEM/IMP)</td>
+<td>✅ Converged</td>
+<td><code>parameters plateaued; ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>STOCHASTIC PORTION WAS NOT TESTED FOR CONVERGENCE</code>
+(normal with <code>CTYPE=0</code>)</td>
+<td>✅ Converged (not tested)</td>
+<td>(no message)</td>
+</tr>
+<tr class="even">
+<td><code>OPTIMIZATION WAS NOT COMPLETED</code></td>
+<td>⚠️ / ❌</td>
+<td><code>burn-in hit nBurnMax, still trending ...</code> /
+<code>estimates diverged ...</code></td>
+</tr>
+<tr class="odd">
+<td><code>there are solving errors during optimization (see &#39;$prderr&#39;)</code>
+(added by babelmixr2)</td>
+<td>⚠️ Converged, check</td>
+<td><code>some ID(s) could not solve the ODEs correctly</code></td>
+</tr>
+<tr class="even">
+<td><code>IPRED relative difference compared to Nonmem IPRED: &lt;med&gt;%; &lt;ci&gt;% percentile: (&lt;lo&gt;%,&lt;hi&gt;%); rtol=&lt;x&gt;</code>
+(and the PRED and absolute-difference forms)</td>
+<td>✅ if small</td>
+<td>A check of the translation: large differences mean the nlmixr2 and
+NONMEM models do not match.</td>
+</tr>
+</tbody>
+</table>
+<p>babelmixr2 counts NONMEM as <strong>successful</strong> when the
+termination text matches <code>MINIMIZATION SUCCESSFUL</code> or
+<code>OPTIMIZATION WAS (NOT TESTED FOR CONVERGENCE|COMPLETED)</code>. It
+checks for <code>DUE TO ROUNDING ERRORS</code> separately, to decide
+whether to read the results. It does not check the other conditions (R/S
+matrix, boundary, ETABAR), which you only see in
+<code>$message</code>.</p>
+</div>
+<div id="est-monolix" class="section level2">
+<h2><code>est = &quot;monolix&quot;</code></h2>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message (template)</th>
+<th>Where</th>
+<th>Meaning</th>
+<th>Converged?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>there are NaNs in the covariance in monolix, not included in nlmixr2 fit; check model results</code></td>
+<td><code>$runInfo</code></td>
+<td>The Monolix standard errors (SA or linearization) contain NaN.</td>
+<td>🟡 No SEs (MLX: Fisher information matrix not invertible)</td>
+</tr>
+<tr class="even">
+<td><code>monolix changes infusion times for `tinf` with bioavailability differently than `nlmixr2`...</code></td>
+<td><code>$runInfo</code></td>
+<td>Fixed-duration infusions in the data.</td>
+<td>🛠 Setup</td>
+</tr>
+<tr class="odd">
+<td>any <code>lixoftConnectors</code> warning</td>
+<td><code>$runInfo</code></td>
+<td>Passed through from Monolix’s R API.</td>
+<td>Depends; read the text</td>
+</tr>
+<tr class="even">
+<td><code>IPRED relative difference compared to Monolix IPRED: ...</code>
+(and the PRED and absolute forms)</td>
+<td><code>$message</code></td>
+<td>Translation check.</td>
+<td>✅ if small</td>
+</tr>
+<tr class="odd">
+<td><code>monolix model: &#39;&lt;file&gt;&#39;</code></td>
+<td><code>$message</code></td>
+<td>Path to the generated model.</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>babelmixr2 does not parse Monolix’s convergence diagnostics. Check
+the SAEM convergence plots and the auto-stop status in the Monolix GUI
+or project output. <code>fit$covMethod</code> (<code>MonolixSA</code>,
+<code>MonolixLin</code>; <code>*</code> means the covariance was
+converted to the nlmixr2 parameterization) shows where the SEs came
+from.</p>
+</div>
+<div id="other-babelmixr2-methods" class="section level2">
+<h2>Other babelmixr2 methods</h2>
+<ul>
+<li><strong><code>est = &quot;pknca&quot;</code></strong> returns a PKNCA estimate
+object, not a fit, so it has no <code>$runInfo</code>. Its warnings (for
+example
+<code>cannot transform the estimate for &lt;nm&gt; to &lt;ini&gt;, leaving it unchanged</code>)
+are printed normally.</li>
+<li><strong><code>est = &quot;nlmer&quot;</code></strong> passes lme4 warnings
+through to <code>$runInfo</code>. Warnings that match <em>fail</em> or
+<em>did not converge</em> are also copied into <code>$message</code>,
+with <em>(carefully review results)</em> added. lme4’s
+<code>Model failed to converge with max|grad| ...</code> means ❌/⚠️,
+depending on the size of the gradient.</li>
+<li><strong><code>est = &quot;saemix&quot;</code></strong> passes saemix warnings
+through to <code>$runInfo</code>.</li>
+<li><strong><code>est = &quot;pseudoOptim&quot;</code> /
+<code>&quot;fmeMcmc&quot;</code></strong>: optimizer warnings currently do not
+reach <code>$runInfo</code>.</li>
+</ul>
+</div>
+</div>
+<div id="quick-cross-walk" class="section level1">
+<h1>Quick cross-walk</h1>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>nlmixr2 (<code>$runInfo</code>)</th>
+<th>NONMEM</th>
+<th>Monolix</th>
+<th>Converged?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal convergence</td>
+<td>(no message)</td>
+<td><code>MINIMIZATION SUCCESSFUL</code></td>
+<td>SAEM auto-stop reached</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>Optimizer stopped short</td>
+<td><code>last objective function was not at minimum</code> /
+<code>... not converged</code></td>
+<td><code>MINIMIZATION TERMINATED ... ROUNDING ERRORS</code></td>
+<td>exploratory phase hit its maximum iterations without
+stabilizing</td>
+<td>❌</td>
+</tr>
+<tr class="odd">
+<td>Iteration or time budget used up</td>
+<td><code>stopped at the time limit</code> / optimizer limit
+warnings</td>
+<td><code>MAX. NO. OF FUNCTION EVALUATIONS EXCEEDED</code></td>
+<td>max. iterations reached</td>
+<td>❌</td>
+</tr>
+<tr class="even">
+<td>Parameter at a bound</td>
+<td><code>estimate at its bound</code> /
+<code>omega at lower bound</code></td>
+<td><code>PARAMETER ESTIMATE IS NEAR ITS BOUNDARY</code></td>
+<td>(bounds come from the parameter distributions)</td>
+<td>⚠️</td>
+</tr>
+<tr class="odd">
+<td>Non-identifiable parameter</td>
+<td><code>&#39;&lt;p&gt;&#39; does not affect the objective function</code> /
+<code>flat gradient</code> / <code>zero gradient replaced</code></td>
+<td>zero element in the GRADIENT line</td>
+<td>large RSE or NaN s.e.</td>
+<td>⚠️</td>
+</tr>
+<tr class="even">
+<td>Hessian not PD</td>
+<td><code>R matrix non-positive definite but corrected</code></td>
+<td><code>R MATRIX ... NON-POSITIVE-SEMIDEFINITE</code></td>
+<td>Fisher information not positive definite</td>
+<td>🟡</td>
+</tr>
+<tr class="odd">
+<td>No covariance</td>
+<td><code>covariance step failed</code> /
+<code>&quot;&lt;x&gt;&quot; not usable</code></td>
+<td><code>COVARIANCE STEP ABORTED</code></td>
+<td>s.e. = NaN</td>
+<td>🟡</td>
+</tr>
+<tr class="even">
+<td>Ill-conditioned</td>
+<td><code>covariance condition number is large</code> /
+<code>highly correlated estimates</code></td>
+<td><code>PRINT=E</code> eigenvalue ratio &gt; 1000</td>
+<td>high correlations in the estimate correlation matrix</td>
+<td>⚠️</td>
+</tr>
+<tr class="odd">
+<td>High shrinkage</td>
+<td><code>high eta shrinkage (&gt;=30%)</code></td>
+<td><code>ETASHRINKSD</code></td>
+<td>η-shrinkage</td>
+<td>⚠️</td>
+</tr>
+<tr class="even">
+<td>Solver trouble</td>
+<td><code>tolerances (atol/rtol) were increased</code> /
+<code>some ID(s) could not solve the ODEs</code></td>
+<td><code>NUMERICAL DIFFICULTIES</code> / PRDERR</td>
+<td>ODE solver warnings</td>
+<td>⚠️/❌</td>
+</tr>
+<tr class="odd">
+<td>Mean eta not zero</td>
+<td><code>mu-referenced Thetas were reset</code></td>
+<td><code>ETABAR</code> p &lt; 0.05</td>
+<td>(not reported)</td>
+<td>⚠️</td>
+</tr>
+<tr class="even">
+<td>Random effect collapsed</td>
+<td><code>omega collapsed</code> /
+<code>omega variance collapsed to zero</code></td>
+<td>OMEGA → 0, <code>NEAR ITS BOUNDARY</code></td>
+<td>ω → 0</td>
+<td>⚠️</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
