@@ -5,18 +5,15 @@ on:
   push:
     branches:
       - master
-
   pull_request:
     branches:
       - master
-
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-
   build:
     runs-on: ubuntu-latest
 
@@ -27,18 +24,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Install pyDarwin2
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
+          python-version: "3.12"
 
       - name: Install documentation packages
         run: |
-          python -m pip install sphinx
-          python -m pip install sphinx-rtd-theme
-          python -m pip install myst-parser
+          python -m pip install --upgrade pip
+          python -m pip install sphinx sphinx-rtd-theme myst-parser
 
       - name: Build documentation
         run: |

@@ -40,7 +40,9 @@ napoleon_numpy_docstring = True
 
 # Mock imports for dependencies that may not be available
 # in the documentation build environment.
-autodoc_mock_imports = []
+autodoc_mock_imports = [
+    "rpy2",
+]
 
 # Source file formats
 source_suffix = {
