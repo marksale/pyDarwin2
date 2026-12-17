@@ -1,0 +1,901 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.nlmxr.NLMXREngineAdapter &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.nlmxr.NLMXREngineAdapter</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.nlmxr.NLMXREngineAdapter</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rpy2.robjects.packages</span><span class="w"> </span><span class="kn">import</span> <span class="n">isinstalled</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelEngineAdapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelEngineAdapter</span><span class="p">,</span> <span class="n">register_engine_adapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.omega_search</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_bands</span><span class="p">,</span> <span class="n">get_max_search_block</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">remove_comments</span><span class="p">,</span> <span class="n">get_omega_block</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<div class="viewcode-block" id="NLMXREngineAdapter">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NLMXREngineAdapter</span><span class="p">(</span><span class="n">ModelEngineAdapter</span><span class="p">):</span>
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_engine_name">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_engine_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_engine_name</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s1">'nlmxr'</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.init_template">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.init_template">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_template</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+        <span class="n">template_text</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">template_text</span>
+
+        <span class="n">template</span><span class="o">.</span><span class="n">theta_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$THETA"</span><span class="p">)</span>
+        <span class="n">template</span><span class="o">.</span><span class="n">omega_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$OMEGA"</span><span class="p">)</span>
+        <span class="n">template</span><span class="o">.</span><span class="n">sigma_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$SIGMA"</span><span class="p">)</span>
+
+        <span class="n">_check_for_prior</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span>
+        <span class="n">_check_for_multiple_probs</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_max_search_block">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_max_search_block">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">template_text</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span>
+                                    <span class="sa">r</span><span class="s1">'(^\s*\$OMEGA\b[^$]*;\s*search\s+band.*?\n([^$]+))'</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.init_engine">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.init_engine">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_engine</span><span class="p">():</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">isinstalled</span><span class="p">(</span><span class="s2">"nlmixr2"</span><span class="p">):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"nlmixr2 is not installed"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"nlmixr2 is installed"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_error_messages">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_error_messages">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_error_messages</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span><span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">         read json file generated by R code</span>
+<span class="sd">        """</span>
+        <span class="n">res_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">file_stem</span> <span class="o">+</span> <span class="s2">".JSON"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">res_file</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"R output file "</span> <span class="o">+</span> <span class="n">res_file</span> <span class="o">+</span> <span class="s2">" not found"</span><span class="p">,</span> <span class="s2">""</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">res_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+                    <span class="n">output</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+                    <span class="n">messages</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'messages'</span><span class="p">)</span>
+                    <span class="n">success</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">get_nlxr_error_messages_list</span><span class="p">(</span><span class="n">messages</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"Unable to read "</span> <span class="o">+</span> <span class="n">res_file</span>
+        <span class="k">return</span> <span class="n">messages</span><span class="p">,</span> <span class="s2">""</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_nlxr_error_messages_list">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_nlxr_error_messages_list">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_nlxr_error_messages_list</span><span class="p">(</span><span class="n">these_messages</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Message templates and convergence classifications extracted from NLMXErrorMessages.html."""</span>
+        <span class="n">all_messages</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'last objective function was not at minimum, possible problems in optimization'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"final objective (&lt;x&gt;) is above the initial estimates' (&lt;y&gt;)"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'final objective is &lt;d&gt; above the best evaluated; not converged'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"final estimates replaced by the lowest evaluated point / final ETAs of &lt;n&gt; subjects re-solved from the best iterate's"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Hessian reset during optimization; (can control by foceiControl(resetHessianAndEta=.))'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'initial ETAs were nudged; (can control by foceiControl(etaNudge=., etaNudge2=))'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'ETAs were reset to zero during optimization; (Can control by foceiControl(resetEtaP=.))'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mu-referenced Thetas were reset during optimization; (Can control by foceiControl(resetThetaP=.,...))'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'thetas were reset during optimization because of a zero gradient'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Theta reset (zero/bad gradient values); Switch to bobyqa'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Theta reset (ETA drift) / Posthoc reset'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"reset of '&lt;theta&gt;' skipped: back at its bound / theta reset moved one or more parameters back within their bounds"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"'&lt;theta&gt;' has a flat gradient; fixed at its initial value"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'zero gradient replaced with small number (&lt;x&gt;)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'gradient problems with initial estimate; see $scaleInfo (also ... and covariance / ... with covariance )'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'tolerances were reduced during Gill Gradient, so it was repeated &lt;n&gt;/&lt;m&gt; times'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'tolerances (atol/rtol) were increased (after &lt;n&gt; bad solves) for some difficult ODE solving during the optimization (also the temporarily increased form)'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'analytic gradient: tolerances increased for some subjects (also the temporary form)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'analytic outer gradient declined; used finite differences / analytic gradient off: external likelihood contribution / analytic gradient: pooled solve disabled (...)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'outer bobyqa search stalled; retrying with a wider rhobeg'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Outer Hessian unavailable; restarting gradient-only nlminb / analytic outer Hessian ... trust uses BFGS'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'outer trust stopped short of a stationary point'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mu-referenced regression clamped &lt;...&gt; to the parameter boundaries; see foceiControl(muModelClampRetries=)'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'bad solve during optimization'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check (❌ if it persists or the final OFV is</span><span class="se">\n</span><span class="s1">affected)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'stopped at the time limit / stopped early by user request'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;n&gt; subjects have non-stationary EBEs; see $ebeStationarity'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;n&gt; EBEs re-solved from their probe; OFV changed by &lt;d&gt;'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'non-positive definite individual Hessian at solution(ID=&lt;id&gt;); FOCEi objective functions may not be comparable'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'no population parameters to estimate; changing to a EBE estimation'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Passed the initial etas from the last fit'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega block zero cov is estimated: ... / omega same() sharing dropped to build the inverse / omega refused; used a floored diagonal instead'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega nearly singular; corrected within cholAccept / omega not positive definite; tables use its nearest PD matrix / singular omega; used a floored diagonal for tables / non-finite omega values zeroed for tables'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega collapse probe lowered objective by &lt;d&gt;: &lt;etas&gt; / omega collapse probe kept the original fit: &lt;etas&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;reason&gt;: linCmt() carry gradient off for this fit / linCmt() ... carry detection failed; standard gradient used / &lt;eta&gt; has an approximate gradient (&lt;n&gt; carry columns)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'dosing-parameter (f/alag) event sensitivities not loaded'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'error calculating tables, returning without table step (a related console-only warning, tables step failed, fit has no tables (see $runInfo) , is</span><span class="se">\n</span><span class="s1">raised after $runInfo is assembled)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'gammaMethod="individual"... / gammaMethod="global"... (long explanation)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'E-step only (nIter=0): fixed parameters, &lt;...&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged (no estimation)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega variance floored at 1e-6: &lt;etas&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'npBurke: interior-point solver hit the iteration cap (&lt;n&gt;) without converging (...)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'residual param endpoint unknown; moment warm start skipped and other warm start notes'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'large AGQ grid: &lt;n&gt;^&lt;d&gt; = &lt;N&gt; nodes; consider a lower nAGQ / large quadrature grid: ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'R matrix non-positive definite but corrected by R = sqrtm(R</span><span class="si">%*%</span><span class="s1">R)'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'R matrix non-positive definite but corrected (because of cholAccept)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable (mild)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'S matrix non-positive definite but corrected by S = sqrtm(S</span><span class="si">%*%</span><span class="s1">S) / S matrix non-positive definite but corrected (because of cholAccept)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;R or S&gt; matrix seems singular; Using pseudo-inverse'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'sandwich matrix corrected; compare it to $covR or $covS'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'“&lt;request&gt;” not usable (&lt;why&gt;); &lt;installed “x”</span><span class="se">\n</span><span class="s1">| no covariance&gt; where &lt;why&gt; is</span><span class="se">\n</span><span class="s1">e.g. R not PD: &lt;names&gt; uninformed/negative/unidentified/collinear , S not PD: &lt;n&gt; subjects &lt; &lt;p&gt; parameters , R failed , sandwich doubtful , all variances &lt; 1e-7'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable (or none)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'covariance step failed / covariance step failed: &lt;why&gt; / covariance failed: objective not evaluable at its tolerances / FOCEi covariance not computed/installed (&lt;why&gt;)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 No SEs'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'"t1", "t2" near boundary; covariance not calculated'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 No SEs'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'“&lt;m&gt;” is not positive definite; installed as</span><span class="se">\n</span><span class="s1">“&lt;|m|&gt;” (sqrtm) / "&lt;label&gt;" installed instead of the requested "&lt;what&gt;" / "&lt;m&gt;" &lt;reason&gt;; kept "&lt;x&gt;"'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'covariance step: inner sensitivities approximated by numeric differences / numerical difficulties solving forward sensitivity inner problem... / covariance step: atol/rtol increased ...'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs approximate'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'"&lt;covMethod&gt;" is conditional on the ETAs; setCov() gives the marginal'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs approximate'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'covariance not in proper form, can access value in $covDebug'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 No SEs'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;n&gt; residual degrees of freedom; covariance step failed / "nls" &lt;reason&gt;; covariance step failed / R matrix &lt;reason&gt;; corrected as "r+" or “|r|”'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable / none'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'no population parameters in the model, no covariance matrix calculated / "linFim" failed; ... / no "&lt;label&gt;" SE for non-mu-referenced theta(s) ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs partial / none'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mixture proportion near 0/1; its SE is shrunk by the p(1-p) scale / mixture proportion SE skipped; not at the score-zero point'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 SEs unreliable'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'parameters plateaued; stopped at iteration &lt;i&gt; of &lt;n&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'auto burn-in used &lt;n&gt; iterations'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'burn-in hit nBurnMax, still trending: &lt;pars&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'estimates diverged: &lt;pars&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega has non-finite values; model may be over-parameterized / all omega variances are zero; ... / omega variance collapsed to zero: &lt;etas&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check (❌ if non-finite)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'MCMC acceptance low (...); try a smaller rmcmc / MCMC acceptance high (...); try a larger rmcmc'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'closed form: ...; numerical (newuoa): ...; stochastic: ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'variance residual estimates transformed from standard deviation'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'one or more estimated mixture probabilities collapsed toward 0/1 or required rescaling; ...'</span><span class="p">,</span>  <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'conditional mode failed for &lt;n&gt; subjects; kept SAEM eta'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;what&gt; not PD; used its nearest PD matrix / &lt;what&gt; repair changed its variances'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'etas not matched to the SAEM Omega columns; Omega rows left out'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'fit degraded, no tables: &lt;error&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'-2LL grid too large; used nnodesGq=&lt;n&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"modeled residual error for '&lt;cond&gt;'; fit as dnorm() likelihood / residual error depends on an eta; MCMC nu raised to &lt;nu&gt; / temporary eta for eta-less likelihood theta(s): ..."</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'random draws exceed the seed range; some seeds repeat'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'maximum number of iterations (maxIter = &lt;n&gt;) reached without convergence'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'... PNLS step ... (for example step halving factor</span><span class="se">\n</span><span class="s1">reduced below minimum in PNLS step )'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Iteration &lt;i&gt;, LME step: nlminb() did not converge (code = &lt;c&gt;).'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ / ❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"final objective (&lt;x&gt;) is above the initial estimates' (&lt;y&gt;)"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'exited without a verified stationary point; try larger rmax/iterlim'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'NaN symbolic gradients were resolved with finite differences'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'solved items that were NaN/NA were replaced with 0.0'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'tolerances (atol/rtol) were increased ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'matExp() with indLin() forcing: sensitivities use the ODE form'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'Optimizer-native warnings (for example from nlminb , lbfgsb3c or minqa )'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'Depends; read the text'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'ELBO converged at iteration &lt;i&gt; of &lt;n&gt; (emviControl(tol=))'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'step-size search hit the top of etaCandidates; consider widening (also bottom )'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'covariate search used L0Learn, not the exact search / encoder: small parallel deviation; ... / pinCovariates=FALSE: ... / covariate selection pinned to model-specified covariates / fixCov=TRUE ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'correlated etas found; declare an omega block to refine jointly'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mStepObjective="elbo": used nonMuTheta="regress" / analytic gradient out of scope; used nonMuTheta="regress"'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mixture class &lt;k&gt; has no subjects (max posterior &lt; &lt;p&gt;); try new starts'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged (not identifiable)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mixture classes &lt;i&gt; and &lt;j&gt; are indistinguishable at the estimates'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'&lt;n&gt; subject(s) had zero/underflowed mixture likelihood in all components; falling back to prior probabilities ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'high eta shrinkage (&gt;=30%): eta.ka, eta.cl, +N more'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'estimate at its bound: "t1", ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'omega collapsed (&lt;&lt;limit&gt; x initial): &lt;etas&gt; / omega at lower bound (initial/&lt;v&gt;): &lt;etas&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'highly correlated estimates: a/b (0.97), ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'covariance condition number is large (&lt;c&gt; &gt; &lt;limit&gt;)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'SEs at a non-stationary estimate (decrement &lt;d&gt;); polish with focei'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check (🟡 SEs)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'IWRES positively/negatively autocorrelated within subjects: Durbin-Watson &lt;x&gt;'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'OFV moves &lt;x&gt; at 10x tighter ODE tolerance / OFV not finite at 10x tighter ODE tolerance'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check (❌ if not finite)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'could not evaluate the likelihood penalty at the estimates / population likelihood penalty added to objective after fit / likelihood penalty excluded from objective (see $likPenalty)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ / ✅'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'BIC could not link thetas to etas; they use log(nobs)'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'IWRES shrinkage is strongly negative; check the residual model'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"some ID(s) could not solve the ODEs correctly; These values are replaced with 'NA'"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged (if during estimation) / ⚠️ (if only in</span><span class="se">\n</span><span class="s1">tables)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'some ID(s) did not converge the inductive linearization; ...'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"steady state did not converge within 'maxSS' doses ..."</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'exited from at least one while after &lt;n&gt; iterations, ...'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'npde decorrelation used &lt;Cholesky pseudo-inverse |</span><span class="se">\n</span><span class="s1">Eigen-values | …&gt; for &lt;p&gt;%, id: &lt;ids&gt; / npde decorrelation failed (return normalized prediction discrepancies)'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"some duplicate columns were dropped / change model defined '&lt;a&gt;' to '&lt;b&gt;' in table (conflicts with reserved names) / censoring method requires npde, adding npde / 'keep' contains &lt;...&gt; which are output when needed, ignoring these items"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'mixture not passed to table; mixest/mixnum read 0'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"the confidence interval of '&lt;n&gt;' was dropped: its back-transform could not be reproduced / unknown function '&lt;f&gt;' for manual backtransform, ..."</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'NONMEM terminated due to rounding errors, but reading into nlmixr2/rxode2 anyway'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged (estimates are often usable as a start)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'NONMEM unsuccessful, but reading into nlmixr2/rxode2 anyway'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'❌ Not converged'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'NONMEM exited with status &lt;s&gt; after estimation; its output (like the tables) may be incomplete'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'since NONMEM did not output between subject variability, assuming all ETA(#) are zero'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'without predictions output, absolute/relative difference between nlmixr2 and NONMEM predictions cannot be calculated'</span><span class="p">,</span><span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'⚠️ Converged, check'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'there are NaNs in the covariance in monolix, not included in nlmixr2 fit; check model results'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'🟡 No SEs (MLX: Fisher information matrix not invertible)'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'any lixoftConnectors warning'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'Depends; read the text'</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s1">'IPRED relative difference compared to Monolix IPRED: ... (and the PRED and absolute forms)'</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged '</span><span class="p">},</span>
+            <span class="p">{</span><span class="s1">'Message (template)'</span><span class="p">:</span> <span class="s2">"monolix model: '&lt;file&gt;'"</span><span class="p">,</span> <span class="s1">'Converged?'</span><span class="p">:</span> <span class="s1">'✅ Converged'</span><span class="p">}</span>
+        <span class="p">]</span>
+        <span class="c1"># find these messages in all_messages</span>
+        <span class="n">converged</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">short_messages</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="k">for</span> <span class="n">this_message</span> <span class="ow">in</span> <span class="n">these_messages</span><span class="p">:</span>
+            <span class="n">converged_status</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s1">'Converged?'</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">all_messages</span> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Message (template)'</span><span class="p">)</span> <span class="o">==</span> <span class="n">this_message</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">converged_status</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s1">'Not converged'</span> <span class="ow">in</span> <span class="n">converged_status</span><span class="p">:</span>
+                    <span class="n">converged</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="n">short_messages</span> <span class="o">=</span> <span class="n">short_messages</span> <span class="o">+</span> <span class="n">this_message</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">short_messages</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">40</span><span class="p">:</span>
+            <span class="n">short_messages</span> <span class="o">=</span> <span class="n">short_messages</span><span class="p">[:</span><span class="mi">40</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">converged</span><span class="p">,</span> <span class="n">short_messages</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_error_messages_nlmxr">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_error_messages_nlmxr">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_error_messages_nlmxr</span><span class="p">(</span><span class="n">these_messages</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reads messages from th JSON file written by R.</span>
+<span class="sd">        """</span>
+        <span class="n">success</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">get_nlxr_error_messages_list</span><span class="p">(</span><span class="n">these_messages</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">success</span><span class="p">,</span> <span class="n">messages</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.path_to_R">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.path_to_R">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">path_to_R</span><span class="p">(</span><span class="n">control</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        for code used in R, need to fix path from "\" to "/"</span>
+<span class="sd">        """</span>
+        <span class="c1"># find dataFile</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">control</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+        <span class="n">curline</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">control</span><span class="p">:</span>
+            <span class="n">curline</span> <span class="o">=</span> <span class="n">curline</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="s2">"#"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>  <span class="c1"># remove comments</span>
+                <span class="n">pos</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="p">[:</span><span class="n">pos</span><span class="p">]</span>
+            <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+                <span class="sa">r</span><span class="s1">'dataFile\s*&lt;?-\s*["</span><span class="se">\'</span><span class="s1">]?([^"</span><span class="se">\'</span><span class="s1">\s]+)|dataFile\s*=\s*["</span><span class="se">\'</span><span class="s1">]?([^"</span><span class="se">\'</span><span class="s1">\s]+)'</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+                <span class="n">data_file</span> <span class="o">=</span> <span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="n">g</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span> <span class="k">if</span> <span class="n">g</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)]</span>
+                <span class="c1"># operators = ["=","&lt;-"]</span>
+                <span class="c1"># varname_end =  {op: line.find(op) for op in operators}</span>
+                <span class="c1"># varname_end = {k: v for k, v in varname_end.items() if v != -1}</span>
+                <span class="c1"># varname_end = next(iter(varname_end.values()), None)</span>
+                <span class="c1"># if not varname_end is None:</span>
+                <span class="c1">#     varname = line[:varname_end]</span>
+                <span class="c1"># else:</span>
+                <span class="c1"># varname = "dataFile" # always change to dataFile</span>
+                <span class="k">break</span>
+
+        <span class="n">data_file</span> <span class="o">=</span> <span class="s1">'dataFile = "'</span> <span class="o">+</span> <span class="n">data_file</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\\</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span>
+        <span class="n">control</span><span class="p">[</span><span class="n">curline</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">data_file</span>
+        <span class="c1"># convert back to a string</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">control</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">control</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_control_impl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        add running model and  writing json file to end</span>
+<span class="sd">        """</span>
+        <span class="n">bands</span> <span class="o">=</span> <span class="s2">""</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">control</span> <span class="o">+</span> <span class="s2">"""</span>
+<span class="s2">data &lt;- read.csv(dataFile) # data file to be defined by user in template or tokens.json</span>
+<span class="s2"># as dataFile = path_to_data (literal)</span>
+<span class="s2">fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be alled model</span>
+<span class="s2">library(jsonlite)</span>
+<span class="s2">library(stringr)</span>
+<span class="s2">ui &lt;- nlmixr(model)</span>
+<span class="s2">nsigma &lt;- nrow(ui$iniDf |&gt; filter(!is.na(err) &amp; !fix))</span>
+<span class="s2">nomega &lt;- nrow(ui$iniDf |&gt; filter(!is.na(neta1) &amp; !fix))</span>
+<span class="s2">ntheta &lt;- nrow(ui$iniDf |&gt; filter(is.na(neta1) &amp; is.na(err) &amp; !fix))</span>
+
+<span class="s2">corr &lt;- fit$cor</span>
+<span class="s2">diag(corr) &lt;- 0</span>
+<span class="s2">corr &lt;- abs(corr)</span>
+<span class="s2">condNum &lt;- fit$conditionNumberCor</span>
+<span class="s2">messages &lt;- fit$runInfo </span>
+<span class="s2">messages &lt;- str_remove_all(messages, fixed('"'))</span>
+<span class="s2">json &lt;- list(GOF = fit$objDf,</span>
+<span class="s2">             ntheta = ntheta,</span>
+<span class="s2">             nomega = nomega,</span>
+<span class="s2">             nsigma = nsigma,</span>
+<span class="s2">             maxCorr = max(corr),</span>
+<span class="s2">             condNum = condNum,</span>
+<span class="s2">             messages = messages)</span>
+<span class="s2">clean_path &lt;- normalizePath(getwd(), winslash = "/", mustWork = FALSE)</span>
+<span class="s2">path &lt;- unlist(strsplit(clean_path, "/"))</span>
+<span class="s2">outFileName &lt;- paste0("NLMXR_",paste0( tail(path,2),collapse = "_"),".JSON")</span>
+<span class="s2">EnvFileName &lt;- paste0("NLMXR_",paste0( tail(path,2),collapse = "_"),".Rdata")</span>
+<span class="s2">Out &lt;- jsonlite::toJSON(json)</span>
+<span class="s2">writeLines(Out, con = outFileName)</span>
+<span class="s2">save.image(file = EnvFileName)</span>
+<span class="s2">"""</span>
+
+        <span class="n">control</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">path_to_R</span><span class="p">(</span><span class="n">control</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">control</span><span class="p">,</span> <span class="s2">"#"</span><span class="p">,</span> <span class="n">bands</span>
+<div class="viewcode-block" id="NLMXREngineAdapter.add_comment">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.add_comment">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_comment</span><span class="p">(</span><span class="n">comment</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add a comment to the control</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="n">control</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"## </span><span class="si">{</span><span class="n">comment</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.cleanup">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.cleanup">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cleanup</span><span class="p">(</span><span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file_stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        | Deletes all unneeded files after run.</span>
+<span class="sd">        | By default, key files (.lst, .xml, .mod) are retained.</span>
+<span class="sd">          If :mono_ref:`remove_run_dir &lt;remove_run_dir_options_desc&gt;` is set to ``true`` then</span>
+<span class="sd">          entire :mono_ref:`run_dir &lt;model_run_dir&gt;` is deleted.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">remove_run_dir</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cannot remove folder </span><span class="si">{</span><span class="n">run_dir</span><span class="si">}</span><span class="s2"> in call to cleanup"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+
+            <span class="n">files_to_delete</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s1">'*'</span><span class="p">,</span> <span class="n">root_dir</span><span class="o">=</span><span class="n">run_dir</span><span class="p">))</span>
+
+            <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_files</span> <span class="o">+</span> <span class="p">[</span><span class="s1">''</span><span class="p">]:</span>
+                <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">ext</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_extensions</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'R'</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">,</span> <span class="s1">'JSON'</span><span class="p">,</span> <span class="s1">'json'</span><span class="p">,</span> <span class="s2">"Rdata"</span><span class="p">]:</span>
+                <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">file_stem</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">ext</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="s2">"out1"</span> <span class="ow">in</span> <span class="n">files_to_delete</span><span class="p">:</span>
+                <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"out1"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="s1">'FSTREAM'</span><span class="p">)):</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="s1">'FSTREAM'</span><span class="p">),</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">fstream</span><span class="p">:</span>
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">fstream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+                    <span class="n">matches</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^TABL\s+(\S+)'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+                    <span class="k">for</span> <span class="n">occ</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
+                        <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">occ</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files_to_delete</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">f</span><span class="p">))</span>
+                <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+
+        <span class="k">return</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_model_run_commands">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_model_run_commands">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_model_run_commands</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">run_dir</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span>
+
+
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s1">'command'</span><span class="p">:</span> <span class="p">[</span><span class="n">options</span><span class="o">.</span><span class="n">rscript_path</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">],</span>
+                <span class="s1">'dir'</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span>
+                <span class="s1">'timeout'</span><span class="p">:</span> <span class="n">options</span><span class="o">.</span><span class="n">model_run_timeout</span>
+            <span class="p">}</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_stem">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_stem">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_stem</span><span class="p">(</span><span class="n">generation</span><span class="p">,</span> <span class="n">model_num</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'NLMXR_</span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s1">_</span><span class="si">{</span><span class="n">model_num</span><span class="si">}</span><span class="s1">'</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_file_names">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_file_names</span><span class="p">(</span><span class="n">stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".R"</span><span class="p">,</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".JSON"</span><span class="p">,</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".out"</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_final_file_names">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_final_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_final_file_names</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s1">'FinalControlFile.R'</span><span class="p">,</span> <span class="s1">'FinalResultFile.out'</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.read_data_file_name">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_data_file_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_data_file_name</span><span class="p">(</span><span class="n">control_file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">dataline</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">control_file_name</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">if</span> <span class="s2">"#"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span> <span class="c1"># remove comments</span>
+                    <span class="n">pos</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"#"</span><span class="p">)</span>
+                    <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="p">[:</span><span class="n">pos</span><span class="p">]</span>
+                <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+                    <span class="sa">r</span><span class="s1">'dataFile\s*&lt;?-\s*["</span><span class="se">\'</span><span class="s1">]?([^"</span><span class="se">\'</span><span class="s1">\s]+)|dataFile\s*=\s*["</span><span class="se">\'</span><span class="s1">]?([^"</span><span class="se">\'</span><span class="s1">\s]+)'</span><span class="p">,</span><span class="n">line</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span> <span class="p">)</span>
+                <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+                    <span class="n">dataline</span> <span class="o">=</span> <span class="p">[</span><span class="nb">next</span><span class="p">(</span><span class="n">g</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span> <span class="k">if</span> <span class="n">g</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)]</span>
+                    <span class="k">break</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">dataline</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"dataFile not defined in control file"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">dataline</span>
+
+        <span class="k">return</span> <span class="n">dataline</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.read_results">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_results">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_results</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">success</span> <span class="o">=</span> <span class="n">covariance</span> <span class="o">=</span> <span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">ofv</span> <span class="o">=</span> <span class="n">condition_num</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+        <span class="n">res_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">file_stem</span> <span class="o">+</span> <span class="s2">".JSON"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">res_file</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">corr_th</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">CORRELATION_THRESHOLD</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">res_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+                <span class="n">output</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+            <span class="n">theses_messages</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'messages'</span><span class="p">)</span>
+
+            <span class="n">success</span><span class="p">,</span> <span class="n">compact_messages</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">get_error_messages_nlmxr</span><span class="p">(</span><span class="n">theses_messages</span><span class="p">)</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">success</span> <span class="o">=</span> <span class="n">success</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">covariance</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s1">'condNum'</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">covariance</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">output</span><span class="p">[</span><span class="s1">'maxCorr'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">corr_th</span><span class="p">:</span>
+                    <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'condNum'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">=</span> <span class="mi">9999999</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">ofv</span> <span class="o">=</span>  <span class="n">output</span><span class="p">[</span><span class="s1">'GOF'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s1">'OBJF'</span><span class="p">]</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'ntheta'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'nomega'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'nsigma'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.read_model">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_model">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_model</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+     <span class="c1">##      don't need to read model for nlmxr</span>
+        <span class="k">pass</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.can_omega_search">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.can_omega_search">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_omega_search</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Tell if it's possible to perform omega search with current template</span>
+
+<span class="sd">        If submatrices are already defined with any BLOCK or DIAG, can't do omega_search</span>
+<span class="sd">        """</span>
+
+        <span class="n">lines</span> <span class="o">=</span> <span class="n">template_text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+
+        <span class="n">omega_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\$OMEGA'</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">omega_starts</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'No omega blocks.'</span>
+
+        <span class="k">for</span> <span class="n">this_start</span> <span class="ow">in</span> <span class="n">omega_starts</span><span class="p">:</span>
+            <span class="c1"># if FIX (fix) do not add off diagonals</span>
+            <span class="n">rest_of_text</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:]</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\$'</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+            <span class="k">if</span> <span class="n">next_block_start</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">next_block_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">next_block_start</span> <span class="o">=</span> <span class="n">next_block_start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="n">this_omega_ends</span> <span class="o">=</span> <span class="n">next_block_start</span> <span class="o">+</span> <span class="n">this_start</span> <span class="o">+</span> <span class="mi">1</span>
+
+            <span class="n">cur_block</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:</span><span class="n">this_omega_ends</span><span class="p">])</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">cur_block</span><span class="p">:</span>
+                <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\b(BLOCK|DIAG|SAME|FIX)\b'</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
+                <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> omega structure is not compatible with omega search."</span>
+
+        <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">''</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.get_omega_search_pattern">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_omega_search_pattern">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_omega_search_pattern</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="sa">r</span><span class="s1">'\$OMEGA.*?;\s*search\s+band\b'</span></div>
+
+
+<div class="viewcode-block" id="NLMXREngineAdapter.remove_comments">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.remove_comments">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_comments</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">log_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">log_file</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s1">''</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_to_lines</span><span class="p">(</span><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file_name</span><span class="p">):</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_non_inf_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Looks at the token set to see if it contains OMEGA/SIGMA/THETA/ETA/EPS or ERR, if so it is influential.</span>
+<span class="sd">    If not (e.g., the token is empty) it is non-influential.</span>
+<span class="sd">    """</span>
+
+    <span class="n">token_set_num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">non_influential_tokens</span> <span class="o">=</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">token_set</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="n">phenotype</span><span class="p">[</span><span class="n">key</span><span class="p">]]</span>
+
+        <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">token_set</span><span class="p">:</span>
+            <span class="n">trimmed_token</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="s2">"THETA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"OMEGA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"SIGMA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> \
+                    <span class="ow">or</span> <span class="s2">"ETA("</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"EPS("</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"ERR("</span> <span class="ow">in</span> <span class="n">trimmed_token</span><span class="p">:</span>
+                <span class="c1"># doesn't contain parm, so can't contribute to non-influential count</span>
+                <span class="n">non_influential_tokens</span><span class="p">[</span><span class="n">token_set_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+
+        <span class="n">token_set_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">non_influential_tokens</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_block</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">fcon</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="c1"># how many lines? find next RNBL</span>
+    <span class="n">rnbl_block</span> <span class="o">=</span> <span class="n">fcon</span><span class="p">[</span><span class="n">start</span><span class="p">:]</span>
+    <span class="n">rest_of_block</span> <span class="o">=</span> <span class="n">fcon</span><span class="p">[(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">start</span><span class="p">):]</span>
+    <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^RNBL"</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">rest_of_block</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">next_start</span><span class="p">):</span>
+        <span class="n">rnbl_start_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">next_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># RNBL lines</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="n">rnbl_block</span><span class="p">[:(</span><span class="n">rnbl_start_lines</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\S+"</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">rest_of_block</span><span class="p">]</span>
+        <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">next_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># RNBL lines</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="n">rnbl_block</span><span class="p">[:(</span><span class="n">next_start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+
+    <span class="c1"># if next_start:</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">fixed</span><span class="p">:</span>
+        <span class="c1"># remove 1 i position 7</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+        <span class="n">this_block</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="s1">' '</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+    <span class="n">this_block</span> <span class="o">=</span> <span class="n">this_block</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="n">this_block</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+
+    <span class="c1"># convert to float</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">this_block</span><span class="p">]</span>
+
+    <span class="c1"># have to remove any 0's they will be 0's for band OMEGA</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">this_block</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_not_empty_line</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">line</span> <span class="ow">and</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">''</span>
+
+
+<div class="viewcode-block" id="get_variable_block">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.get_variable_block">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">_get_full_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+
+    <span class="n">lines</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="n">_not_empty_line</span><span class="p">,</span> <span class="n">code</span><span class="p">))</span>
+
+    <span class="n">var_block</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># how many $ blocks - assume only 1 (for now??)</span>
+
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"{.+}|;\s*\w+"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">var_block</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">var_block</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_full_block</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">nkeys</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="c1"># get the block from NONMEM control/template</span>
+    <span class="c1"># e.g., $THETA, even if $THETA is in several sections</span>
+    <span class="c1"># were key is $THETA,$OMEGA,$SIGMA</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">full_block</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nkeys</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">block</span> <span class="o">+</span> <span class="n">code</span><span class="p">[</span><span class="n">start</span><span class="p">:</span> <span class="n">end</span><span class="p">]</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span>
+        <span class="c1"># remove blank lines, and trim</span>
+
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+    <span class="n">full_block</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">full_block</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_for_prior</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_for_multiple_probs</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="c1"># can't have multiple problems, issues with counting $OMEGA and</span>
+    <span class="c1"># putting all $OMEGA at end of control</span>
+    <span class="c1"># next version, put $OMEGAs back in original place?</span>
+    <span class="k">pass</span>
+
+<div class="viewcode-block" id="set_omega_bands">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.set_omega_bands">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_omega_bands</span><span class="p">(</span><span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">band_width</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">mask_idx</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Removes ALL existing omega blocks from control, then inserts a series of $OMEGAs. These will be unchanged</span>
+<span class="sd">    if the source is BLOCK or DIAG. If it is not specified BLOCK or DIAG (and so is by default DIAG), will convert</span>
+<span class="sd">    to BLOCK with the number of bands specified in the model code.</span>
+<span class="sd">    Will then split up the OMEGA matrix into sub matrices (individual $OMEGA block) based on omega_band_pos</span>
+
+<span class="sd">    :param control: existing control file</span>
+<span class="sd">    :type control: str</span>
+
+<span class="sd">    :param band_width: require band widths</span>
+<span class="sd">    :type band_width: list</span>
+
+<span class="sd">    :param mask_idx: require array of 0|1 whether to continue the omega block into the next one</span>
+<span class="sd">    :type mask_idx: ndarray</span>
+
+<span class="sd">    :return: modified control file</span>
+<span class="sd">    :rtype: str</span>
+<span class="sd">    """</span>
+    <span class="c1"># cut out all $OMEGA block, just put all at th end</span>
+
+    <span class="n">control_list</span> <span class="o">=</span> <span class="n">control</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">control_list</span>
+    <span class="n">omega_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\$OMEGA"</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+    <span class="n">omega_ends</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">omega_blocks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">temp_final_control</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">not_omega_start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">band_arr</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">this_start</span> <span class="ow">in</span> <span class="n">omega_starts</span><span class="p">:</span>
+        <span class="c1"># if FIX (fix) do not add off diagonals</span>
+        <span class="n">rest_of_text</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:]</span>
+        <span class="n">next_block_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\$"</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="n">next_block_start</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="n">next_block_start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">this_omega_ends</span> <span class="o">=</span> <span class="n">next_block_start</span> <span class="o">+</span> <span class="n">this_start</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">omega_ends</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">this_omega_ends</span><span class="p">)</span>
+        <span class="n">omega_blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:</span><span class="n">this_omega_ends</span><span class="p">])</span>
+        <span class="n">temp_final_control</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">not_omega_start</span><span class="p">:</span><span class="n">this_start</span><span class="p">])</span>
+        <span class="n">not_omega_start</span> <span class="o">=</span> <span class="n">this_omega_ends</span>
+    <span class="c1"># and the last one</span>
+    <span class="c1"># get next block after $OMEGA</span>
+
+    <span class="n">temp_final_control</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">not_omega_start</span><span class="p">:])</span>
+
+    <span class="n">final_control</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">temp_final_control</span><span class="p">)</span>
+
+    <span class="n">omega_idx</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">omega_blocks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'.*?;\s*search\s+band\b'</span><span class="p">,</span> <span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># $OMEGA should be first line</span>
+            <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">start</span><span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="n">diag_block</span> <span class="o">=</span> <span class="n">get_omega_block</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+
+        <span class="n">max_len</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_lens</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">]</span>
+
+        <span class="n">bands</span> <span class="o">=</span> <span class="n">get_bands</span><span class="p">(</span><span class="n">diag_block</span><span class="p">,</span> <span class="n">band_width</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">],</span> <span class="n">mask_idx</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">],</span> <span class="n">max_len</span><span class="p">)</span>
+
+        <span class="n">band_start</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">band</span><span class="p">,</span> <span class="n">block_size</span> <span class="ow">in</span> <span class="n">bands</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># and add $OMEGA to start</span>
+            <span class="k">if</span> <span class="n">block_size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"$OMEGA  ;; block omega searched for bands</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"$OMEGA BLOCK("</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">block_size</span><span class="p">)</span> <span class="o">+</span> <span class="s2">") ;; block omega searched for bands</span><span class="se">\n</span><span class="s2">"</span>
+
+                <span class="n">band_arr</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"([</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">]</span><span class="si">{</span><span class="n">band_start</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">band_width</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+            <span class="n">band_start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span>
+            <span class="n">this_rec</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">band</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">i</span><span class="p">[:(</span><span class="n">this_rec</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)],</span> <span class="mi">7</span><span class="p">)))</span> <span class="o">+</span> <span class="s2">" </span><span class="se">\n</span><span class="s2">"</span>
+
+                <span class="n">this_rec</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span><span class="p">:</span>
+            <span class="n">omega_idx</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">final_control</span><span class="p">,</span> <span class="n">band_arr</span></div>
+
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../../api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.register">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">():</span>
+    <span class="n">register_engine_adapter</span><span class="p">(</span><span class="s1">'nlmxr'</span><span class="p">,</span> <span class="n">NLMXREngineAdapter</span><span class="p">())</span></div>
+
+
+
+<span class="n">register</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

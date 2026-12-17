@@ -1,0 +1,666 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.DarwinApp &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.DarwinApp</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.DarwinApp</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.GlobalVars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GlobalVars</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExecutionManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRunManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_run_manager</span><span class="p">,</span> <span class="n">rerun_models</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.MemoryModelCache</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.SQLiteModelCache</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.ModelRunManager</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.LocalRunManager</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.grid.GridRunManager</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.nonmem.NMEngineAdapter</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.nlmxr.NLMXREngineAdapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.omega_search</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_omega_block_masks</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelEngineAdapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_engine_adapter</span><span class="p">,</span> <span class="n">ModelEngineAdapter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">write_best_model_files</span><span class="p">,</span> <span class="n">file_checker</span><span class="p">,</span> <span class="n">log_run</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelResults</span><span class="w"> </span><span class="kn">import</span> <span class="n">MOGAModelResults</span><span class="p">,</span> <span class="n">MOGA3ModelResults</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelCache</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_model_cache</span><span class="p">,</span> <span class="n">create_model_cache</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Population</span><span class="w"> </span><span class="kn">import</span> <span class="n">init_pop_nums</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.algorithms.exhaustive</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_exhaustive</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.algorithms.GA</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_ga</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.algorithms.MOGA</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_moga</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.algorithms.PSO</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_pso</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.algorithms.OPT</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_skopt</span>
+
+<span class="n">search_exp</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'\{[^\[\n]+\[\s*\d+\s*]\s*}'</span>
+
+
+<div class="viewcode-block" id="go_to_folder">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.DarwinApp.go_to_folder">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">go_to_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">create</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">create</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Directory doesn't exist: </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"Changing directory to "</span> <span class="o">+</span> <span class="n">folder</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_init_model_results</span><span class="p">():</span>
+    <span class="n">results_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="s2">"results.csv"</span><span class="p">)</span>
+
+    <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="n">results_file</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Writing intermediate output to </span><span class="si">{</span><span class="n">results_file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">header</span> <span class="o">=</span> <span class="s1">'iteration,model number,run directory,ref run,status,ntheta,nomega,nsigm,model,'</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+            <span class="n">n_obj</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">MOGA</span><span class="p">[</span><span class="s1">'objectives'</span><span class="p">]</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">MOGA</span><span class="p">[</span><span class="s1">'names'</span><span class="p">]</span>
+            <span class="n">ln</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+
+            <span class="n">MOGA3ModelResults</span><span class="o">.</span><span class="n">n_obj</span> <span class="o">=</span> <span class="n">n_obj</span>
+            <span class="n">ModelRun</span><span class="o">.</span><span class="n">model_result_class</span> <span class="o">=</span> <span class="n">MOGA3ModelResults</span>
+
+            <span class="k">if</span> <span class="n">ln</span> <span class="o">!=</span> <span class="n">n_obj</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ln</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Using generic objective names'</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ln</span><span class="si">}</span><span class="s2"> names provided for </span><span class="si">{</span><span class="n">n_obj</span><span class="si">}</span><span class="s2"> objectives. Using generic names."</span><span class="p">)</span>
+
+                <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"f</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_obj</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span>
+
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">(f</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">)]</span>
+
+            <span class="n">header</span> <span class="o">+=</span> <span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+            <span class="n">header</span> <span class="o">+=</span> <span class="s1">',ofv'</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">ModelRun</span><span class="o">.</span><span class="n">model_result_class</span> <span class="o">=</span> <span class="n">MOGAModelResults</span>
+            <span class="n">header</span> <span class="o">+=</span> <span class="s1">'ofv,NEP'</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">header</span> <span class="o">+=</span> <span class="s1">'fitness,ofv,r penalty,python penalty'</span>
+
+    <span class="n">header</span> <span class="o">+=</span> <span class="s1">',condition num,success,covariance,correlation,translation messages,runtime errors'</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">results_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">resultsfile</span><span class="p">:</span>
+        <span class="n">resultsfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">header</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">results_file</span> <span class="o">=</span> <span class="n">results_file</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_reset_global_vars</span><span class="p">():</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">results_file</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">key_models</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">all_models_num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">run_models_num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_to_best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">TimeToBest</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_model_output</span> <span class="o">=</span> <span class="s2">"No output yet"</span>
+
+
+<div class="viewcode-block" id="init_search">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.DarwinApp.init_search">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">init_search</span><span class="p">(</span><span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">adapter</span> <span class="o">=</span> <span class="n">get_engine_adapter</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Algorithm: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">algorithm</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Engine: </span><span class="si">{</span><span class="n">adapter</span><span class="o">.</span><span class="n">get_engine_name</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'Skipping model runs'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">algorithm</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"GA"</span><span class="p">,</span> <span class="s2">"PSO"</span><span class="p">,</span> <span class="s2">"GBRT"</span><span class="p">,</span> <span class="s2">"RF"</span><span class="p">,</span> <span class="s2">"GP"</span><span class="p">,</span> <span class="s2">"MOGA"</span><span class="p">,</span> <span class="s2">"MOGA3"</span><span class="p">]:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Population size: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">population_size</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"num_generations: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">num_generations</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of objectives: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">MOGA</span><span class="p">[</span><span class="s1">'objectives'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"random_seed: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">random_seed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"use_effect_limit: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">use_effect_limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_effect_limit</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"effect_limit: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">project_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">data_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project working dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project temp dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">temp_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project output dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Non-dominated models dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">non_dominated_models_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key models dir: </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">key_models_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_check_tokens</span><span class="p">(</span><span class="n">model_template</span><span class="p">,</span> <span class="n">adapter</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="n">_init_omega_search</span><span class="p">(</span><span class="n">model_template</span><span class="p">,</span> <span class="n">adapter</span><span class="p">)</span>
+
+    <span class="n">adapter</span><span class="o">.</span><span class="n">init_template</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+
+    <span class="n">space_size</span> <span class="o">=</span> <span class="n">model_template</span><span class="o">.</span><span class="n">get_search_space_size</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">space_size</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search space size is too large to calculate"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search space size: </span><span class="si">{</span><span class="n">space_size</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">init_pop_nums</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_init_app</span><span class="p">(</span><span class="n">options_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"Running pyDarwin2 v0.1.0"</span><span class="p">)</span>
+
+    <span class="n">_reset_global_vars</span><span class="p">()</span>
+
+    <span class="n">file_checker</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+    <span class="c1"># if running in folder, options_file may be a relative path, so need to cd to the folder first</span>
+    <span class="c1"># but if it's an absolute path, then folder may not even exist, in which case we create it</span>
+    <span class="k">if</span> <span class="n">folder</span><span class="p">:</span>
+        <span class="n">go_to_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">options</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">options_file</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+
+    <span class="n">darwin</span><span class="o">.</span><span class="n">LocalRunManager</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
+    <span class="n">darwin</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">GridRunManager</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
+
+    <span class="n">run_man</span> <span class="o">=</span> <span class="n">darwin</span><span class="o">.</span><span class="n">ModelRunManager</span><span class="o">.</span><span class="n">create_model_run_man</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">model_run_man</span><span class="p">)</span>
+
+    <span class="c1"># init folders before log in case if the log is set up in temp or output folder</span>
+    <span class="n">run_man</span><span class="o">.</span><span class="n">init_folders</span><span class="p">()</span>
+
+    <span class="n">darwin</span><span class="o">.</span><span class="n">ModelRunManager</span><span class="o">.</span><span class="n">set_run_manager</span><span class="p">(</span><span class="n">run_man</span><span class="p">)</span>
+
+    <span class="n">log_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="s2">"messages.txt"</span><span class="p">)</span>
+
+    <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"win32"</span><span class="p">:</span>
+        <span class="n">priority</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'model_run_priority_class'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">priority</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Model run priority is </span><span class="si">{</span><span class="n">priority</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">model_cache_class</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">darwin</span><span class="o">.</span><span class="n">MemoryModelCache</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
+    <span class="n">darwin</span><span class="o">.</span><span class="n">SQLiteModelCache</span><span class="o">.</span><span class="n">register</span><span class="p">()</span>
+
+    <span class="n">_init_model_results</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="DarwinApp">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.DarwinApp.DarwinApp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DarwinApp</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">options_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">initialized</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="n">folder</span><span class="p">:</span>
+            <span class="n">folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+
+        <span class="n">_init_app</span><span class="p">(</span><span class="n">options_file</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="n">create_model_cache</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">model_cache_class</span><span class="p">)</span>
+
+        <span class="n">set_model_cache</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">exec_man</span> <span class="o">=</span> <span class="n">ExecutionManager</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">clean</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">initialized</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__del__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">initialized</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
+
+        <span class="n">set_model_cache</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">exec_man</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+        <span class="n">darwin</span><span class="o">.</span><span class="n">ModelRunManager</span><span class="o">.</span><span class="n">get_run_manager</span><span class="p">()</span><span class="o">.</span><span class="n">cleanup_folders</span><span class="p">()</span>
+
+<div class="viewcode-block" id="DarwinApp.run_template">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.DarwinApp.DarwinApp.run_template">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_template</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_template</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">DarwinError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_run_template</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">init_search</span><span class="p">(</span><span class="n">model_template</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span>
+
+        <span class="n">adapter</span> <span class="o">=</span> <span class="n">get_engine_adapter</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">LOCAL_RUN</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">adapter</span><span class="o">.</span><span class="n">init_engine</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">exec_man</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+        <span class="n">GlobalVars</span><span class="o">.</span><span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search start time: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">algorithm</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">algorithm</span>
+
+        <span class="k">if</span> <span class="n">algorithm</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"GBRT"</span><span class="p">,</span> <span class="s2">"RF"</span><span class="p">,</span> <span class="s2">"GP"</span><span class="p">]:</span>
+            <span class="n">final</span> <span class="o">=</span> <span class="n">run_skopt</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">"GA"</span><span class="p">:</span>
+            <span class="n">final</span> <span class="o">=</span> <span class="n">run_ga</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">"MOGA"</span> <span class="ow">or</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">"MOGA3"</span><span class="p">:</span>
+            <span class="n">run_moga</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+            <span class="n">final</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">elif</span> <span class="n">algorithm</span> <span class="o">==</span> <span class="s2">"PSO"</span><span class="p">:</span>
+            <span class="n">final</span> <span class="o">=</span> <span class="n">run_pso</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">algorithm</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"EX"</span><span class="p">,</span> <span class="s2">"EXHAUSTIVE"</span><span class="p">]:</span>
+            <span class="n">final</span> <span class="o">=</span> <span class="n">run_exhaustive</span><span class="p">(</span><span class="n">model_template</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Algorithm </span><span class="si">{</span><span class="n">algorithm</span><span class="si">}</span><span class="s2"> is not available"</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+
+        <span class="n">final_control_file</span><span class="p">,</span> <span class="n">final_result_file</span> <span class="o">=</span> <span class="n">adapter</span><span class="o">.</span><span class="n">get_final_file_names</span><span class="p">()</span>
+
+        <span class="n">final_control_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">final_control_file</span><span class="p">)</span>
+        <span class="n">final_result_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">final_result_file</span><span class="p">)</span>
+
+        <span class="n">final_output_done</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="n">write_best_model_files</span><span class="p">(</span><span class="n">final_control_file</span><span class="p">,</span> <span class="n">final_result_file</span><span class="p">)</span> \
+                <span class="ow">and</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_model_output</span> <span class="o">!=</span> <span class="s1">'No output yet'</span><span class="p">:</span>
+            <span class="n">final_output_done</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Final output from best model is in </span><span class="si">{</span><span class="n">final_result_file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of considered models: </span><span class="si">{</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">all_models_num</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of models that were run during the search: </span><span class="si">{</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">run_models_num</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">final</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of unique models to best model: </span><span class="si">{</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_to_best</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time to best model: </span><span class="si">{</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">TimeToBest</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">0.1f</span><span class="si">}</span><span class="s2"> minutes"</span><span class="p">)</span>
+
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best overall fitness: </span><span class="si">{</span><span class="n">final</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s2">4f</span><span class="si">}</span><span class="s2">,"</span>
+                        <span class="sa">f</span><span class="s2">" iteration </span><span class="si">{</span><span class="n">final</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">, model </span><span class="si">{</span><span class="n">final</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">start_time</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Elapsed time: </span><span class="si">{</span><span class="n">elapsed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> minutes </span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search end time: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">()</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_key_models</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Key models:'</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">key_models</span><span class="p">:</span>
+                <span class="n">log_run</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">rerun_key_models</span><span class="p">:</span>
+            <span class="n">_rerun_key_models</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">final_output_done</span> <span class="ow">and</span> <span class="n">write_best_model_files</span><span class="p">(</span><span class="n">final_control_file</span><span class="p">,</span> <span class="n">final_result_file</span><span class="p">):</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Final output from best model is in </span><span class="si">{</span><span class="n">final_result_file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="s2">"InterimControlFile.mod"</span><span class="p">))</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="s2">"InterimResultFile.lst"</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">return</span> <span class="n">final</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rerun_key_models</span><span class="p">():</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">reruns</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">key_models</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">orig_run_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">r</span><span class="o">.</span><span class="n">rerun</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">reruns</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Re-running models...'</span><span class="p">)</span>
+
+    <span class="n">rerun_models</span><span class="p">(</span><span class="n">reruns</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_has_omega_search</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">k</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">i</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">):</span>
+                    <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_init_omega_search</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">darwin</span><span class="o">.</span><span class="n">Template</span><span class="p">,</span> <span class="n">adapter</span><span class="p">:</span> <span class="n">darwin</span><span class="o">.</span><span class="n">ModelEngineAdapter</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    see if Search_OMEGA and omega_band_width are in the token set</span>
+<span class="sd">    if so, find how many bits needed for band width, and add that gene</span>
+<span class="sd">    final gene in genome is omega band width, values 0 to max omega size -1</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'nonmem'</span><span class="p">)</span> <span class="ow">or</span> <span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'nlmxr'</span><span class="p">):</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'search_omega_bands'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">random_seed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="s1">'random_seed is required for omega band search'</span><span class="p">)</span>
+
+        <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'max_omega_band_width'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'max_omega_band_width must be at least 1, omitting omega band width search'</span><span class="p">)</span>
+            <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">elif</span> <span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'nlme'</span><span class="p">):</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'search_omega_blocks'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">omega_search_limit</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'OMEGA_SEARCH_LIMIT'</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">options</span><span class="o">.</span><span class="n">OMEGA_SEARCH_LIMIT</span> <span class="o">=</span> <span class="n">omega_search_limit</span>
+
+    <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'individual_omega_search'</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span> <span class="ow">and</span> <span class="n">_has_omega_search</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">adapter</span><span class="o">.</span><span class="n">get_omega_search_pattern</span><span class="p">()):</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'Token file contains omega search blocks, turning individual omega search off'</span><span class="p">)</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="n">max_len_config</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'max_omega_search_len'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">max_len_config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">max_len_config</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_omega_search_len must be [2, </span><span class="si">{</span><span class="n">omega_search_limit</span><span class="si">}</span><span class="s2">], disabling omega search"</span><span class="p">)</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">return</span>
+
+    <span class="n">max_len_config</span> <span class="o">=</span> <span class="n">max_len_config</span> <span class="ow">or</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="n">max_len_config</span> <span class="o">&gt;</span> <span class="n">omega_search_limit</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max_omega_search_len is too big, resetting to </span><span class="si">{</span><span class="n">omega_search_limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">max_len_config</span> <span class="o">=</span> <span class="n">omega_search_limit</span>
+
+    <span class="n">max_len</span> <span class="o">=</span> <span class="n">max_len_config</span>
+    <span class="n">max_lens</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># calculate it if it wasn't set, or if it was set and individual search was requested</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">max_len</span> <span class="ow">or</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">max_len</span><span class="p">,</span> <span class="n">max_lens</span><span class="p">)</span> <span class="o">=</span> <span class="n">adapter</span><span class="o">.</span><span class="n">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">max_len</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">max_len_config</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Calculated max omega search length = </span><span class="si">{</span><span class="n">max_len</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">max_len</span> <span class="o">&gt;</span> <span class="n">omega_search_limit</span><span class="p">:</span>
+        <span class="c1"># if it was calculated for uniform (not individual) search</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">max_len_config</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max omega search length is too big, resetting to </span><span class="si">{</span><span class="n">omega_search_limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">max_len</span> <span class="o">=</span> <span class="n">omega_search_limit</span>
+
+    <span class="c1"># if individual search was requested and the max len was set, make all the lengths equal</span>
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span> <span class="ow">and</span> <span class="n">max_len_config</span><span class="p">:</span>
+        <span class="n">max_lens</span> <span class="o">=</span> <span class="p">[</span><span class="n">max_len_config</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">max_lens</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">max_len</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max omega search length must be [2, </span><span class="si">{</span><span class="n">omega_search_limit</span><span class="si">}</span><span class="s2">], disabling omega search"</span><span class="p">)</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="c1"># if not individual_omega_search, max_omega_search_lens contains the only value, and omega_idx is always 0</span>
+    <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_lens</span> <span class="o">=</span> <span class="n">max_lens</span> <span class="ow">or</span> <span class="p">[</span><span class="n">max_len</span><span class="p">]</span>
+    <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_len</span> <span class="o">=</span> <span class="n">max_len_config</span> <span class="k">if</span> <span class="n">max_len_config</span> <span class="k">else</span> <span class="n">max_len</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'search_omega_sub_matrix'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+    <span class="n">options</span><span class="o">.</span><span class="n">max_omega_sub_matrix</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'max_omega_sub_matrix'</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_sub_matrix</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'max_omega_sub_matrix must be at least 2, omitting search_omega_sub_matrix'</span><span class="p">)</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="p">(</span><span class="n">can_search</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span> <span class="o">=</span> <span class="n">adapter</span><span class="o">.</span><span class="n">can_omega_search</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">template_text</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">can_search</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2"> Turning off OMEGA search."</span><span class="p">)</span>
+
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">return</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Including search of band OMEGA, with width up to </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Including search for OMEGA submatrices, with size up to </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">max_omega_sub_matrix</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_lens</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># if no submatrices add no-block mask as band_width = 0</span>
+            <span class="n">extra_band</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span> <span class="k">else</span> <span class="mi">1</span>
+
+            <span class="c1"># this is the number of off diagonal bands (diagonal is NOT included)</span>
+            <span class="n">template</span><span class="o">.</span><span class="n">gene_max</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">extra_band</span><span class="p">)</span>
+            <span class="n">template</span><span class="o">.</span><span class="n">gene_length</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="o">+</span> <span class="n">extra_band</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
+
+            <span class="k">if</span> <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">gene_max</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">get_omega_block_masks</span><span class="p">(</span><span class="n">i</span><span class="p">))</span>
+
+        <span class="n">template</span><span class="o">.</span><span class="n">gene_max</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">template</span><span class="o">.</span><span class="n">gene_length</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
+
+        <span class="k">if</span> <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">gene_max</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_tokens</span><span class="p">(</span><span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">adapter</span><span class="p">:</span> <span class="n">ModelEngineAdapter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Generates list of "target" tokens from the tokens file and of "source" tokens from</span>
+<span class="sd">    the template and tokens file. Checks to see if all source tokens are available in the target</span>
+<span class="sd">    tokens list. Also prints a warning if the number of text string in a token set are not</span>
+<span class="sd">    consistent.</span>
+<span class="sd">    """</span>
+
+    <span class="n">template_text</span><span class="p">,</span> <span class="n">tokens</span> <span class="o">=</span> <span class="n">adapter</span><span class="o">.</span><span class="n">remove_comments</span><span class="p">(</span><span class="n">model_template</span><span class="o">.</span><span class="n">template_text</span><span class="p">),</span> <span class="n">model_template</span><span class="o">.</span><span class="n">tokens</span>
+
+    <span class="n">target_tokens</span> <span class="o">=</span> <span class="n">_get_target_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+    <span class="n">source_tokens</span> <span class="o">=</span> <span class="n">_get_template_tokens</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span> <span class="o">+</span> <span class="n">_get_nested_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">adapter</span><span class="p">)</span>
+
+    <span class="n">source_tokens</span> <span class="o">=</span> <span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">tok</span><span class="p">,</span> <span class="p">)</span> <span class="k">for</span> <span class="n">tok</span> <span class="ow">in</span> <span class="n">source_tokens</span><span class="p">]</span>
+
+    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">token</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">source_tokens</span> <span class="k">if</span> <span class="n">token</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">target_tokens</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Text string for following tokens are missing: "</span> <span class="o">+</span> <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="ow">not</span> <span class="nb">bool</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_template_tokens</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">token_keys</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">search_exp</span><span class="p">,</span> <span class="n">template_text</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">token_keys</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_nested_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">adapter</span><span class="p">:</span> <span class="n">ModelEngineAdapter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">found_tokens</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">lines</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="n">adapter</span><span class="o">.</span><span class="n">remove_comments</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+                <span class="n">pos</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">search_exp</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">pos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">found_tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pos</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">found_tokens</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_target_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+    <span class="n">full_tokens</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">n_text</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">group</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">n_text</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">n_text</span><span class="p">):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Inconsistent number of text strings for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> in tokens file"</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">this_text</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">n_text</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="c1"># check each token, e.g., ADVAN[1], then ADVAN[3] is OK in template, but warning</span>
+            <span class="c1"># note that the token text are, by definition sequential in the tokens file, but there need not be</span>
+            <span class="c1"># a matching one in template - but give a warning for this.</span>
+            <span class="n">text_string</span> <span class="o">=</span> <span class="s2">"{"</span> <span class="o">+</span> <span class="n">key</span> <span class="o">+</span> <span class="s2">"["</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">this_text</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"]}"</span>
+            <span class="n">full_tokens</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">text_string</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">full_tokens</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,435 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.SQLiteModelCache &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.SQLiteModelCache</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.SQLiteModelCache</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ast</span><span class="w"> </span><span class="kn">import</span> <span class="n">literal_eval</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelCache</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCache</span><span class="p">,</span> <span class="n">register_model_cache</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+
+<span class="n">ALL_MODELS_FILE</span> <span class="o">=</span> <span class="s2">"models.db"</span>
+
+<span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="SQLiteModelCache">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteModelCache</span><span class="p">(</span><span class="n">ModelCache</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">default_models_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="n">ALL_MODELS_FILE</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">file</span> <span class="o">=</span> <span class="n">default_models_file</span>
+
+        <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="n">default_models_file</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_saved_models</span> <span class="ow">and</span> <span class="n">options</span><span class="o">.</span><span class="n">saved_models_file</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">file</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">saved_models_file</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">warmed_up</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">conn</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">mode</span> <span class="o">=</span> <span class="s1">''</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">saved_models_readonly</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Not saving any models.'</span><span class="p">)</span>
+            <span class="n">mode</span> <span class="o">=</span> <span class="s1">'?mode=ro'</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Models will be saved in </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="n">create_database</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="sa">f</span><span class="s2">"file:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">file</span><span class="si">}{</span><span class="n">mode</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">uri</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check_same_thread</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">saved_models_readonly</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_session</span><span class="p">()</span>
+
+<div class="viewcode-block" id="SQLiteModelCache.start_session">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.start_session">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+            <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'INSERT INTO session DEFAULT VALUES'</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+            <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT * FROM session ORDER BY id DESC LIMIT 1"</span><span class="p">)</span>
+
+            <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">description</span><span class="p">]</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+
+        <span class="n">row</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+
+        <span class="k">return</span> <span class="n">row</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="SQLiteModelCache.store_model_run">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.store_model_run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">store_model_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Store a run.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">saved_models_readonly</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">m</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+
+        <span class="n">run</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="s1">'saved'</span>
+
+        <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="nb">int</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">phenotype</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">generation</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">model_num</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">status</span><span class="p">,</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">),</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">),</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span><span class="p">),</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">non_influential_token_num</span><span class="p">,</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">omega_num</span><span class="p">,</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">sigma_num</span><span class="p">,</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">theta_num</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">estimated_omega_num</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">estimated_sigma_num</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">estimated_theta_num</span><span class="p">,</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">success</span><span class="p">),</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">correlation</span><span class="p">),</span>
+            <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">covariance</span><span class="p">),</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">ofv</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">condition_num</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">fitness</span><span class="p">,</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">g</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">post_run_python_penalty</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">post_run_python_text</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">post_run_r_penalty</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">post_run_r_text</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span>
+            <span class="n">r</span><span class="o">.</span><span class="n">messages</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">file_stem</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">executable_file_name</span><span class="p">,</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">control</span><span class="p">,</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">session</span>
+        <span class="p">)</span>
+
+        <span class="n">questions</span> <span class="o">=</span> <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s1">'?'</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+
+        <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+
+            <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"""</span>
+<span class="s2">                INSERT INTO model_runs (</span>
+<span class="s2">                    id, phenotype,</span>
+<span class="s2">                    generation, model_num, status,</span>
+<span class="s2">                    FullBinCode, IntCode, MinBinCode,</span>
+<span class="s2">                    non_influential_token_num,</span>
+<span class="s2">                    omega_num, sigma_num, theta_num,</span>
+<span class="s2">                    estimated_omega_num, estimated_sigma_num, estimated_theta_num,</span>
+<span class="s2">                    success, correlation, covariance,</span>
+<span class="s2">                    ofv, condition_num, fitness,</span>
+<span class="s2">                    f, g,</span>
+<span class="s2">                    post_run_python_penalty, post_run_python_text,</span>
+<span class="s2">                    post_run_r_penalty, post_run_r_text,</span>
+<span class="s2">                    errors, messages,</span>
+<span class="s2">                    file_stem, run_dir, control_file_name, output_file_name, executable_file_name,</span>
+<span class="s2">                    control, source, session_id</span>
+<span class="s2">                )</span>
+<span class="s2">                VALUES (</span><span class="si">{</span><span class="n">questions</span><span class="si">}</span><span class="s2">)</span>
+<span class="s2">            """</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="SQLiteModelCache.warm_up">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.warm_up">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">warm_up</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+        <span class="n">crun</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_model_run</span><span class="p">(</span><span class="n">model_code</span><span class="o">=</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="p">)</span> \
+            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_model_run</span><span class="p">(</span><span class="n">model_code</span><span class="o">=</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">phenotype</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">crun</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">warmed_up</span><span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">phenotype</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SQLiteModelCache.find_model_run">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.find_model_run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_model_run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="s1">'model_code'</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="n">model</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s1">'model_code'</span><span class="p">]</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+            <span class="n">cond</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"id = ?"</span>
+        <span class="k">elif</span> <span class="s1">'phenotype'</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s1">'phenotype'</span><span class="p">]</span>
+            <span class="n">cond</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"phenotype = ? LIMIT 1"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="s1">'Expected model_code or phenotype'</span><span class="p">)</span>
+
+        <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
+            <span class="n">cursor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+            <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT * FROM model_runs WHERE </span><span class="si">{</span><span class="n">cond</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="n">value</span><span class="p">,))</span>
+            <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="n">cursor</span><span class="o">.</span><span class="n">description</span><span class="p">]</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="n">cursor</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="n">row</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">cols</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+
+        <span class="n">model_code</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">col</span><span class="p">,</span> <span class="n">literal_eval</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">]))</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'FullBinCode'</span><span class="p">,</span> <span class="s1">'MinBinCode'</span><span class="p">,</span> <span class="s1">'IntCode'</span><span class="p">))</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">])</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'phenotype'</span><span class="p">,</span> <span class="s1">'control'</span><span class="p">,</span> <span class="s1">'non_influential_token_num'</span><span class="p">,</span>
+                                                 <span class="s1">'omega_num'</span><span class="p">,</span> <span class="s1">'sigma_num'</span><span class="p">,</span> <span class="s1">'theta_num'</span><span class="p">))</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">])</span>
+                      <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'success'</span><span class="p">,</span> <span class="s1">'correlation'</span><span class="p">,</span> <span class="s1">'covariance'</span><span class="p">,</span> <span class="s1">'condition_num'</span><span class="p">,</span> <span class="s1">'ofv'</span><span class="p">,</span> <span class="s1">'fitness'</span><span class="p">,</span> <span class="s1">'f'</span><span class="p">,</span> <span class="s1">'g'</span><span class="p">,</span>
+                                  <span class="s1">'post_run_python_penalty'</span><span class="p">,</span> <span class="s1">'post_run_python_text'</span><span class="p">,</span>
+                                  <span class="s1">'post_run_r_penalty'</span><span class="p">,</span> <span class="s1">'post_run_r_text'</span><span class="p">,</span>
+                                  <span class="s1">'estimated_omega_num'</span><span class="p">,</span> <span class="s1">'estimated_sigma_num'</span><span class="p">,</span> <span class="s1">'estimated_theta_num'</span><span class="p">,</span>
+                                  <span class="s1">'errors'</span><span class="p">,</span> <span class="s1">'messages'</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+            <span class="n">result</span><span class="p">[</span><span class="s1">'f'</span><span class="p">]</span> <span class="o">=</span> <span class="n">literal_eval</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'f'</span><span class="p">])</span>
+            <span class="n">result</span><span class="p">[</span><span class="s1">'g'</span><span class="p">]</span> <span class="o">=</span> <span class="n">literal_eval</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'g'</span><span class="p">])</span>
+
+        <span class="n">result</span><span class="p">[</span><span class="s1">'success'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'success'</span><span class="p">])</span>
+        <span class="n">result</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">])</span>
+        <span class="n">result</span><span class="p">[</span><span class="s1">'covariance'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'covariance'</span><span class="p">])</span>
+
+        <span class="n">model</span><span class="p">[</span><span class="s1">'model_code'</span><span class="p">]</span> <span class="o">=</span> <span class="n">model_code</span>
+
+        <span class="n">run_dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">((</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">col</span><span class="p">])</span>
+                        <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'model_num'</span><span class="p">,</span> <span class="s1">'generation'</span><span class="p">,</span> <span class="s1">'file_stem'</span><span class="p">,</span> <span class="s1">'run_dir'</span><span class="p">,</span> <span class="s1">'control_file_name'</span><span class="p">,</span>
+                                    <span class="s1">'output_file_name'</span><span class="p">,</span> <span class="s1">'executable_file_name'</span><span class="p">,</span> <span class="s1">'source'</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">))</span>
+
+        <span class="n">run_dict</span><span class="p">[</span><span class="s1">'model'</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="n">run_dict</span><span class="p">[</span><span class="s1">'result'</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+
+        <span class="n">run</span> <span class="o">=</span> <span class="n">ModelRun</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">run_dict</span><span class="p">)</span>
+
+        <span class="n">wr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">warmed_up</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">phenotype</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">wr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">)</span> <span class="o">=</span> <span class="n">wr</span>
+        <span class="k">elif</span> <span class="n">row</span><span class="p">[</span><span class="s1">'session_id'</span><span class="p">]</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="p">:</span>
+            <span class="c1"># added in this session</span>
+            <span class="k">pass</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="s1">'Restored'</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">cold</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="k">return</span> <span class="n">run</span></div>
+
+
+<div class="viewcode-block" id="SQLiteModelCache.finalize">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.finalize">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">finalize</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Finalize all ongoing activities.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">conn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="create_database">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.create_database">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_database</span><span class="p">(</span><span class="n">db_name</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
+    <span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">db_name</span><span class="p">)</span>
+    <span class="n">cursor</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
+
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">    CREATE TABLE IF NOT EXISTS model_runs (</span>
+<span class="s2">        id INTEGER PRIMARY KEY,</span>
+<span class="s2">        phenotype TEXT,</span>
+<span class="s2">        generation TEXT,</span>
+<span class="s2">        model_num INTEGER,</span>
+<span class="s2">        status TEXT,</span>
+<span class="s2">        FullBinCode TEXT,</span>
+<span class="s2">        IntCode TEXT,</span>
+<span class="s2">        MinBinCode TEXT,</span>
+<span class="s2">        non_influential_token_num INTEGER,</span>
+<span class="s2">        omega_num INTEGER,</span>
+<span class="s2">        sigma_num INTEGER,</span>
+<span class="s2">        theta_num INTEGER,</span>
+<span class="s2">        estimated_omega_num INTEGER,</span>
+<span class="s2">        estimated_sigma_num INTEGER,</span>
+<span class="s2">        estimated_theta_num INTEGER,</span>
+<span class="s2">        success INTEGER,</span>
+<span class="s2">        correlation INTEGER,</span>
+<span class="s2">        covariance INTEGER,</span>
+<span class="s2">        ofv REAL,</span>
+<span class="s2">        condition_num REAL,</span>
+<span class="s2">        fitness REAL,</span>
+<span class="s2">        f TEXT,</span>
+<span class="s2">        g TEXT,</span>
+<span class="s2">        post_run_python_penalty REAL,</span>
+<span class="s2">        post_run_python_text TEXT,</span>
+<span class="s2">        post_run_r_penalty REAL,</span>
+<span class="s2">        post_run_r_text TEXT,</span>
+<span class="s2">        errors TEXT,</span>
+<span class="s2">        messages TEXT,</span>
+<span class="s2">        file_stem TEXT,</span>
+<span class="s2">        run_dir TEXT,</span>
+<span class="s2">        control_file_name TEXT,</span>
+<span class="s2">        output_file_name TEXT,</span>
+<span class="s2">        executable_file_name TEXT,</span>
+<span class="s2">        control TEXT,</span>
+<span class="s2">        source TEXT,</span>
+<span class="s2">        session_id INTEGER</span>
+<span class="s2">    )</span>
+<span class="s2">    """</span><span class="p">)</span>
+
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE INDEX IF NOT EXISTS idx_phenotype ON model_runs(phenotype)"</span><span class="p">)</span>
+
+    <span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">    CREATE TABLE IF NOT EXISTS session (</span>
+<span class="s2">        id INTEGER PRIMARY KEY AUTOINCREMENT,</span>
+<span class="s2">        started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+<span class="s2">    )</span>
+<span class="s2">    """</span><span class="p">)</span>
+
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.SQLiteModelCache.register">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :data:`Register &lt;darwin.ModelCache.register_model_cache&gt;`</span>
+<span class="sd">    :data:`SQLiteModelCache &lt;darwin.SQLiteModelCache.SQLiteModelCache&gt;`</span>
+<span class="sd">    """</span>
+    <span class="n">register_model_cache</span><span class="p">(</span><span class="s1">'darwin.SQLiteModelCache'</span><span class="p">,</span> <span class="n">SQLiteModelCache</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

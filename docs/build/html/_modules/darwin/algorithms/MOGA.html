@@ -1,0 +1,472 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms.MOGA &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms.MOGA</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.algorithms.MOGA</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">keep_going</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Population</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCache</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model_cache</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRunManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">rerun_models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.algorithms.run_downhill</span><span class="w"> </span><span class="kn">import</span> <span class="n">do_moga_downhill_step</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelEngineAdapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model_phenotype</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.effect_limit</span><span class="w"> </span><span class="kn">import</span> <span class="n">WeightedSampler</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.algorithms.moo.nsga2</span><span class="w"> </span><span class="kn">import</span> <span class="n">NSGA2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.algorithms.moo.nsga3</span><span class="w"> </span><span class="kn">import</span> <span class="n">NSGA3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">Result</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">pop_from_array_or_individual</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.operators.crossover.pntx</span><span class="w"> </span><span class="kn">import</span> <span class="n">SinglePointCrossover</span><span class="p">,</span> <span class="n">TwoPointCrossover</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.operators.mutation.bitflip</span><span class="w"> </span><span class="kn">import</span> <span class="n">BitflipMutation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.operators.sampling.rnd</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinaryRandomSampling</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sampling</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementwiseProblem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.util.ref_dirs</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_reference_directions</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">DeprecationWarning</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_moga2_f</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">ofv</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="MogaProblem">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.MOGA.MogaProblem">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MogaProblem</span><span class="p">(</span><span class="n">ElementwiseProblem</span><span class="p">):</span>
+    <span class="n">n_var</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">n_obj</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">n_constr</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cap</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">n_var</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_var</span><span class="p">,</span>  <span class="c1"># number of bits</span>
+            <span class="n">n_obj</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_obj</span><span class="p">,</span>
+            <span class="n">n_constr</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_constr</span><span class="p">,</span>
+            <span class="n">xl</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_var</span><span class="p">,</span>
+            <span class="n">xu</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_var</span><span class="p">,</span>
+            <span class="c1"># need this to send population and template to evaluate</span>
+            <span class="n">requires_kwargs</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">run</span> <span class="o">=</span> <span class="n">run</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cap</span> <span class="o">=</span> <span class="n">cap</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s1">'F'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cap</span>
+
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"capped </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cap</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+                <span class="n">out</span><span class="p">[</span><span class="s1">'G'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1000</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_constr</span>
+
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s1">'F'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">f</span>
+            <span class="n">out</span><span class="p">[</span><span class="s1">'G'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">g</span> <span class="ow">or</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_constr</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">out</span><span class="p">[</span><span class="s1">'F'</span><span class="p">]</span> <span class="o">=</span> <span class="n">_get_moga2_f</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_front_runs</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">Result</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_cache</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">X</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">runs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">maxes</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">gene_max</span>
+    <span class="n">lengths</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">gene_length</span>
+
+    <span class="n">controls</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">for</span> <span class="n">res_x</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">X</span><span class="p">:</span>
+        <span class="n">cur_x</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">res_x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)]</span>
+        <span class="n">mc</span> <span class="o">=</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_full_binary</span><span class="p">(</span><span class="n">cur_x</span><span class="p">,</span> <span class="n">maxes</span><span class="p">,</span> <span class="n">lengths</span><span class="p">)</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="n">model_cache</span><span class="o">.</span><span class="n">find_model_run</span><span class="p">(</span><span class="n">model_code</span><span class="o">=</span><span class="n">mc</span><span class="p">)</span> \
+            <span class="ow">or</span> <span class="n">model_cache</span><span class="o">.</span><span class="n">find_model_run</span><span class="p">(</span><span class="n">phenotype</span><span class="o">=</span><span class="n">get_model_phenotype</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">mc</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">run</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing a front model: </span><span class="si">{</span><span class="n">cur_x</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span> <span class="ow">in</span> <span class="n">controls</span><span class="p">:</span>
+            <span class="n">controls</span><span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">continue</span>
+
+        <span class="n">controls</span><span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+        <span class="n">runs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
+
+    <span class="n">runs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">file_stem</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">controls</span><span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">]</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (x</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s1">''</span>
+        <span class="n">res_text</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">to_str</span><span class="p">()</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">res_text</span><span class="si">}{</span><span class="n">x</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">reruns</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)]</span>
+
+    <span class="k">if</span> <span class="n">reruns</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">rerun_front_models</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Re-running front models...'</span><span class="p">)</span>
+
+            <span class="n">rerun_models</span><span class="p">(</span><span class="n">reruns</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">reruns</span><span class="p">:</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">make_control_file</span><span class="p">()</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">output_results</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">runs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_front_str</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+    <span class="k">return</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
+
+
+<div class="viewcode-block" id="WeightedRandomSampling">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.MOGA.WeightedRandomSampling">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WeightedRandomSampling</span><span class="p">(</span><span class="n">Sampling</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">WeightedRandomSampling</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">sampler</span> <span class="o">=</span> <span class="n">WeightedSampler</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_do</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">sampler</span><span class="o">.</span><span class="n">create_individual</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_samples</span><span class="p">)])</span>
+        <span class="k">return</span> <span class="n">val</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_MOGARunner</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">pop_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">template</span> <span class="o">=</span> <span class="n">template</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_cache</span> <span class="o">=</span> <span class="n">get_model_cache</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pop</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">opts</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">MOGA</span>
+
+        <span class="n">n_obj</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="s1">'objectives'</span><span class="p">]</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="k">else</span> <span class="mi">2</span>
+
+        <span class="n">MogaProblem</span><span class="o">.</span><span class="n">n_var</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">gene_length</span><span class="p">)</span>
+        <span class="n">MogaProblem</span><span class="o">.</span><span class="n">n_obj</span> <span class="o">=</span> <span class="n">n_obj</span>
+        <span class="n">MogaProblem</span><span class="o">.</span><span class="n">n_constr</span> <span class="o">=</span> <span class="n">opts</span><span class="p">[</span><span class="s1">'constraints'</span><span class="p">]</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">problem</span> <span class="o">=</span> <span class="n">MogaProblem</span><span class="p">()</span>
+
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s1">'pop_size'</span><span class="p">:</span> <span class="n">pop_size</span><span class="p">,</span>
+            <span class="s1">'sampling'</span><span class="p">:</span> <span class="n">WeightedRandomSampling</span><span class="p">(</span><span class="n">template</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_effect_limit</span> <span class="k">else</span> <span class="n">BinaryRandomSampling</span><span class="p">(),</span>
+            <span class="s1">'crossover'</span><span class="p">:</span> <span class="n">SinglePointCrossover</span><span class="p">(</span><span class="n">prob</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="s1">'crossover_rate'</span><span class="p">])</span> <span class="k">if</span> <span class="n">opts</span><span class="p">[</span><span class="s1">'crossover'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'single'</span>
+            <span class="k">else</span> <span class="n">TwoPointCrossover</span><span class="p">(</span><span class="n">prob</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="s1">'crossover_rate'</span><span class="p">]),</span>
+            <span class="s1">'mutation'</span><span class="p">:</span> <span class="n">BitflipMutation</span><span class="p">(</span><span class="n">prob</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="s1">'mutation_rate'</span><span class="p">],</span> <span class="n">prob_var</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="s1">'attribute_mutation_probability'</span><span class="p">]),</span>
+            <span class="s1">'eliminate_duplicates'</span><span class="p">:</span> <span class="kc">True</span>
+        <span class="p">}</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s1">'ref_dirs'</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_reference_directions</span><span class="p">(</span><span class="s1">'das-dennis'</span><span class="p">,</span> <span class="n">n_obj</span><span class="p">,</span> <span class="n">n_partitions</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="s1">'partitions'</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">NSGA3</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">NSGA2</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">random_seed</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">has_next</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">has_next</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">ask_population</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_gen</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n_gens</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Ask a population from the algorithm</span>
+<span class="sd">        It saves the moo population in self.pop for subsequent tell</span>
+
+<span class="sd">        :param n_gen: current generation number</span>
+<span class="sd">        :param n_gens: max generation number</span>
+<span class="sd">        :return: Population</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">ask</span><span class="p">()</span>
+
+        <span class="n">pop_full_bits</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">int</span><span class="p">(</span><span class="n">this_bit</span><span class="p">)</span> <span class="k">for</span> <span class="n">this_bit</span> <span class="ow">in</span> <span class="n">this_ind</span><span class="o">.</span><span class="n">X</span><span class="p">]</span> <span class="k">for</span> <span class="n">this_ind</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">pop</span><span class="p">]</span>
+
+        <span class="k">return</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">template</span><span class="p">,</span> <span class="n">n_gen</span><span class="p">,</span> <span class="n">pop_full_bits</span><span class="p">,</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_full_binary</span><span class="p">,</span>
+                                     <span class="n">max_iteration</span><span class="o">=</span><span class="n">n_gens</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tell_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Tells the runs to the algorithm</span>
+<span class="sd">        It uses self.pop which is only saved by ask_population</span>
+<span class="sd">        The downhill step doesn't perform the _ask_, so pop is created from the runs</span>
+
+<span class="sd">        :param runs: list of ModelRuns</span>
+<span class="sd">        :return: the front as a list of non-duplicated ModelRuns</span>
+<span class="sd">        """</span>
+
+        <span class="n">pop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pop</span>
+
+        <span class="k">if</span> <span class="n">pop</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">infills</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pop</span> <span class="o">=</span> <span class="n">pop</span> <span class="o">=</span> <span class="n">pop_from_array_or_individual</span><span class="p">(</span><span class="n">infills</span><span class="p">)</span>
+
+        <span class="n">get_f</span> <span class="o">=</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">run</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="k">else</span> <span class="n">_get_moga2_f</span>
+        <span class="n">all_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">get_f</span><span class="p">,</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">])))</span>
+        <span class="n">cap</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">all_f</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">run</span><span class="p">,</span> <span class="n">moo_ind</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">pop</span><span class="p">):</span>
+            <span class="n">problem</span> <span class="o">=</span> <span class="n">MogaProblem</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">evaluator</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">moo_ind</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">tell</span><span class="p">(</span><span class="n">infills</span><span class="o">=</span><span class="n">pop</span><span class="p">)</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">pop</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s1">'Current Non Dominated models:'</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">_get_front_runs</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">template</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_cache</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_moga_downhill</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">front</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">generation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="n">after</span> <span class="o">=</span> <span class="n">_front_str</span><span class="p">(</span><span class="n">front</span><span class="p">)</span>
+
+        <span class="n">changed</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">for</span> <span class="n">this_step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>  <span class="c1"># up to 99 steps</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+                <span class="k">break</span>
+
+            <span class="n">before</span> <span class="o">=</span> <span class="n">after</span>
+
+            <span class="n">downhill_runs</span> <span class="o">=</span> <span class="n">do_moga_downhill_step</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">template</span><span class="p">,</span> <span class="n">front</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">this_step</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+                <span class="k">break</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">downhill_runs</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Downhill step </span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">this_step</span><span class="si">}</span><span class="s2"> has nothing to add to the search, done with downhill"</span><span class="p">)</span>
+                <span class="k">break</span>
+
+            <span class="n">front</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tell_runs</span><span class="p">(</span><span class="n">downhill_runs</span><span class="p">)</span>
+
+            <span class="n">after</span> <span class="o">=</span> <span class="n">_front_str</span><span class="p">(</span><span class="n">front</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">before</span> <span class="o">==</span> <span class="n">after</span><span class="p">:</span>
+                <span class="k">break</span>
+
+            <span class="n">changed</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="k">if</span> <span class="n">changed</span><span class="p">:</span>
+            <span class="n">non_dominated_folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">non_dominated_models_dir</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">generation</span><span class="p">))</span>
+
+            <span class="n">_copy_front_files</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="n">non_dominated_folder</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">front</span><span class="p">,</span> <span class="n">after</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">dump_res</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">" MOGA best genome =</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">X</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="si">}</span><span class="s2">,</span><span class="se">\n</span><span class="s2">"</span>
+                    <span class="sa">f</span><span class="s2">" OFV and # of parameters =</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">F</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_copy_front_files</span><span class="p">(</span><span class="n">front</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">non_dominated_folder</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="n">non_dominated_folder</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">non_dominated_folder</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">front</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'is not copied'</span><span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">non_dominated_folder</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">file_stem</span><span class="p">),</span> <span class="n">dirs_exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="run_moga">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.MOGA.run_moga">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_moga</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+    <span class="n">n_gens</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">num_generations</span>
+    <span class="n">downhill_period</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">downhill_period</span>
+
+    <span class="n">n_gen</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">generations_no_change</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">after</span> <span class="o">=</span> <span class="s1">''</span>
+    <span class="n">front</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">runner</span> <span class="o">=</span> <span class="n">_MOGARunner</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">population_size</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="n">keep_going</span><span class="p">()</span> <span class="ow">and</span> <span class="n">n_gen</span> <span class="o">&lt;</span> <span class="n">n_gens</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">runner</span><span class="o">.</span><span class="n">has_next</span><span class="p">():</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MOGA finished before reaching generation </span><span class="si">{</span><span class="n">n_gens</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">break</span>
+
+        <span class="n">n_gen</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="n">population</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">ask_population</span><span class="p">(</span><span class="n">n_gen</span><span class="p">,</span> <span class="n">n_gens</span><span class="p">)</span>
+
+        <span class="n">population</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">break</span>
+
+        <span class="n">before</span> <span class="o">=</span> <span class="n">after</span>
+
+        <span class="n">front</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">tell_runs</span><span class="p">(</span><span class="n">population</span><span class="o">.</span><span class="n">runs</span><span class="p">)</span>
+
+        <span class="n">after</span> <span class="o">=</span> <span class="n">_front_str</span><span class="p">(</span><span class="n">front</span><span class="p">)</span>
+
+        <span class="n">non_dominated_folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">non_dominated_models_dir</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">n_gen</span><span class="p">))</span>
+
+        <span class="n">_copy_front_files</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="n">non_dominated_folder</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">downhill_period</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">n_gen</span> <span class="o">%</span> <span class="n">downhill_period</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting downhill generation </span><span class="si">{</span><span class="n">n_gen</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="n">front</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">run_moga_downhill</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="n">n_gen</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">before</span> <span class="o">==</span> <span class="n">after</span><span class="p">:</span>
+            <span class="n">generations_no_change</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No change in non dominated models for </span><span class="si">{</span><span class="n">generations_no_change</span><span class="si">}</span><span class="s2"> generations"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">generations_no_change</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">final_downhill_search</span> <span class="ow">and</span> <span class="n">keep_going</span><span class="p">():</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting final downhill step"</span><span class="p">)</span>
+        <span class="n">front</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">run_moga_downhill</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="s1">'FN'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+        <span class="k">return</span>
+
+    <span class="n">runner</span><span class="o">.</span><span class="n">dump_res</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">front</span><span class="p">:</span>
+        <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">output_dir</span>
+        <span class="n">run</span><span class="o">.</span><span class="n">make_control_file</span><span class="p">(</span><span class="n">cleanup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">run</span><span class="o">.</span><span class="n">output_results</span><span class="p">()</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

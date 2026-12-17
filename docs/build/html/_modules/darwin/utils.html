@@ -1,0 +1,628 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.utils &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.utils</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.utils</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+
+
+<div class="viewcode-block" id="convert_full_bin_int">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.convert_full_bin_int">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_full_bin_int</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Converts a "full binary" (e.g., from GA to integer (used to select token sets))</span>
+<span class="sd">    modified from the function in ModelCode.py</span>
+<span class="sd">    :param population: population, including fitness and bits</span>
+<span class="sd">    :param gene_max: integer list, maximum number of token sets in that token group</span>
+<span class="sd">    :param length: integer list, how long each gene is</span>
+<span class="sd">    :return: an integer array of which token goes into this model.</span>
+<span class="sd">    :rtype: integer array</span>
+<span class="sd">    """</span>
+    <span class="n">phenotype</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">this_ind</span> <span class="ow">in</span> <span class="n">population</span><span class="p">:</span>
+        <span class="n">this_phenotype</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">this_num_bits</span><span class="p">,</span> <span class="n">this_max</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">):</span>
+            <span class="n">this_gene</span> <span class="o">=</span> <span class="n">this_ind</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">this_num_bits</span><span class="p">]</span> <span class="ow">or</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">base_int</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">this_gene</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+            <span class="n">max_value</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="nb">len</span><span class="p">(</span><span class="n">this_gene</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># zero based, max number possible from bit string, 0 based (has the -1)</span>
+
+            <span class="c1"># maximum possible number of indexes that must be skipped to get max values</span>
+            <span class="c1"># to fit into fullMax possible values.</span>
+            <span class="n">max_num_dropped</span> <span class="o">=</span> <span class="n">max_value</span> <span class="o">-</span> <span class="n">this_max</span>
+            <span class="n">num_dropped</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">max_num_dropped</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_int</span> <span class="o">/</span> <span class="n">max_value</span><span class="p">))</span>
+            <span class="n">full_int_val</span> <span class="o">=</span> <span class="n">base_int</span> <span class="o">-</span> <span class="n">num_dropped</span>
+
+            <span class="n">this_phenotype</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">full_int_val</span><span class="p">)</span>  <span class="c1"># value here???</span>
+
+            <span class="n">start</span> <span class="o">+=</span> <span class="n">this_num_bits</span>
+
+        <span class="n">phenotype</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">this_phenotype</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">phenotype</span></div>
+
+
+
+<div class="viewcode-block" id="replace_tokens">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.replace_tokens">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">replace_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">non_influential_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">max_depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""" </span>
+<span class="sd">    Loops over tokens in a single token set, replaces any token stem in the control file with the assigned token.</span>
+<span class="sd">    Called once for each token group, until no more token stems are found. </span>
+<span class="sd">    Also determines whether a token set is "influential" (i.e., the choice of token set results in a change</span>
+<span class="sd">    in the resulting control file).</span>
+
+<span class="sd">    :param tokens: A dictionary of token sets</span>
+<span class="sd">    :type tokens: dict</span>
+<span class="sd">    :param text: Current control file text</span>
+<span class="sd">    :type text: string</span>
+<span class="sd">    :param phenotype: Integer array specifying which token set in the token group to substitute into the text</span>
+<span class="sd">    :type phenotype: dict</span>
+<span class="sd">    :param non_influential_tokens: Boolean list of whether the token group appears in the control file</span>
+<span class="sd">    :type non_influential_tokens: list</span>
+<span class="sd">    :param max_depth: Maximum depth of nested tokens</span>
+<span class="sd">    :type max_depth: int</span>
+<span class="sd">    :return: Modified control file text</span>
+<span class="sd">    :rtype: string</span>
+<span class="sd">    </span>
+<span class="sd">    """</span>
+
+    <span class="n">any_found</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># keep looping, looking for nested tokens</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_depth</span><span class="p">):</span>  <span class="c1"># levels of nesting</span>
+
+        <span class="n">any_found</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="n">_replace_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="n">non_influential_tokens</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">any_found</span><span class="p">:</span>
+            <span class="k">break</span>
+
+    <span class="k">if</span> <span class="n">any_found</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are more than </span><span class="si">{</span><span class="n">max_depth</span><span class="si">}</span><span class="s2"> levels of nested tokens."</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">text</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_replace_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">non_influential_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+    <span class="n">any_found</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">current_token_set</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">thisKey</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+        <span class="n">token_set</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">thisKey</span><span class="p">)[</span><span class="n">phenotype</span><span class="p">[</span><span class="n">thisKey</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">token_set</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span> <span class="c1"># convert to list</span>
+            <span class="n">token_set</span> <span class="o">=</span> <span class="p">[</span><span class="n">token_set</span><span class="p">]</span>
+
+        <span class="n">token_num</span> <span class="o">=</span> <span class="mi">1</span>
+
+        <span class="k">for</span> <span class="n">this_token</span> <span class="ow">in</span> <span class="n">token_set</span><span class="p">:</span>
+            <span class="c1"># if replacement has THETA/OMEGA and sigma in it, but it doesn't end up getting inserted, increment</span>
+
+            <span class="n">full_key</span> <span class="o">=</span> <span class="s2">"{"</span> <span class="o">+</span> <span class="n">thisKey</span> <span class="o">+</span> <span class="s2">"["</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">token_num</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"]"</span> <span class="o">+</span> <span class="s2">"}"</span>
+
+            <span class="k">if</span> <span class="n">full_key</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">full_key</span><span class="p">,</span> <span class="n">this_token</span><span class="p">)</span>
+                <span class="n">any_found</span> <span class="o">=</span> <span class="kc">True</span>
+
+                <span class="k">if</span> <span class="n">non_influential_tokens</span><span class="p">:</span>
+                    <span class="n">non_influential_tokens</span><span class="p">[</span><span class="n">current_token_set</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># is influential</span>
+
+            <span class="n">token_num</span> <span class="o">=</span> <span class="n">token_num</span> <span class="o">+</span> <span class="mi">1</span>
+
+        <span class="n">current_token_set</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">any_found</span><span class="p">,</span> <span class="n">text</span>
+
+
+<div class="viewcode-block" id="get_token_parts">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.get_token_parts">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_token_parts</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"{(.+?)\[(\d+)]"</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+
+    <span class="k">return</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="remove_file">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.remove_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">remove_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="remove_dir">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.remove_dir">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">remove_dir</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_n_best_index">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.get_n_best_index">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_n_best_index</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">arr</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">heapq</span><span class="o">.</span><span class="n">nsmallest</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span> <span class="n">arr</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_n_worst_index">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.get_n_worst_index">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_n_worst_index</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">arr</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">heapq</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)),</span> <span class="n">arr</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="AtomicFlag">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.AtomicFlag">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AtomicFlag</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initial</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_value</span> <span class="o">=</span> <span class="n">initial</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+<div class="viewcode-block" id="AtomicFlag.set">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.AtomicFlag.set">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="n">old_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_value</span> <span class="o">=</span> <span class="n">val</span>
+            <span class="k">return</span> <span class="n">old_val</span></div>
+
+
+<div class="viewcode-block" id="AtomicFlag.get">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.AtomicFlag.get">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_value</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="terminate_process">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.terminate_process">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">terminate_process</span><span class="p">(</span><span class="n">pid</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Kills the specified process and its subprocesses.</span>
+
+<span class="sd">    :param pid: PID</span>
+<span class="sd">    :type pid: int</span>
+<span class="sd">    """</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+
+    <span class="n">terminate_processes</span><span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">children</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">proc</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="terminate_processes">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.terminate_processes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">terminate_processes</span><span class="p">(</span><span class="n">processes</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Terminating </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">processes</span><span class="p">)</span><span class="si">}</span><span class="s1"> processes...'</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">processes</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">psutil</span><span class="o">.</span><span class="n">NoSuchProcess</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">AccessDenied</span><span class="p">):</span>
+            <span class="k">pass</span>
+
+    <span class="n">gone</span><span class="p">,</span> <span class="n">alive</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">wait_procs</span><span class="p">(</span><span class="n">processes</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">alive</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">)</span><span class="si">}</span><span class="s1"> are still alive'</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">alive</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">p</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+            <span class="k">except</span> <span class="p">(</span><span class="n">psutil</span><span class="o">.</span><span class="n">NoSuchProcess</span><span class="p">,</span> <span class="n">psutil</span><span class="o">.</span><span class="n">AccessDenied</span><span class="p">):</span>
+                <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="PipelineStep">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PipelineStep</span><span class="p">:</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">_Sentinel</span><span class="p">:</span>
+        <span class="k">pass</span>
+
+    <span class="n">_sentinel</span> <span class="o">=</span> <span class="n">_Sentinel</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'PipelineStep'</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_size</span> <span class="o">=</span> <span class="n">size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_fn</span> <span class="o">=</span> <span class="n">fn</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_input</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_output</span> <span class="o">=</span> <span class="n">mp</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+
+<div class="viewcode-block" id="PipelineStep.running">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.running">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">running</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="PipelineStep.run">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is already running"</span><span class="p">)</span>
+
+        <span class="c1"># for current purposes is good enough, for computation intensive problem need to utilize multiprocessing.Process</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span> <span class="o">=</span> <span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_thread_fun</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">i</span><span class="p">,))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_size</span><span class="p">)]</span>
+
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">:</span>
+            <span class="n">w</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="PipelineStep.join">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.join">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is not running"</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span><span class="p">:</span>
+            <span class="n">w</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_workers</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_sentinel</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">in_q</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_input</span> <span class="o">=</span> <span class="n">in_q</span>
+
+<div class="viewcode-block" id="PipelineStep.put">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.put">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_input</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">item</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="PipelineStep.close">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.close">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">put</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">_sentinel</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_size</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="PipelineStep.link">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.link">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">link</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="s1">'PipelineStep'</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">step</span>
+
+        <span class="n">step</span><span class="o">.</span><span class="n">_set_input</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="p">)</span>
+        <span class="n">step</span><span class="o">.</span><span class="n">run</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_thread_fun</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_input</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Sentinel</span><span class="p">):</span>
+                <span class="k">break</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fn</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+
+<div class="viewcode-block" id="PipelineStep.results">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.PipelineStep.results">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Sentinel</span><span class="p">):</span>
+                <span class="k">break</span>
+
+            <span class="k">yield</span> <span class="n">val</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TankStep">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.TankStep">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TankStep</span><span class="p">(</span><span class="n">PipelineStep</span><span class="p">):</span>
+    <span class="k">class</span><span class="w"> </span><span class="nc">_TimerEvent</span><span class="p">:</span>
+        <span class="k">pass</span>
+
+    <span class="n">_event</span> <span class="o">=</span> <span class="n">_TimerEvent</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">pump_interval</span><span class="p">,</span> <span class="n">pipe_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'TankStep'</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">(</span><span class="n">TankStep</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="n">pipe_size</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pump_interval</span> <span class="o">=</span> <span class="n">pump_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timer</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reset_timer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_set_ready</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_input</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_event</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reset_timer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fun</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timer</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Timer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pump_interval</span><span class="p">,</span> <span class="n">fun</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_pump</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tank</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="n">rest</span> <span class="o">=</span> <span class="n">tank</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">pumped</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fn</span><span class="p">(</span><span class="n">tank</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">pumped</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_output</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">rest</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_thread_fun</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+        <span class="n">tank</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_input</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Sentinel</span><span class="p">):</span>
+                <span class="k">break</span>
+
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_TimerEvent</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+
+                <span class="n">tank</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pump</span><span class="p">(</span><span class="n">tank</span><span class="p">)</span>
+
+                <span class="bp">self</span><span class="o">.</span><span class="n">_reset_timer</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_set_ready</span><span class="p">)</span>
+
+                <span class="k">continue</span>
+
+            <span class="n">tank</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+
+        <span class="n">ready_to_poll</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+        <span class="n">ready_to_poll</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">set_ready</span><span class="p">():</span>
+            <span class="n">ready_to_poll</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+
+        <span class="k">while</span> <span class="n">tank</span><span class="p">:</span>
+            <span class="n">ready_to_poll</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+
+            <span class="n">tank</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pump</span><span class="p">(</span><span class="n">tank</span><span class="p">)</span>
+
+            <span class="n">ready_to_poll</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_reset_timer</span><span class="p">(</span><span class="n">set_ready</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="Pipeline">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Pipeline</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">first</span><span class="p">:</span> <span class="n">PipelineStep</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="n">first</span>
+
+<div class="viewcode-block" id="Pipeline.link">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline.link">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">link</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n">PipelineStep</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="n">step</span>
+
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.put">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline.put">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">items</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.start">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline.start">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">first</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">running</span><span class="p">():</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">run</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.join">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline.join">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">first</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Pipeline.results">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.Pipeline.results">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">first</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">running</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span><span class="o">.</span><span class="n">results</span><span class="p">()</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="apply_aliases">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.apply_aliases">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_aliases</span><span class="p">(</span><span class="n">option</span><span class="p">,</span> <span class="n">aliases</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">option</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">option</span>
+
+    <span class="n">res</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">option</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">alias</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">aliases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'{'</span> <span class="o">+</span> <span class="n">alias</span> <span class="o">+</span> <span class="s1">'}'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">res</span></div>
+
+
+
+<div class="viewcode-block" id="format_time">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.utils.format_time">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">format_time</span><span class="p">(</span><span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">fuzzy_eta</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">fuzzy_eta</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> min."</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min."</span>
+
+    <span class="n">h</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span> <span class="o">/</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span> <span class="o">/</span> <span class="mi">24</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="mi">6</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> d."</span>
+    <span class="k">elif</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">h</span> <span class="o">%=</span> <span class="mi">24</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> d. </span><span class="si">{</span><span class="n">h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2"> h."</span>
+    <span class="k">elif</span> <span class="n">h</span> <span class="o">&gt;</span> <span class="mi">23</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2"> h."</span>
+    <span class="k">elif</span> <span class="n">h</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">%</span> <span class="mi">60</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2"> h. </span><span class="si">{</span><span class="n">m</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2"> min."</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> min."</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min."</span>
+
+    <span class="k">return</span> <span class="n">res</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

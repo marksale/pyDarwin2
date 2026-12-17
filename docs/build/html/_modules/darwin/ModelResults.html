@@ -1,0 +1,424 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.ModelResults &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.ModelResults</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.ModelResults</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cleanup_message</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">','</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\n'</span><span class="p">,</span> <span class="s1">'  '</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">message</span>
+
+
+<div class="viewcode-block" id="BaseModelResults">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">BaseModelResults</span><span class="p">:</span>
+    <span class="n">JSON_ATTRIBUTES</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'fitness'</span><span class="p">,</span> <span class="s1">'ofv'</span><span class="p">,</span> <span class="s1">'success'</span><span class="p">,</span> <span class="s1">'covariance'</span><span class="p">,</span> <span class="s1">'correlation'</span><span class="p">,</span> <span class="s1">'condition_num'</span><span class="p">,</span> <span class="s1">'messages'</span><span class="p">,</span> <span class="s1">'errors'</span><span class="p">,</span>
+                       <span class="s1">'estimated_theta_num'</span><span class="p">,</span> <span class="s1">'estimated_omega_num'</span><span class="p">,</span> <span class="s1">'estimated_sigma_num'</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">ofv</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">success</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">covariance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">messages</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">errors</span> <span class="o">=</span> <span class="s1">''</span>
+
+<div class="viewcode-block" id="BaseModelResults.calc_fitness">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.calc_fitness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calc_fitness</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.can_postprocess">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.can_postprocess">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_postprocess</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.decode_r_stdout">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.decode_r_stdout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decode_r_stdout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r_stdout</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.handle_python_pp_result">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.handle_python_pp_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_python_pp_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pp_res</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.get_results_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.get_results_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_results_str</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.get_message_text">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.get_message_text">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_message_text</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref_run</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"From </span><span class="si">{</span><span class="n">ref_run</span><span class="si">}</span><span class="s2">: "</span> <span class="k">if</span> <span class="n">ref_run</span> <span class="o">!=</span> <span class="s1">''</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">messages</span> <span class="ow">or</span> <span class="s1">'No important warnings'</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.to_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.to_dict">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="p">{</span><span class="n">attr</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="n">attr</span><span class="p">)</span> <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">JSON_ATTRIBUTES</span><span class="p">}</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="BaseModelResults.from_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.BaseModelResults.from_dict">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">src</span><span class="p">):</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">JSON_ATTRIBUTES</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ModelResults">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelResults</span><span class="p">(</span><span class="n">BaseModelResults</span><span class="p">):</span>
+    <span class="n">JSON_ATTRIBUTES</span> <span class="o">=</span> <span class="n">BaseModelResults</span><span class="o">.</span><span class="n">JSON_ATTRIBUTES</span> <span class="o">+</span> <span class="p">[</span>
+        <span class="s1">'post_run_r_text'</span><span class="p">,</span> <span class="s1">'post_run_python_text'</span><span class="p">,</span> <span class="s1">'post_run_r_penalty'</span><span class="p">,</span> <span class="s1">'post_run_python_penalty'</span>
+    <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_text</span> <span class="o">=</span> <span class="s1">''</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span> <span class="o">=</span> <span class="mi">0</span>
+
+<div class="viewcode-block" id="ModelResults.calc_fitness">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults.calc_fitness">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calc_fitness</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Calculates the fitness, based on the model output, and the penalties (from the options file).</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span><span class="p">:</span>
+            <span class="n">fitness</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span> <span class="o">=</span> <span class="n">fitness</span>
+
+            <span class="k">return</span>
+
+        <span class="n">penalties</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">penalty</span>
+
+        <span class="n">fitness</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ofv</span>
+
+        <span class="c1"># non influential tokens penalties</span>
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="n">model</span><span class="o">.</span><span class="n">non_influential_token_num</span> <span class="o">*</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'non_influential_tokens'</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'convergence'</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">covariance</span><span class="p">:</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'covariance'</span><span class="p">]</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">]</span>
+            <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'condition_number'</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">correlation</span><span class="p">:</span>
+                <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'correlation'</span><span class="p">]</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">:</span>
+                <span class="n">fitness</span> <span class="o">+=</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'condition_number'</span><span class="p">]</span>
+
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">*</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'theta'</span><span class="p">]</span>
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">*</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'omega'</span><span class="p">]</span>
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">*</span> <span class="n">penalties</span><span class="p">[</span><span class="s1">'sigma'</span><span class="p">]</span>
+
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span>
+        <span class="n">fitness</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span>
+
+        <span class="k">if</span> <span class="n">fitness</span> <span class="o">&gt;</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span><span class="p">:</span>
+            <span class="n">fitness</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span> <span class="o">=</span> <span class="n">fitness</span></div>
+
+
+<div class="viewcode-block" id="ModelResults.decode_r_stdout">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults.decode_r_stdout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decode_r_stdout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r_stdout</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">new_val</span> <span class="o">=</span> <span class="n">r_stdout</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'[1]'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="c1"># comes back a single string</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">new_val</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">val</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_text</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post run R code Penalty = </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post run R code text = </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_text</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ModelResults.handle_python_pp_result">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults.handle_python_pp_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_python_pp_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pp_res</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_text</span><span class="p">)</span> <span class="o">=</span> <span class="n">pp_res</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post run Python code Penalty = </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post run Python code text = </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_text</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ModelResults.to_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults.to_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">is_unique</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">is_unique</span><span class="p">:</span>
+            <span class="n">fitness_crashed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span> <span class="o">==</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+            <span class="n">fitness_text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">fitness_crashed</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">fitness_text</span> <span class="o">=</span> <span class="s1">''</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"fitness = </span><span class="si">{</span><span class="n">fitness_text</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="ModelResults.get_results_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.ModelResults.get_results_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_results_str</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">messages</span><span class="p">)</span>
+        <span class="n">err</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ofv</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_r_penalty</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">post_run_python_penalty</span><span class="si">}</span><span class="s2">,"</span> \
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">condition_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">success</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">covariance</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">correlation</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_format_ofv</span><span class="p">(</span><span class="n">ofv</span><span class="p">,</span> <span class="n">pts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ofv</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ofv</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"{v:.</span><span class="si">{p}</span><span class="s2">f}"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">v</span><span class="o">=</span><span class="n">ofv</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">pts</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="MOGAModelResults">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGAModelResults">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MOGAModelResults</span><span class="p">(</span><span class="n">BaseModelResults</span><span class="p">):</span>
+<div class="viewcode-block" id="MOGAModelResults.can_postprocess">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGAModelResults.can_postprocess">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_postprocess</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="MOGAModelResults.to_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGAModelResults.to_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">is_unique</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">is_unique</span><span class="p">:</span>
+            <span class="n">n_params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_omega_num</span>
+            <span class="n">ofv_text</span> <span class="o">=</span> <span class="n">_format_ofv</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ofv</span><span class="p">)</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">" OFV = </span><span class="si">{</span><span class="n">ofv_text</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}</span><span class="s2">, NEP = </span><span class="si">{</span><span class="n">n_params</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">" OFV =          , NEP =   "</span></div>
+
+
+<div class="viewcode-block" id="MOGAModelResults.get_results_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGAModelResults.get_results_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_results_str</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">messages</span><span class="p">)</span>
+        <span class="n">err</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">)</span>
+        <span class="n">n_params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_omega_num</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ofv</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">n_params</span><span class="si">}</span><span class="s2">,"</span> \
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">condition_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">success</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">covariance</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">correlation</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="MOGA3ModelResults">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGA3ModelResults">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MOGA3ModelResults</span><span class="p">(</span><span class="n">BaseModelResults</span><span class="p">):</span>
+    <span class="n">JSON_ATTRIBUTES</span> <span class="o">=</span> <span class="n">BaseModelResults</span><span class="o">.</span><span class="n">JSON_ATTRIBUTES</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'f'</span><span class="p">,</span> <span class="s1">'g'</span><span class="p">]</span>
+    <span class="n">n_obj</span> <span class="o">=</span> <span class="mi">3</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="n">options</span><span class="o">.</span><span class="n">crash_value</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_obj</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="p">[]</span>
+
+<div class="viewcode-block" id="MOGA3ModelResults.decode_r_stdout">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGA3ModelResults.decode_r_stdout">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decode_r_stdout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">r_stdout</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">new_val</span> <span class="o">=</span> <span class="n">r_stdout</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'[1]'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">vals</span> <span class="o">=</span> <span class="n">new_val</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">vals</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+
+        <span class="n">g</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">vals</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="s1">'NULL'</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">g</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">g</span><span class="p">]</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"G: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">g</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MOGA3ModelResults.handle_python_pp_result">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGA3ModelResults.handle_python_pp_result">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_python_pp_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pp_res</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">g</span><span class="p">)</span> <span class="o">=</span> <span class="n">pp_res</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="n">options</span><span class="o">.</span><span class="n">crash_value</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_obj</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"G: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">g</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MOGA3ModelResults.to_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGA3ModelResults.to_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_str</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">is_unique</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">is_unique</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="n">_format_ofv</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">]</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">" f</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">" f</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> =          "</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">)</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span>
+
+        <span class="k">return</span> <span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="MOGA3ModelResults.get_results_str">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelResults.MOGA3ModelResults.get_results_str">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_results_str</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">messages</span><span class="p">)</span>
+        <span class="n">err</span> <span class="o">=</span> <span class="n">_cleanup_message</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">)</span>
+
+        <span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="n">_format_ofv</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">f</span><span class="p">]</span>
+        <span class="n">f_str</span> <span class="o">=</span> <span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f_str</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ofv</span><span class="si">}</span><span class="s2">,"</span> \
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">condition_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">success</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">covariance</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">correlation</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

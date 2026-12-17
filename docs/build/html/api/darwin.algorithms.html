@@ -1,0 +1,418 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms package &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="darwin.grid package" href="darwin.grid.html" />
+    <link rel="prev" title="darwin package" href="darwin.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../API.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="modules.html">darwin</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="darwin.html">darwin package</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="darwin.html#subpackages">Subpackages</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.DarwinApp">darwin.DarwinApp module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.DarwinError">darwin.DarwinError module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ExecutionManager">darwin.ExecutionManager module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.GlobalVars">darwin.GlobalVars module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.LocalRunManager">darwin.LocalRunManager module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.Log">darwin.Log module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.MemoryModelCache">darwin.MemoryModelCache module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.Model">darwin.Model module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelCache">darwin.ModelCache module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelCode">darwin.ModelCode module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelEngineAdapter">darwin.ModelEngineAdapter module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelResults">darwin.ModelResults module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelRun">darwin.ModelRun module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.ModelRunManager">darwin.ModelRunManager module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.PipelineRunManager">darwin.PipelineRunManager module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.Population">darwin.Population module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.SQLiteModelCache">darwin.SQLiteModelCache module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.Template">darwin.Template module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.omega_search">darwin.omega_search module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.options">darwin.options module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#darwin-run-model-module">darwin.run_model module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.run_search">darwin.run_search module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.run_search_in_folder">darwin.run_search_in_folder module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.search_info">darwin.search_info module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.stop_search">darwin.stop_search module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.utils">darwin.utils module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../API.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="modules.html">darwin</a></li>
+          <li class="breadcrumb-item"><a href="darwin.html">darwin package</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/api/darwin.algorithms.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="darwin-algorithms-package">
+<h1>darwin.algorithms package<a class="headerlink" href="#darwin-algorithms-package" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-darwin.algorithms.DeapToolbox">
+<span id="darwin-algorithms-deaptoolbox-module"></span><h2>darwin.algorithms.DeapToolbox module<a class="headerlink" href="#module-darwin.algorithms.DeapToolbox" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="darwin.algorithms.DeapToolbox.DeapToolbox">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">darwin.algorithms.DeapToolbox.</span></span><span class="sig-name descname"><span class="pre">DeapToolbox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/DeapToolbox.html#DeapToolbox"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.DeapToolbox.DeapToolbox" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="darwin.algorithms.DeapToolbox.DeapToolbox.get_offspring">
+<span class="sig-name descname"><span class="pre">get_offspring</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pop_full_bits</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/DeapToolbox.html#DeapToolbox.get_offspring"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.DeapToolbox.DeapToolbox.get_offspring" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="darwin.algorithms.DeapToolbox.DeapToolbox.new_population">
+<span class="sig-name descname"><span class="pre">new_population</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pop_size</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/DeapToolbox.html#DeapToolbox.new_population"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.DeapToolbox.DeapToolbox.new_population" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.DeapToolbox.model_run_to_deap_ind">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.DeapToolbox.</span></span><span class="sig-name descname"><span class="pre">model_run_to_deap_ind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/DeapToolbox.html#model_run_to_deap_ind"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.DeapToolbox.model_run_to_deap_ind" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.GA">
+<span id="darwin-algorithms-ga-module"></span><h2>darwin.algorithms.GA module<a class="headerlink" href="#module-darwin.algorithms.GA" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.GA.run_ga">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.GA.</span></span><span class="sig-name descname"><span class="pre">run_ga</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span></span><a class="reference internal" href="../_modules/darwin/algorithms/GA.html#run_ga"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.GA.run_ga" title="Link to this definition"></a></dt>
+<dd><p>Run the Genetic Algorithm (GA) search, using the DEAP (<a class="reference external" href="https://github.com/deap/deap">https://github.com/deap/deap</a>) packages.
+The template object includes the control file template and all the token groups.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_template</strong> (<a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><em>Template</em></a>) – Template object for the search</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The single best model from the search</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="darwin.html#darwin.Model.Model" title="darwin.Model.Model">Model</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.MOGA">
+<span id="darwin-algorithms-moga-module"></span><h2>darwin.algorithms.MOGA module<a class="headerlink" href="#module-darwin.algorithms.MOGA" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.MogaProblem">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">darwin.algorithms.MOGA.</span></span><span class="sig-name descname"><span class="pre">MogaProblem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/MOGA.html#MogaProblem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.MOGA.MogaProblem" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ElementwiseProblem</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.MogaProblem.n_constr">
+<span class="sig-name descname"><span class="pre">n_constr</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#darwin.algorithms.MOGA.MogaProblem.n_constr" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.MogaProblem.n_obj">
+<span class="sig-name descname"><span class="pre">n_obj</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#darwin.algorithms.MOGA.MogaProblem.n_obj" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.MogaProblem.n_var">
+<span class="sig-name descname"><span class="pre">n_var</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#darwin.algorithms.MOGA.MogaProblem.n_var" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.WeightedRandomSampling">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">darwin.algorithms.MOGA.</span></span><span class="sig-name descname"><span class="pre">WeightedRandomSampling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/MOGA.html#WeightedRandomSampling"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.MOGA.WeightedRandomSampling" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Sampling</span></code></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.MOGA.run_moga">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.MOGA.</span></span><span class="sig-name descname"><span class="pre">run_moga</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/MOGA.html#run_moga"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.MOGA.run_moga" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.OPT">
+<span id="darwin-algorithms-opt-module"></span><h2>darwin.algorithms.OPT module<a class="headerlink" href="#module-darwin.algorithms.OPT" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.OPT.run_skopt">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.OPT.</span></span><span class="sig-name descname"><span class="pre">run_skopt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span></span><a class="reference internal" href="../_modules/darwin/algorithms/OPT.html#run_skopt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.OPT.run_skopt" title="Link to this definition"></a></dt>
+<dd><p>Run one of the scikit optimize algorithms (GP, RF, GBRT). See <a class="reference external" href="https://scikit-optimize.github.io/stable/">https://scikit-optimize.github.io/stable/</a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_template</strong> (<a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><em>Template</em></a>) – Model template to be run</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The best model from search</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="darwin.html#darwin.Model.Model" title="darwin.Model.Model">Model</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.PSO">
+<span id="darwin-algorithms-pso-module"></span><h2>darwin.algorithms.PSO module<a class="headerlink" href="#module-darwin.algorithms.PSO" title="Link to this heading"></a></h2>
+<p>Modified from <a class="reference external" href="https://pyswarms.readthedocs.io/en/latest/_modules/pyswarms/discrete/binary.html">https://pyswarms.readthedocs.io/en/latest/_modules/pyswarms/discrete/binary.html</a></p>
+<p>A Binary Particle Swarm Optimization (binary PSO) algorithm.</p>
+<p>It takes a set of candidate solutions, and tries to find the best
+solution using a position-velocity update method. Unlike
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">pyswarms.single.gb</span></code> and <code class="xref py py-mod docutils literal notranslate"><span class="pre">pyswarms.single.lb</span></code>, this technique
+is often applied to discrete binary problems such as job-shop scheduling,
+sequencing, and the like.</p>
+<p>The update rule for the velocity is still similar, as shown in the
+proceeding equation:</p>
+<div class="math notranslate nohighlight">
+\[v_{ij}(t + 1) = w * v_{ij}(t) + c_{1}r_{1j}(t)[y_{ij}(t) − x_{ij}(t)] + c_{2}r_{2j}(t)[\hat{y}_{j}(t) − x_{ij}(t)]\]</div>
+<p>For the velocity update rule, a particle compares its current position
+with respect to its neighbours. The nearest neighbours are being
+determined by a kD-tree given a distance metric, similar to local-best
+PSO. The neighbours are computed for every iteration. However, this whole
+behavior can be modified into a global-best PSO by changing the nearest
+neighbours equal to the number of particles in the swarm. In this case,
+all particles see each other, and thus a global best particle can be established.</p>
+<p>In addition, one notable change for binary PSO is that the position
+update rule is now decided upon by the following case expression:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}X_{ij}(t+1) = \left\{\begin{array}{lr}
+     0, &amp; \text{if } \text{rand() } \geq S(v_{ij}(t+1))\\
+     1, &amp; \text{if } \text{rand() } &lt; S(v_{ij}(t+1))
+     \end{array}\right\}\end{split}\]</div>
+<p>Where the function <span class="math notranslate nohighlight">\(S(x)\)</span> is the sigmoid function defined as:</p>
+<div class="math notranslate nohighlight">
+\[S(x) = \dfrac{1}{1 + e^{-x}}\]</div>
+<p>This enables the algorithm to output binary positions rather than
+a stream of continuous values as seen in global-best or local-best PSO.</p>
+<p>This algorithm was adapted from the standard Binary PSO work of J. Kennedy and
+R.C. Eberhart in Particle Swarm Optimization <a class="reference internal" href="#smc1997" id="id1"><span>[SMC1997]</span></a>.</p>
+<div role="list" class="citation-list">
+<div class="citation" id="smc1997" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">SMC1997</a><span class="fn-bracket">]</span></span>
+<p>J. Kennedy and R.C. Eberhart, “A discrete binary version of
+particle swarm algorithm,” Proceedings of the IEEE International
+Conference on Systems, Man, and Cybernetics, 1997.</p>
+</div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.PSO.f">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.PSO.</span></span><span class="sig-name descname"><span class="pre">f</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_template</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/PSO.html#f"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.PSO.f" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.PSO.run_pso">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.PSO.</span></span><span class="sig-name descname"><span class="pre">run_pso</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span></span><a class="reference internal" href="../_modules/darwin/algorithms/PSO.html#run_pso"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.PSO.run_pso" title="Link to this definition"></a></dt>
+<dd><p>Runs Particle Swarm Optimization (PSO), based on PySwarm (<a class="reference external" href="https://github.com/ljvmiranda921/pyswarms">https://github.com/ljvmiranda921/pyswarms</a>)
+Called from Darwin.run_search, _run_template</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_template</strong> (<a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><em>Template</em></a>) – Model Template</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Final/Best Model</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="darwin.html#darwin.Model.Model" title="darwin.Model.Model">Model</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.effect_limit">
+<span id="darwin-algorithms-effect-limit-module"></span><h2>darwin.algorithms.effect_limit module<a class="headerlink" href="#module-darwin.algorithms.effect_limit" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="darwin.algorithms.effect_limit.WeightedSampler">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">darwin.algorithms.effect_limit.</span></span><span class="sig-name descname"><span class="pre">WeightedSampler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/effect_limit.html#WeightedSampler"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.effect_limit.WeightedSampler" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="darwin.algorithms.effect_limit.WeightedSampler.create_individual">
+<span class="sig-name descname"><span class="pre">create_individual</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/effect_limit.html#WeightedSampler.create_individual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.effect_limit.WeightedSampler.create_individual" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.effect_limit.get_pop_num_effects">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.effect_limit.</span></span><span class="sig-name descname"><span class="pre">get_pop_num_effects</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phenotype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_tokens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/effect_limit.html#get_pop_num_effects"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.effect_limit.get_pop_num_effects" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.effect_limit.trim_population">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.effect_limit.</span></span><span class="sig-name descname"><span class="pre">trim_population</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">population</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phenotype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">all_tokens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">effect_limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/effect_limit.html#trim_population"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.effect_limit.trim_population" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.exhaustive">
+<span id="darwin-algorithms-exhaustive-module"></span><h2>darwin.algorithms.exhaustive module<a class="headerlink" href="#module-darwin.algorithms.exhaustive" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.exhaustive.exhaustive_batch_generator">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.exhaustive.</span></span><span class="sig-name descname"><span class="pre">exhaustive_batch_generator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_models</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/exhaustive.html#exhaustive_batch_generator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.exhaustive.exhaustive_batch_generator" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.exhaustive.get_search_space">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.exhaustive.</span></span><span class="sig-name descname"><span class="pre">get_search_space</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/exhaustive.html#get_search_space"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.exhaustive.get_search_space" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.exhaustive.int_code_generator">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.exhaustive.</span></span><span class="sig-name descname"><span class="pre">int_code_generator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coordinates</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/exhaustive.html#int_code_generator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.exhaustive.int_code_generator" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.exhaustive.run_exhaustive">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.exhaustive.</span></span><span class="sig-name descname"><span class="pre">run_exhaustive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun"><span class="pre">ModelRun</span></a></span></span><a class="reference internal" href="../_modules/darwin/algorithms/exhaustive.html#run_exhaustive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.exhaustive.run_exhaustive" title="Link to this definition"></a></dt>
+<dd><p>Run full exhaustive search on the Template, all possible combinations.
+All models will be run in iteration number 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>template</strong> (<a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><em>Template</em></a>) – Model Template</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Returns final/best model run</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="darwin.html#darwin.ModelRun.ModelRun" title="darwin.ModelRun.ModelRun">ModelRun</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.exhaustive.unique_code_generator">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.exhaustive.</span></span><span class="sig-name descname"><span class="pre">unique_code_generator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/darwin/algorithms/exhaustive.html#unique_code_generator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.exhaustive.unique_code_generator" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-darwin.algorithms.run_downhill">
+<span id="darwin-algorithms-run-downhill-module"></span><h2>darwin.algorithms.run_downhill module<a class="headerlink" href="#module-darwin.algorithms.run_downhill" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.run_downhill.do_moga_downhill_step">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.run_downhill.</span></span><span class="sig-name descname"><span class="pre">do_moga_downhill_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">niche_runs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">generation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step_num</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/run_downhill.html#do_moga_downhill_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.run_downhill.do_moga_downhill_step" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="darwin.algorithms.run_downhill.run_downhill">
+<span class="sig-prename descclassname"><span class="pre">darwin.algorithms.run_downhill.</span></span><span class="sig-name descname"><span class="pre">run_downhill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Population.Population" title="darwin.Population.Population"><span class="pre">Population</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/run_downhill.html#run_downhill"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.run_downhill.run_downhill" title="Link to this definition"></a></dt>
+<dd><p>Run the downhill step, with full (2 bit) search if requested.
+Finds N &lt;= <a href="#id2"><span class="problematic" id="id3">:mono_ref:`num_niches &lt;num_niches_options_desc&gt;`</span></a> niches in pop and replaces N worst models in pop
+with best models from the niches.
+If <em>return_all</em> is true, will return a list of ALL models.</p>
+</dd></dl>
+
+</section>
+<section id="module-darwin.algorithms">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-darwin.algorithms" title="Link to this heading"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="darwin.html" class="btn btn-neutral float-left" title="darwin package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="darwin.grid.html" class="btn btn-neutral float-right" title="darwin.grid package" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

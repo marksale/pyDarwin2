@@ -1,0 +1,944 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.nonmem.NMEngineAdapter &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.nonmem.NMEngineAdapter</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.nonmem.NMEngineAdapter</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xmltodict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelEngineAdapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelEngineAdapter</span><span class="p">,</span> <span class="n">register_engine_adapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.omega_search</span><span class="w"> </span><span class="kn">import</span> <span class="n">apply_omega_bands</span><span class="p">,</span> <span class="n">get_bands</span><span class="p">,</span> <span class="n">get_max_search_block</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">match_vars</span><span class="p">,</span> <span class="n">remove_comments</span><span class="p">,</span> <span class="n">get_omega_block</span>
+
+
+<div class="viewcode-block" id="NMEngineAdapter">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NMEngineAdapter</span><span class="p">(</span><span class="n">ModelEngineAdapter</span><span class="p">):</span>
+
+<div class="viewcode-block" id="NMEngineAdapter.get_engine_name">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_engine_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_engine_name</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s1">'nonmem'</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.init_template">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.init_template">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_template</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+        <span class="n">template_text</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">template_text</span>
+
+        <span class="n">template</span><span class="o">.</span><span class="n">theta_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$THETA"</span><span class="p">)</span>
+        <span class="n">template</span><span class="o">.</span><span class="n">omega_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$OMEGA"</span><span class="p">)</span>
+        <span class="n">template</span><span class="o">.</span><span class="n">sigma_block</span> <span class="o">=</span> <span class="n">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="s2">"$SIGMA"</span><span class="p">)</span>
+
+        <span class="n">_check_for_prior</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span>
+        <span class="n">_check_for_multiple_probs</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_max_search_block">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_max_search_block">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">template_text</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span>
+                                    <span class="sa">r</span><span class="s1">'(^\s*\$OMEGA\b[^$]*;\s*search\s+band.*?\n([^$]+))'</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.init_engine">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.init_engine">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_engine</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">nmfe_path</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'nmfe_path'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">nmfe_path</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'nmfe_path must be set for running NONMEM models'</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">nmfe_path</span><span class="p">):</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NMFE path '</span><span class="si">{</span><span class="n">nmfe_path</span><span class="si">}</span><span class="s2">' seems to be missing"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NMFE found: </span><span class="si">{</span><span class="n">nmfe_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_error_messages">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_error_messages">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_error_messages</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reads NMTRAN messages from the FMSG file and error messages from the PRDERR file.</span>
+<span class="sd">        """</span>
+        <span class="n">nm_translation_message</span> <span class="o">=</span> <span class="n">prd_err</span> <span class="o">=</span> <span class="s2">""</span>
+
+        <span class="n">lst</span> <span class="o">=</span> <span class="n">_read_file</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\*\*\*\* NONMEM LICENSE HAS EXPIRED \*\*\*\*'</span><span class="p">,</span> <span class="n">lst</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'**** NONMEM LICENSE HAS EXPIRED ****'</span>
+
+        <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'PK PARAMETER FOR'</span><span class="p">,</span>
+                  <span class="s1">'IS TOO CLOSE TO AN EIGENVALUE'</span><span class="p">,</span>
+                  <span class="s1">'F OR DERIVATIVE RETURNED BY PRED IS INFINITE (INF) OR NOT A NUMBER (NAN)'</span><span class="p">,</span>
+                  <span class="s1">'OCCURS DURING SEARCH FOR ETA AT INITIAL VALUE, ETA=0'</span><span class="p">,</span>
+                  <span class="s1">'A ROOT OF THE CHARACTERISTIC EQUATION IS ZERO BECAUSE'</span><span class="p">]</span>
+
+        <span class="n">lines</span> <span class="o">=</span> <span class="n">_file_to_lines</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="s2">"PRDERR"</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">lines</span><span class="p">:</span>
+            <span class="n">found</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">errors</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">line</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">+</span> <span class="s2">" "</span><span class="p">)</span> <span class="ow">in</span> <span class="n">prd_err</span><span class="p">:</span>
+                        <span class="n">prd_err</span> <span class="o">+=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">+</span> <span class="s2">" "</span>
+                        <span class="n">found</span> <span class="o">=</span> <span class="kc">True</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>  <span class="c1"># only write this once, if nothing is found</span>
+                <span class="n">prd_err</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Unidentified error in PRDERR for model run </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="n">mu_warning</span> <span class="o">=</span> <span class="s1">' (MU_WARNING 26) DATA ITEM(S) USED IN DEFINITION OF MU_(S) SHOULD BE CONSTANT FOR INDIV. REC.:</span><span class="se">\n</span><span class="s1">'</span>
+
+        <span class="n">warnings</span> <span class="o">=</span> <span class="p">[</span><span class="s1">' (WARNING  31) $OMEGA INCLUDES A NON-FIXED INITIAL ESTIMATE CORRESPONDING TO</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+                    <span class="s1">' (WARNING  41) NON-FIXED PARAMETER ESTIMATES CORRESPONDING TO UNUSED</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+                    <span class="s1">' (WARNING  40) $THETA INCLUDES A NON-FIXED INITIAL ESTIMATE CORRESPONDING TO</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+                    <span class="n">mu_warning</span><span class="p">]</span>
+
+        <span class="c1"># really not sure what to do with the mu referencing warning, warning is generated regardless</span>
+        <span class="c1"># of whether there are time varying covariates</span>
+        <span class="n">short_warnings</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'NON-FIXED OMEGA'</span><span class="p">,</span>
+                          <span class="s1">'NON-FIXED PARAMETER'</span><span class="p">,</span>
+                          <span class="s1">'NON-FIXED THETA'</span><span class="p">,</span>
+                          <span class="s1">'Covariates should not be time varying with MU ref'</span><span class="p">]</span>
+
+        <span class="n">f_msg</span> <span class="o">=</span> <span class="n">_file_to_lines</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="s2">"FMSG"</span><span class="p">))</span>
+
+        <span class="k">for</span> <span class="n">warning</span><span class="p">,</span> <span class="n">short_warning</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">warnings</span><span class="p">,</span> <span class="n">short_warnings</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">warning</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">f_msg</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">warning</span> <span class="o">==</span> <span class="n">mu_warning</span><span class="p">:</span>
+                <span class="n">where</span> <span class="o">=</span> <span class="n">f_msg</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">mu_warning</span><span class="p">)</span>
+                <span class="n">covar_name</span> <span class="o">=</span> <span class="n">f_msg</span><span class="p">[</span><span class="n">where</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                <span class="n">warning_message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"With MU ref </span><span class="si">{</span><span class="n">covar_name</span><span class="si">}</span><span class="s2"> should be constant for individuals"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">warning_message</span> <span class="o">=</span> <span class="n">short_warning</span>
+
+            <span class="n">nm_translation_message</span> <span class="o">+=</span> <span class="s1">', '</span> <span class="o">+</span> <span class="n">warning_message</span>
+
+        <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="s1">' AN ERROR WAS FOUND IN THE CONTROL STATEMENTS.</span><span class="se">\n</span><span class="s1">'</span><span class="p">]</span>
+
+        <span class="c1"># if an error is found, print out the rest of the text immediately, and add to errors</span>
+        <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">errors</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">f_msg</span><span class="p">:</span>
+                <span class="n">start</span> <span class="o">=</span> <span class="n">f_msg</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+
+                <span class="n">error_text</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">f_msg</span><span class="p">[</span><span class="n">start</span><span class="p">:])</span>
+
+                <span class="n">nm_translation_message</span> <span class="o">+=</span> <span class="n">error_text</span>
+
+                <span class="k">break</span>
+
+        <span class="n">nm_translation_message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^,\s*'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">nm_translation_message</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+        <span class="c1"># try to sort relevant message?</span>
+        <span class="c1"># key are</span>
+        <span class="c1"># (WARNING  31) - non-fixed OMEGA</span>
+        <span class="c1"># (WARNING  41) - non-fixed parameter</span>
+        <span class="c1"># (WARNING  40) - non-fixed theta</span>
+
+        <span class="k">return</span> <span class="n">prd_err</span><span class="p">,</span> <span class="n">nm_translation_message</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_control_impl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">):</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">match_vars</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">theta_block</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="s2">"THETA"</span><span class="p">)</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">match_vars</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">omega_block</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="s2">"ETA"</span><span class="p">)</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">match_vars</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">sigma_block</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="s2">"EPS"</span><span class="p">)</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">match_vars</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">sigma_block</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="s2">"ERR"</span><span class="p">)</span>
+
+        <span class="n">control</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^[^\S\r\n]*'</span><span class="p">,</span> <span class="s1">'  '</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+        <span class="n">control</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^ </span><span class="si">{2}</span><span class="s1">(?=\$|$)'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+        <span class="n">control</span><span class="p">,</span> <span class="n">bands</span> <span class="o">=</span> <span class="n">apply_omega_bands</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">model_code</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span><span class="p">,</span> <span class="n">set_omega_bands</span><span class="p">)</span>
+
+        <span class="n">control</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\s*\$OMEGA(?=(?:\s*;.+\n)?(?:\s+|;.*\n)+(?:\$|\Z))'</span><span class="p">,</span> <span class="s1">'; empty $OMEGA'</span><span class="p">,</span>
+                         <span class="n">control</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">control</span><span class="p">,</span> <span class="s2">";;"</span><span class="p">,</span> <span class="n">bands</span>
+
+<div class="viewcode-block" id="NMEngineAdapter.add_comment">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.add_comment">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_comment</span><span class="p">(</span><span class="n">comment</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add a comment to the control</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="n">control</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">";; </span><span class="si">{</span><span class="n">comment</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.cleanup">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.cleanup">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cleanup</span><span class="p">(</span><span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file_stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        | Deletes all unneeded files after run.</span>
+<span class="sd">        | By default, key files (.lst, .xml, .mod) are retained.</span>
+<span class="sd">          If :mono_ref:`remove_run_dir &lt;remove_run_dir_options_desc&gt;` is set to ``true`` then</span>
+<span class="sd">          entire :mono_ref:`run_dir &lt;model_run_dir&gt;` is deleted.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">remove_run_dir</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cannot remove folder </span><span class="si">{</span><span class="n">run_dir</span><span class="si">}</span><span class="s2"> in call to cleanup"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="s1">'temp_dir'</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">pass</span>
+
+            <span class="n">files_to_delete</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s1">'*'</span><span class="p">,</span> <span class="n">root_dir</span><span class="o">=</span><span class="n">run_dir</span><span class="p">))</span>
+
+            <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_files</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'FMSG'</span><span class="p">,</span> <span class="s1">'FCON'</span><span class="p">,</span> <span class="s1">'PRDERR'</span><span class="p">,</span> <span class="s1">'FSTREAM'</span><span class="p">]:</span>
+                <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">ext</span> <span class="ow">in</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_extensions</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'mod'</span><span class="p">,</span> <span class="s1">'lst'</span><span class="p">,</span> <span class="s1">'ext'</span><span class="p">,</span> <span class="s1">'grd'</span><span class="p">,</span> <span class="s1">'xml'</span><span class="p">,</span> <span class="s1">'cor'</span><span class="p">,</span> <span class="s1">'cov'</span><span class="p">,</span> <span class="s1">'coi'</span><span class="p">,</span> <span class="s1">'phi'</span><span class="p">,</span> <span class="s1">'shk'</span><span class="p">]:</span>
+                <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">file_stem</span><span class="si">}</span><span class="s1">.</span><span class="si">{</span><span class="n">ext</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="s1">'FSTREAM'</span><span class="p">)):</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="s1">'FSTREAM'</span><span class="p">),</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">fstream</span><span class="p">:</span>
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">fstream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+                    <span class="n">matches</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^TABL\s+(\S+)'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+                    <span class="k">for</span> <span class="n">occ</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
+                        <span class="n">files_to_delete</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">occ</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files_to_delete</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">f</span><span class="p">))</span>
+                <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+
+        <span class="k">return</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_model_run_commands">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_model_run_commands">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_model_run_commands</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s1">'command'</span><span class="p">:</span> <span class="p">[</span><span class="n">options</span><span class="p">[</span><span class="s1">'nmfe_path'</span><span class="p">],</span> <span class="n">run</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">,</span>
+                            <span class="sa">f</span><span class="s2">"-nmexec=</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">executable_file_name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"-rundir=</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span>
+                <span class="s1">'dir'</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span>
+                <span class="s1">'timeout'</span><span class="p">:</span> <span class="n">options</span><span class="o">.</span><span class="n">model_run_timeout</span>
+            <span class="p">}</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_stem">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_stem">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_stem</span><span class="p">(</span><span class="n">generation</span><span class="p">,</span> <span class="n">model_num</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'NM_</span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s1">_</span><span class="si">{</span><span class="n">model_num</span><span class="si">}</span><span class="s1">'</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_file_names">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_file_names</span><span class="p">(</span><span class="n">stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".mod"</span><span class="p">,</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".lst"</span><span class="p">,</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">".exe"</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_final_file_names">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_final_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_final_file_names</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s1">'FinalControlFile.mod'</span><span class="p">,</span> <span class="s1">'FinalResultFile.lst'</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.read_data_file_name">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_data_file_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_data_file_name</span><span class="p">(</span><span class="n">control_file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">datalines</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">control_file_name</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">ln</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"$DATA"</span><span class="p">):</span>
+                    <span class="n">line</span> <span class="o">=</span> <span class="n">ln</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"$DATA "</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+                    <span class="c1"># remove comments</span>
+                    <span class="k">if</span> <span class="s2">";"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                        <span class="n">pos</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span>
+                        <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="p">[:</span><span class="n">pos</span><span class="p">]</span>
+
+                    <span class="c1"># look for quotes, single or double. if no quotes, find first white space</span>
+                    <span class="k">if</span> <span class="s2">"</span><span class="se">\"</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                        <span class="n">ll</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+                        <span class="n">datalines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ll</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+                    <span class="k">elif</span> <span class="s2">"</span><span class="se">\'</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                        <span class="n">ll</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"'"</span><span class="p">)[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+                        <span class="n">datalines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ll</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="c1"># find first while space</span>
+                        <span class="n">result</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s'</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+                        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                            <span class="n">datalines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">datalines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">[:</span><span class="n">result</span><span class="o">.</span><span class="n">regs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+
+        <span class="k">return</span> <span class="n">datalines</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.read_results">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_results">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_results</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">success</span> <span class="o">=</span> <span class="n">covariance</span> <span class="o">=</span> <span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">ofv</span> <span class="o">=</span> <span class="n">condition_num</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+        <span class="n">res_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">file_stem</span> <span class="o">+</span> <span class="s2">".xml"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">res_file</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">corr_th</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">CORRELATION_THRESHOLD</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">res_file</span><span class="p">)</span> <span class="k">as</span> <span class="n">xml_file</span><span class="p">:</span>
+                <span class="n">data_dict</span> <span class="o">=</span> <span class="n">xmltodict</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">xml_file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+
+            <span class="n">version</span> <span class="o">=</span> <span class="n">data_dict</span><span class="p">[</span><span class="s1">'nm:output'</span><span class="p">][</span><span class="s1">'nm:nonmem'</span><span class="p">][</span><span class="s1">'@nm:version'</span><span class="p">]</span>  <span class="c1"># string</span>
+            <span class="c1"># keep first two digits</span>
+            <span class="n">dots</span> <span class="o">=</span> <span class="p">[</span><span class="n">_</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\."</span><span class="p">,</span> <span class="n">version</span><span class="p">)]</span>
+            <span class="c1"># and get the first two</span>
+            <span class="n">major_version</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">version</span><span class="p">[:</span><span class="n">dots</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>  <span class="c1"># float</span>
+
+            <span class="k">if</span> <span class="n">major_version</span> <span class="o">&lt;</span> <span class="mf">7.4</span> <span class="ow">or</span> <span class="n">major_version</span> <span class="o">&gt;</span> <span class="mf">7.6</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NONMEM is version </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">, NONMEM 7.4, 7.5 and 7.6 are supported, exiting"</span><span class="p">)</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+
+            <span class="n">problem</span> <span class="o">=</span> <span class="n">data_dict</span><span class="p">[</span><span class="s1">'nm:output'</span><span class="p">][</span><span class="s1">'nm:nonmem'</span><span class="p">][</span><span class="s1">'nm:problem'</span><span class="p">]</span>
+
+            <span class="c1"># if more than one problem, use the first, assume that is the estimation, assume final is simulation</span>
+            <span class="c1"># really not sure what to do if there is more than one estimation problem</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>  <span class="c1"># &gt; 1 one $PROB</span>
+                <span class="n">problem</span> <span class="o">=</span> <span class="n">problem</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># use the first</span>
+
+            <span class="n">estimations</span> <span class="o">=</span> <span class="n">problem</span><span class="p">[</span><span class="s1">'nm:estimation'</span><span class="p">]</span>
+
+            <span class="c1"># similar, may be more than one estimation, if &gt; 1, we want the final one</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimations</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>  <span class="c1"># &gt; 1 one $EST</span>
+                <span class="n">last_estimation</span> <span class="o">=</span> <span class="n">estimations</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">last_estimation</span> <span class="o">=</span> <span class="n">estimations</span>
+
+            <span class="k">if</span> <span class="s1">'nm:final_objective_function'</span> <span class="ow">in</span> <span class="n">last_estimation</span><span class="p">:</span>
+                <span class="n">ofv</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">last_estimation</span><span class="p">[</span><span class="s1">'nm:final_objective_function'</span><span class="p">])</span>
+
+                <span class="k">if</span> <span class="n">last_estimation</span><span class="p">[</span><span class="s1">'nm:termination_status'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'0'</span><span class="p">:</span>
+                    <span class="n">success</span> <span class="o">=</span> <span class="kc">True</span>
+
+            <span class="c1"># IS COVARIANCE REQUESTED:</span>
+            <span class="k">if</span> <span class="s1">'nm:covariance_status'</span> <span class="ow">in</span> <span class="n">last_estimation</span> \
+                    <span class="ow">and</span> <span class="n">last_estimation</span><span class="p">[</span><span class="s1">'nm:covariance_status'</span><span class="p">][</span><span class="s1">'@nm:error'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'0'</span><span class="p">:</span>
+
+                <span class="n">covariance</span> <span class="o">=</span> <span class="kc">True</span>
+
+                <span class="n">corr_data</span> <span class="o">=</span> <span class="n">last_estimation</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'nm:correlation'</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'nm:row'</span><span class="p">,</span> <span class="p">[])</span>
+                <span class="n">num_rows</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">corr_data</span><span class="p">)</span>
+
+                <span class="n">correlation</span> <span class="o">=</span> <span class="n">num_rows</span> <span class="o">&gt;</span> <span class="mi">0</span>
+
+                <span class="k">for</span> <span class="n">this_row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_rows</span><span class="p">):</span>
+                    <span class="n">row_data</span> <span class="o">=</span> <span class="n">corr_data</span><span class="p">[</span><span class="n">this_row</span><span class="p">][</span><span class="s1">'nm:col'</span><span class="p">][:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+                    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">row_data</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s1">'#text'</span><span class="p">]))</span> <span class="o">&gt;</span> <span class="n">corr_th</span><span class="p">:</span>
+                            <span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
+                            <span class="k">break</span>
+
+                <span class="k">if</span> <span class="s1">'nm:eigenvalues'</span> <span class="ow">in</span> <span class="n">last_estimation</span><span class="p">:</span>
+                    <span class="c1"># if last_estimation['nm:eigenvalues'] is None:</span>
+                    <span class="n">eigenvalues</span> <span class="o">=</span> <span class="n">last_estimation</span><span class="p">[</span><span class="s1">'nm:eigenvalues'</span><span class="p">][</span><span class="s1">'nm:val'</span><span class="p">]</span>
+                    <span class="n">max_val</span> <span class="o">=</span> <span class="o">-</span><span class="mi">9999999</span>
+                    <span class="n">min_val</span> <span class="o">=</span> <span class="mi">9999999</span>
+
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">eigenvalues</span><span class="p">:</span>
+                        <span class="n">val</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="s1">'#text'</span><span class="p">]))</span>
+                        <span class="k">if</span> <span class="n">val</span> <span class="o">&lt;</span> <span class="n">min_val</span><span class="p">:</span>
+                            <span class="n">min_val</span> <span class="o">=</span> <span class="n">val</span>
+                        <span class="k">if</span> <span class="n">val</span> <span class="o">&gt;</span> <span class="n">max_val</span><span class="p">:</span>
+                            <span class="n">max_val</span> <span class="o">=</span> <span class="n">val</span>
+
+                    <span class="n">condition_num</span> <span class="o">=</span> <span class="n">max_val</span> <span class="o">/</span> <span class="n">min_val</span>
+
+            <span class="n">res</span><span class="o">.</span><span class="n">success</span> <span class="o">=</span> <span class="n">success</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">covariance</span> <span class="o">=</span> <span class="n">covariance</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="n">correlation</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">ofv</span> <span class="o">=</span> <span class="n">ofv</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">=</span> <span class="n">condition_num</span>
+
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="k">except</span><span class="p">:</span>
+            <span class="k">pass</span>
+
+        <span class="k">return</span> <span class="kc">False</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.read_model">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_model">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_model</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="s2">"FCON"</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="s2">"FCON"</span><span class="p">),</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fcon</span><span class="p">:</span>
+            <span class="n">fcon_lines</span> <span class="o">=</span> <span class="n">fcon</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+
+        <span class="c1"># IF MORE THAN ONE PROB only use first, the number of parameters will be the same, although</span>
+        <span class="c1"># the values in subsequent THTA etc. will be different</span>
+        <span class="n">prob</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^PROB"</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="n">prob_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">prob</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">]</span>
+        <span class="c1"># assume only first problem is estimation, subsequent are simulation?</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prob_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">fcon_lines</span> <span class="o">=</span> <span class="n">fcon_lines</span><span class="p">[:</span><span class="n">prob_lines</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+
+        <span class="c1"># replace all BLST or DIAG with RNBL (random block) - they will be treated the same</span>
+        <span class="n">strc_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">fcon_lines</span> <span class="k">if</span> <span class="n">idx</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"STRC"</span><span class="p">]</span>
+
+        <span class="n">theta_num</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">strc_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">9</span><span class="p">:</span><span class="mi">12</span><span class="p">])</span>
+
+        <span class="c1"># HOW MAY LINES IN THETA BLOCK:</span>
+        <span class="n">lowr_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^LOWR"</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="n">lowr_start_line</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lowr_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">uppr_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^UPPR"</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="n">uppr_start_line</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">uppr_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">lowr_lines</span> <span class="o">=</span> <span class="n">fcon_lines</span><span class="p">[</span><span class="n">lowr_start_line</span><span class="p">:</span><span class="n">uppr_start_line</span><span class="p">]</span>
+        <span class="n">lowr</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lowr_lines</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"LOWR"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span>
+        <span class="c1"># remove "," at end</span>
+        <span class="n">lowr</span> <span class="o">=</span> <span class="n">lowr</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+        <span class="c1"># convert to float</span>
+        <span class="n">lowr</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">lowr</span><span class="p">]</span>
+
+        <span class="c1"># find end of UPPR, next will be anything with char in 0-4</span>
+        <span class="n">rest_after_uppr_start</span> <span class="o">=</span> <span class="n">fcon_lines</span><span class="p">[(</span><span class="n">uppr_start_line</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):]</span>
+        <span class="c1"># does line start with non-blank?</span>
+        <span class="n">end_of_uppr_bool</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\S</span><span class="si">{4}</span><span class="s2">"</span><span class="p">,</span> <span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rest_after_uppr_start</span><span class="p">]</span>
+        <span class="n">end_of_uppr_line</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">end_of_uppr_bool</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">]</span>
+        <span class="n">end_of_uppr</span> <span class="o">=</span> <span class="n">end_of_uppr_line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">uppr_lines</span> <span class="o">=</span> <span class="n">fcon_lines</span><span class="p">[</span><span class="n">uppr_start_line</span><span class="p">:(</span><span class="n">uppr_start_line</span> <span class="o">+</span> <span class="n">end_of_uppr</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="n">uppr</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">uppr_lines</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"UPPR"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span>
+        <span class="c1"># remove "," at end</span>
+        <span class="n">uppr</span> <span class="o">=</span> <span class="n">uppr</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+        <span class="c1"># convert to float</span>
+        <span class="n">uppr</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">uppr</span><span class="p">]</span>
+
+        <span class="n">estimated_theta</span> <span class="o">=</span> <span class="n">theta_num</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">theta_num</span><span class="p">):</span>
+            <span class="n">estimated_theta</span> <span class="o">-=</span> <span class="p">(</span><span class="n">lowr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">uppr</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>  <span class="c1"># if upper == lower than this is fixed, not estimated</span>
+
+        <span class="n">fcon_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'BLST'</span><span class="p">,</span> <span class="s1">'RNBL'</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="n">fcon_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'DIAG'</span><span class="p">,</span> <span class="s1">'RNBL'</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="c1"># and all random blocks</span>
+
+        <span class="n">rnbl_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^RNBL"</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">fcon_lines</span><span class="p">]</span>
+        <span class="n">rnbl_start_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rnbl_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">]</span>
+
+        <span class="n">nomegablocks</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">strc_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">32</span><span class="p">:</span><span class="mi">36</span><span class="p">])</span>  <span class="c1"># field 7, 0 or blank if diagonal, otherwise # of blocks for omega</span>
+
+        <span class="k">if</span> <span class="n">nomegablocks</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nomegablocks</span> <span class="o">=</span> <span class="mi">1</span>
+
+        <span class="n">nsigmablocks</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">strc_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">40</span><span class="p">:</span><span class="mi">44</span><span class="p">])</span>  <span class="c1"># field 9, 0 or 1 if diagonal, otherwise # of blocks for sigma</span>
+
+        <span class="k">if</span> <span class="n">nsigmablocks</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">nsigmablocks</span> <span class="o">=</span> <span class="mi">1</span>
+
+        <span class="n">estimated_sigma</span> <span class="o">=</span> <span class="n">estimated_omega</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">omega_num</span> <span class="o">=</span> <span class="n">sigma_num</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">this_omega</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nomegablocks</span><span class="p">):</span>
+            <span class="c1"># if position 8 == 1,this block is fixed, need to remove that value to parse</span>
+
+            <span class="k">if</span> <span class="n">fcon_lines</span><span class="p">[</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">this_omega</span><span class="p">]][</span><span class="mi">7</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'1'</span><span class="p">:</span>
+                <span class="n">vals_this_block</span> <span class="o">=</span> <span class="n">_get_block</span><span class="p">(</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">this_omega</span><span class="p">],</span> <span class="n">fcon_lines</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">vals_this_block</span> <span class="o">=</span> <span class="n">_get_block</span><span class="p">(</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">this_omega</span><span class="p">],</span> <span class="n">fcon_lines</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+                <span class="n">estimated_omega</span> <span class="o">+=</span> <span class="n">vals_this_block</span>
+            <span class="n">omega_num</span> <span class="o">+=</span> <span class="n">vals_this_block</span>
+
+        <span class="k">for</span> <span class="n">sigma</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nomegablocks</span><span class="p">,</span> <span class="p">(</span><span class="n">nomegablocks</span> <span class="o">+</span> <span class="n">nsigmablocks</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">fcon_lines</span><span class="p">[</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">sigma</span><span class="p">]][</span><span class="mi">7</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'1'</span><span class="p">:</span>
+                <span class="n">vals_this_block</span> <span class="o">=</span> <span class="n">_get_block</span><span class="p">(</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">sigma</span><span class="p">],</span> <span class="n">fcon_lines</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">vals_this_block</span> <span class="o">=</span> <span class="n">_get_block</span><span class="p">(</span><span class="n">rnbl_start_lines</span><span class="p">[</span><span class="n">sigma</span><span class="p">],</span> <span class="n">fcon_lines</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+                <span class="n">estimated_sigma</span> <span class="o">+=</span> <span class="n">vals_this_block</span>
+
+            <span class="n">sigma_num</span> <span class="o">+=</span> <span class="n">vals_this_block</span>
+
+        <span class="n">model</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">model</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+
+        <span class="n">model</span><span class="o">.</span><span class="n">theta_num</span> <span class="o">=</span> <span class="n">theta_num</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">omega_num</span> <span class="o">=</span> <span class="n">omega_num</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">sigma_num</span> <span class="o">=</span> <span class="n">sigma_num</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">=</span> <span class="n">estimated_theta</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">=</span> <span class="n">estimated_omega</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">=</span> <span class="n">estimated_sigma</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.can_omega_search">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.can_omega_search">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_omega_search</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Tell if it's possible to perform omega search with current template</span>
+
+<span class="sd">        If submatrices are already defined with any BLOCK or DIAG, can't do omega_search</span>
+<span class="sd">        """</span>
+
+        <span class="n">lines</span> <span class="o">=</span> <span class="n">template_text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+
+        <span class="n">omega_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\$OMEGA'</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">omega_starts</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'No omega blocks.'</span>
+
+        <span class="k">for</span> <span class="n">this_start</span> <span class="ow">in</span> <span class="n">omega_starts</span><span class="p">:</span>
+            <span class="c1"># if FIX (fix) do not add off diagonals</span>
+            <span class="n">rest_of_text</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:]</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\$'</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+            <span class="k">if</span> <span class="n">next_block_start</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">next_block_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">next_block_start</span> <span class="o">=</span> <span class="n">next_block_start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="n">this_omega_ends</span> <span class="o">=</span> <span class="n">next_block_start</span> <span class="o">+</span> <span class="n">this_start</span> <span class="o">+</span> <span class="mi">1</span>
+
+            <span class="n">cur_block</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:</span><span class="n">this_omega_ends</span><span class="p">])</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+
+            <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">cur_block</span><span class="p">:</span>
+                <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\b(BLOCK|DIAG|SAME|FIX)\b'</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
+                <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> omega structure is not compatible with omega search."</span>
+
+        <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">''</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.get_omega_search_pattern">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_omega_search_pattern">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_omega_search_pattern</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        """</span>
+
+        <span class="k">return</span> <span class="sa">r</span><span class="s1">'\$OMEGA.*?;\s*search\s+band\b'</span></div>
+
+
+<div class="viewcode-block" id="NMEngineAdapter.remove_comments">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.remove_comments">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_comments</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+
+        <span class="k">return</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">log_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">log_file</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s1">''</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">log_file</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_to_lines</span><span class="p">(</span><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file_name</span><span class="p">):</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_non_inf_tokens</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Looks at the token set to see if it contains OMEGA/SIGMA/THETA/ETA/EPS or ERR, if so it is influential.</span>
+<span class="sd">    If not (e.g., the token is empty) it is non-influential.</span>
+<span class="sd">    """</span>
+
+    <span class="n">token_set_num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">non_influential_tokens</span> <span class="o">=</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">token_set</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="n">phenotype</span><span class="p">[</span><span class="n">key</span><span class="p">]]</span>
+
+        <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">token_set</span><span class="p">:</span>
+            <span class="n">trimmed_token</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="s2">"THETA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"OMEGA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"SIGMA"</span> <span class="ow">in</span> <span class="n">trimmed_token</span> \
+                    <span class="ow">or</span> <span class="s2">"ETA("</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"EPS("</span> <span class="ow">in</span> <span class="n">trimmed_token</span> <span class="ow">or</span> <span class="s2">"ERR("</span> <span class="ow">in</span> <span class="n">trimmed_token</span><span class="p">:</span>
+                <span class="c1"># doesn't contain parm, so can't contribute to non-influential count</span>
+                <span class="n">non_influential_tokens</span><span class="p">[</span><span class="n">token_set_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+
+        <span class="n">token_set_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">non_influential_tokens</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_block</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">fcon</span><span class="p">,</span> <span class="n">fixed</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="c1"># how many lines? find next RNBL</span>
+    <span class="n">rnbl_block</span> <span class="o">=</span> <span class="n">fcon</span><span class="p">[</span><span class="n">start</span><span class="p">:]</span>
+    <span class="n">rest_of_block</span> <span class="o">=</span> <span class="n">fcon</span><span class="p">[(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">start</span><span class="p">):]</span>
+    <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"^RNBL"</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">rest_of_block</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">next_start</span><span class="p">):</span>
+        <span class="n">rnbl_start_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">next_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># RNBL lines</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="n">rnbl_block</span><span class="p">[:(</span><span class="n">rnbl_start_lines</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\S+"</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">rest_of_block</span><span class="p">]</span>
+        <span class="n">next_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">next_start</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># RNBL lines</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="n">rnbl_block</span><span class="p">[:(</span><span class="n">next_start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+
+    <span class="c1"># if next_start:</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">fixed</span><span class="p">:</span>
+        <span class="c1"># remove 1 i position 7</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+        <span class="n">this_block</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="s1">' '</span>
+        <span class="n">this_block</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+    <span class="n">this_block</span> <span class="o">=</span> <span class="n">this_block</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="n">this_block</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+
+    <span class="c1"># convert to float</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">this_block</span><span class="p">]</span>
+
+    <span class="c1"># have to remove any 0's they will be 0's for band OMEGA</span>
+    <span class="n">this_block</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">this_block</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">this_block</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_not_empty_line</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">line</span> <span class="ow">and</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">''</span>
+
+
+<div class="viewcode-block" id="get_variable_block">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.get_variable_block">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_variable_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="n">_get_full_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+
+    <span class="n">lines</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="n">_not_empty_line</span><span class="p">,</span> <span class="n">code</span><span class="p">))</span>
+
+    <span class="n">var_block</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="c1"># how many $ blocks - assume only 1 (for now??)</span>
+
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"{.+}|;\s*\w+"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">var_block</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">var_block</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_full_block</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">nkeys</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="c1"># get the block from NONMEM control/template</span>
+    <span class="c1"># e.g., $THETA, even if $THETA is in several sections</span>
+    <span class="c1"># were key is $THETA,$OMEGA,$SIGMA</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">full_block</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nkeys</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">block</span> <span class="o">+</span> <span class="n">code</span><span class="p">[</span><span class="n">start</span><span class="p">:</span> <span class="n">end</span><span class="p">]</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span>
+        <span class="c1"># remove blank lines, and trim</span>
+
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+    <span class="n">full_block</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">full_block</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_for_prior</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">all_lines</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span>
+
+    <span class="n">any_prior</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\$PRIOR"</span><span class="p">,</span> <span class="n">all_lines</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">any_prior</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"$PRIOR found in template, PRIOR routine is not supported, exiting"</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_for_multiple_probs</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="c1"># can't have multiple problems, issues with counting $OMEGA and</span>
+    <span class="c1"># putting all $OMEGA at end of control</span>
+    <span class="c1"># next version, put $OMEGAs back in original place?</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">all_lines</span> <span class="o">=</span> <span class="n">remove_comments</span><span class="p">(</span><span class="n">template_text</span><span class="p">)</span>
+
+    <span class="n">prob_lines</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\$PROB"</span><span class="p">,</span> <span class="n">all_lines</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prob_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search Omega bands is not supported with multiple $PROBs, exiting"</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="set_omega_bands">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.set_omega_bands">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_omega_bands</span><span class="p">(</span><span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">band_width</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">mask_idx</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Removes ALL existing omega blocks from control, then inserts a series of $OMEGAs. These will be unchanged</span>
+<span class="sd">    if the source is BLOCK or DIAG. If it is not specified BLOCK or DIAG (and so is by default DIAG), will convert</span>
+<span class="sd">    to BLOCK with the number of bands specified in the model code.</span>
+<span class="sd">    Will then split up the OMEGA matrix into sub matrices (individual $OMEGA block) based on omega_band_pos</span>
+
+<span class="sd">    :param control: existing control file</span>
+<span class="sd">    :type control: str</span>
+
+<span class="sd">    :param band_width: require band widths</span>
+<span class="sd">    :type band_width: list</span>
+
+<span class="sd">    :param mask_idx: require array of 0|1 whether to continue the omega block into the next one</span>
+<span class="sd">    :type mask_idx: ndarray</span>
+
+<span class="sd">    :return: modified control file</span>
+<span class="sd">    :rtype: str</span>
+<span class="sd">    """</span>
+    <span class="c1"># cut out all $OMEGA block, just put all at th end</span>
+
+    <span class="n">control_list</span> <span class="o">=</span> <span class="n">control</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">control_list</span>
+    <span class="n">omega_starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\$OMEGA"</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+    <span class="n">omega_ends</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">omega_blocks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">temp_final_control</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">not_omega_start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">band_arr</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">this_start</span> <span class="ow">in</span> <span class="n">omega_starts</span><span class="p">:</span>
+        <span class="c1"># if FIX (fix) do not add off diagonals</span>
+        <span class="n">rest_of_text</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:]</span>
+        <span class="n">next_block_start</span> <span class="o">=</span> <span class="p">[</span><span class="n">idx</span> <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">element</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\$"</span><span class="p">,</span> <span class="n">element</span><span class="p">)]</span>
+
+        <span class="k">if</span> <span class="n">next_block_start</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rest_of_text</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">next_block_start</span> <span class="o">=</span> <span class="n">next_block_start</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">this_omega_ends</span> <span class="o">=</span> <span class="n">next_block_start</span> <span class="o">+</span> <span class="n">this_start</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">omega_ends</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">this_omega_ends</span><span class="p">)</span>
+        <span class="n">omega_blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">this_start</span><span class="p">:</span><span class="n">this_omega_ends</span><span class="p">])</span>
+        <span class="n">temp_final_control</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">not_omega_start</span><span class="p">:</span><span class="n">this_start</span><span class="p">])</span>
+        <span class="n">not_omega_start</span> <span class="o">=</span> <span class="n">this_omega_ends</span>
+    <span class="c1"># and the last one</span>
+    <span class="c1"># get next block after $OMEGA</span>
+
+    <span class="n">temp_final_control</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">not_omega_start</span><span class="p">:])</span>
+
+    <span class="n">final_control</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">temp_final_control</span><span class="p">)</span>
+
+    <span class="n">omega_idx</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">omega_blocks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'.*?;\s*search\s+band\b'</span><span class="p">,</span> <span class="n">start</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># $OMEGA should be first line</span>
+            <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">start</span><span class="p">)</span>
+            <span class="k">continue</span>
+
+        <span class="n">diag_block</span> <span class="o">=</span> <span class="n">get_omega_block</span><span class="p">(</span><span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+
+        <span class="n">max_len</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_lens</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">]</span>
+
+        <span class="n">bands</span> <span class="o">=</span> <span class="n">get_bands</span><span class="p">(</span><span class="n">diag_block</span><span class="p">,</span> <span class="n">band_width</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">],</span> <span class="n">mask_idx</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">],</span> <span class="n">max_len</span><span class="p">)</span>
+
+        <span class="n">band_start</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">band</span><span class="p">,</span> <span class="n">block_size</span> <span class="ow">in</span> <span class="n">bands</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># and add $OMEGA to start</span>
+            <span class="k">if</span> <span class="n">block_size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"$OMEGA  ;; block omega searched for bands</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"$OMEGA BLOCK("</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">block_size</span><span class="p">)</span> <span class="o">+</span> <span class="s2">") ;; block omega searched for bands</span><span class="se">\n</span><span class="s2">"</span>
+
+                <span class="n">band_arr</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"([</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">]</span><span class="si">{</span><span class="n">band_start</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">band_width</span><span class="p">[</span><span class="n">omega_idx</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+
+            <span class="n">band_start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">band</span><span class="p">)</span>
+            <span class="n">this_rec</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">band</span><span class="p">:</span>
+                <span class="n">final_control</span> <span class="o">+=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">i</span><span class="p">[:(</span><span class="n">this_rec</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)],</span> <span class="mi">7</span><span class="p">)))</span> <span class="o">+</span> <span class="s2">" </span><span class="se">\n</span><span class="s2">"</span>
+
+                <span class="n">this_rec</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span><span class="p">:</span>
+            <span class="n">omega_idx</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">final_control</span><span class="p">,</span> <span class="n">band_arr</span></div>
+
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../../api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.register">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">():</span>
+    <span class="n">register_engine_adapter</span><span class="p">(</span><span class="s1">'nonmem'</span><span class="p">,</span> <span class="n">NMEngineAdapter</span><span class="p">())</span></div>
+
+
+
+<span class="n">register</span><span class="p">()</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

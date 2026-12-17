@@ -1,0 +1,828 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.ModelRun &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.ModelRun</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.ModelRun</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">subprocess</span><span class="w"> </span><span class="kn">import</span> <span class="n">TimeoutExpired</span><span class="p">,</span> <span class="n">Popen</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">interrupted</span><span class="p">,</span> <span class="n">keep_going</span><span class="p">,</span> <span class="n">dont_even_start</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.GlobalVars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GlobalVars</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelResults</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelResults</span><span class="p">,</span> <span class="n">MOGA3ModelResults</span><span class="p">,</span> <span class="n">MOGAModelResults</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelEngineAdapter</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelEngineAdapter</span><span class="p">,</span> <span class="n">get_engine_adapter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+
+<span class="n">JSON_ATTRIBUTES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'model_num'</span><span class="p">,</span> <span class="s1">'generation'</span><span class="p">,</span> <span class="s1">'file_stem'</span><span class="p">,</span>
+    <span class="s1">'run_dir'</span><span class="p">,</span> <span class="s1">'control_file_name'</span><span class="p">,</span> <span class="s1">'output_file_name'</span><span class="p">,</span> <span class="s1">'executable_file_name'</span><span class="p">,</span>
+    <span class="s1">'status'</span><span class="p">,</span> <span class="s1">'source'</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dummy</span><span class="p">(</span><span class="n">run</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">""</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ModelFileChecker</span><span class="p">:</span>
+    <span class="n">_lock_file_check</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_files_checked</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_files_checked</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_files_present</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Checks if required files are present.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock_file_check</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_checked</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'files not ok'</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">False</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_checked</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_files_checked</span> <span class="o">=</span> <span class="kc">True</span>
+
+                    <span class="n">run</span><span class="o">.</span><span class="n">check_files_present_impl</span><span class="p">()</span>
+
+                <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="n">dont_even_start</span><span class="p">()</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_files_ok</span>
+
+
+<span class="n">file_checker</span> <span class="o">=</span> <span class="n">_ModelFileChecker</span><span class="p">()</span>
+<span class="n">_python_post_process</span> <span class="o">=</span> <span class="n">_dummy</span>
+
+
+<div class="viewcode-block" id="ModelRun">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelRun</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    .. _model_run_generation:</span>
+
+<span class="sd">    generation : int</span>
+<span class="sd">        The current generation/iteration.</span>
+
+<span class="sd">        Generation + model_num creates a unique "file_stem"</span>
+
+<span class="sd">    .. _model_run_num:</span>
+
+<span class="sd">    model_num: int</span>
+<span class="sd">        Model number within the generation.</span>
+
+<span class="sd">        Generation + model_num creates a unique "file_stem"</span>
+
+<span class="sd">    .. _model_run_stem:</span>
+
+<span class="sd">    file_stem: string</span>
+<span class="sd">        Prefix string used to create unique names for control files, executable, and run directory.</span>
+<span class="sd">        Defined as stem_prefix + generation + model_num.</span>
+
+<span class="sd">    control_file_name: string</span>
+<span class="sd">        Name of the control file, will be  file_stem + ".mod"</span>
+
+<span class="sd">    executable_file_name: string</span>
+<span class="sd">        Name of the executable, will be file_stem + ".exe"</span>
+
+<span class="sd">    .. _model_run_dir:</span>
+
+<span class="sd">    run_dir: string</span>
+<span class="sd">        Path to the directory where the model is run;</span>
+<span class="sd">        run_dir name is based on the file_stem, which must be unique for each model in the search.</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># nice try</span>
+    <span class="n">model_result_class</span> <span class="o">=</span> <span class="n">ModelResults</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">Model</span><span class="p">,</span> <span class="n">model_num</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">adapter</span><span class="p">:</span> <span class="n">ModelEngineAdapter</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        :param model_num: Model number, within the generation, Generation + model_num creates a unique "file_stem" that</span>
+<span class="sd">            is used to name the control file, the executable and the run directory</span>
+<span class="sd">        :param generation: The current generation/iteration. This value is used to construct both the control</span>
+<span class="sd">            and executable name and the run directory</span>
+<span class="sd">        :param adapter: an instance of ModelEngineAdapter, may be obtained</span>
+<span class="sd">            with get_engine_adapter(options.engine_adapter)</span>
+<span class="sd">        """</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span> <span class="o">=</span> <span class="n">adapter</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_result_class</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">wide_model_num</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_num</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">file_stem</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">executable_file_name</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">orig_run_dir</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rerun</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">init_stem</span><span class="p">(</span><span class="n">model_num</span><span class="p">,</span> <span class="n">generation</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="s1">'Not Started'</span>
+
+        <span class="c1"># "new" if new run, "saved" if from saved model</span>
+        <span class="c1"># will be no results and no output file - consider saving output file?</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">source</span> <span class="o">=</span> <span class="s2">"new"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">better</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">reference_model_num</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ref_run</span> <span class="o">=</span> <span class="s1">''</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">global_num</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish_time</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">cold</span> <span class="o">=</span> <span class="kc">False</span>
+
+<div class="viewcode-block" id="ModelRun.get_model_results_class">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.get_model_results_class">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_model_results_class</span><span class="p">():</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">ModelResults</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+                <span class="n">MOGA3ModelResults</span><span class="o">.</span><span class="n">n_obj</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">MOGA</span><span class="p">[</span><span class="s1">'objectives'</span><span class="p">]</span>
+                <span class="n">res</span> <span class="o">=</span> <span class="n">MOGA3ModelResults</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">res</span> <span class="o">=</span> <span class="n">MOGAModelResults</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.set_status">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.set_status">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s1">'Invalid model'</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">status</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.init_stem">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.init_stem">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_stem</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_num</span><span class="p">,</span> <span class="n">generation</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wide_model_num</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">model_num</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_num</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">model_num</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">generation</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">file_stem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">get_stem</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="p">,</span> <span class="n">model_num</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">executable_file_name</span> \
+            <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">get_file_names</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_stem</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">temp_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">wide_model_num</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.is_duplicate">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.is_duplicate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_duplicate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Whether the run is a duplicate of another run in the same population.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_model_num</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.started">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.started">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">started</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Whether the run has been started.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="s1">'Not Started'</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.is_unique">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.is_unique">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_unique</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Whether the run is unique in this search.</span>
+<span class="sd">        """</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span>
+        <span class="k">return</span> <span class="ow">not</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Twin('</span><span class="p">)</span> <span class="ow">or</span> <span class="n">status</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Clone('</span><span class="p">)</span> <span class="ow">or</span> <span class="n">status</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Cache('</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.to_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.to_dict">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Assembles what goes into the JSON file of saved models.</span>
+<span class="sd">        """</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="p">{</span><span class="n">attr</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="n">attr</span><span class="p">)</span> <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">JSON_ATTRIBUTES</span><span class="p">}</span>
+
+        <span class="n">res</span><span class="p">[</span><span class="s1">'model'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="n">res</span><span class="p">[</span><span class="s1">'result'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="n">res</span><span class="p">[</span><span class="s1">'engine_adapter'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">get_engine_name</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.from_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.from_dict">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">src</span><span class="p">):</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="s1">'model'</span><span class="p">])</span>
+
+        <span class="n">adapter</span> <span class="o">=</span> <span class="n">get_engine_adapter</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'engine_adapter'</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="p">))</span>
+
+        <span class="n">run</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">src</span><span class="p">[</span><span class="s1">'model_num'</span><span class="p">],</span> <span class="n">src</span><span class="p">[</span><span class="s1">'generation'</span><span class="p">],</span> <span class="n">adapter</span><span class="p">)</span>
+
+        <span class="n">run</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_result_class</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="s1">'result'</span><span class="p">])</span>
+
+        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">JSON_ATTRIBUTES</span><span class="p">:</span>
+            <span class="n">run</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="n">src</span><span class="p">[</span><span class="n">attr</span><span class="p">])</span>
+
+        <span class="n">run</span><span class="o">.</span><span class="n">generation</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">generation</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">run</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_prepare_run_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+            <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">):</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+
+            <span class="k">return</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to prepare run directory: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># if we cannot create run_dir, there's no point to continue</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+
+<div class="viewcode-block" id="ModelRun.make_control_file">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.make_control_file">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">make_control_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cleanup</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Constructs the control file from the template and the model code.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="n">cleanup</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_prepare_run_dir</span><span class="p">()</span>
+
+        <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">)</span>
+        <span class="n">utils</span><span class="o">.</span><span class="n">remove_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">)</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">),</span> <span class="s1">'w+'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">)</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.check_files_present_impl">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.check_files_present_impl">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_files_present_impl</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_r</span><span class="p">:</span>
+            <span class="n">rscript_path</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">rscript_path</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">isfile</span><span class="p">(</span><span class="n">rscript_path</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RScript path doesn't exist: </span><span class="si">{</span><span class="n">rscript_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RScript found at </span><span class="si">{</span><span class="n">rscript_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">isfile</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">post_run_r_code</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post Run R code path '</span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">post_run_r_code</span><span class="si">}</span><span class="s2">' seems to be missing"</span><span class="p">)</span>
+
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post Run R code found at </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">post_run_r_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"Not using Post Run R code"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_python</span><span class="p">:</span>
+            <span class="n">python_post_process_path</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">python_post_process_path</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">isfile</span><span class="p">(</span><span class="n">python_post_process_path</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post Run Python code path '</span><span class="si">{</span><span class="n">python_post_process_path</span><span class="si">}</span><span class="s2">' seems to be missing"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Post Run Python code found at </span><span class="si">{</span><span class="n">python_post_process_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+                <span class="k">global</span> <span class="n">_python_post_process</span>
+                <span class="n">_python_post_process</span> <span class="o">=</span> <span class="n">_import_python_postprocessing</span><span class="p">(</span><span class="n">python_post_process_path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"Not using Post Run Python code"</span><span class="p">)</span>
+
+        <span class="n">cwd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
+
+        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="s2">"Checking files in "</span> <span class="o">+</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">())</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="s2">"Cannot find "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span> <span class="o">+</span> <span class="s2">" to check for data file"</span><span class="p">)</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">data_files_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">read_data_file_name</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">control_file_name</span><span class="p">)</span>
+            <span class="k">except</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to check if data set is present"</span><span class="p">)</span>
+
+            <span class="n">this_data_set</span> <span class="o">=</span> <span class="mi">1</span>
+
+            <span class="k">for</span> <span class="n">this_file</span> <span class="ow">in</span> <span class="n">data_files_path</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">isfile</span><span class="p">(</span><span class="n">this_file</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data set # </span><span class="si">{</span><span class="n">this_data_set</span><span class="si">}</span><span class="s2"> seems to be missing: </span><span class="si">{</span><span class="n">this_file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Data set # </span><span class="si">{</span><span class="n">this_data_set</span><span class="si">}</span><span class="s2"> was found: </span><span class="si">{</span><span class="n">this_file</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">this_data_set</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">cwd</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_error_messages</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">messages</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">get_error_messages</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">)</span>
+
+<div class="viewcode-block" id="ModelRun.run_command">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.run_command">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_command</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cmd_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">command</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="n">run_process</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">run_dir</span> <span class="o">=</span> <span class="n">command</span><span class="p">[</span><span class="s1">'dir'</span><span class="p">]</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">path1</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"out</span><span class="si">{</span><span class="n">cmd_count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">path2</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"err</span><span class="si">{</span><span class="n">cmd_count</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path1</span><span class="p">,</span> <span class="s1">'a'</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path2</span><span class="p">,</span> <span class="s1">'a'</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+                    <span class="n">run_process</span> <span class="o">=</span> <span class="n">Popen</span><span class="p">(</span><span class="n">command</span><span class="p">[</span><span class="s1">'command'</span><span class="p">],</span> <span class="n">stdout</span><span class="o">=</span><span class="n">out</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">err</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">run_dir</span><span class="p">,</span>
+                                        <span class="n">creationflags</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">model_run_priority</span><span class="p">)</span>
+
+            <span class="n">run_process</span><span class="o">.</span><span class="n">communicate</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">command</span><span class="p">[</span><span class="s1">'timeout'</span><span class="p">])</span>
+
+        <span class="k">except</span> <span class="n">TimeoutExpired</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"run </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s2"> has timed out"</span><span class="p">)</span>
+            <span class="n">utils</span><span class="o">.</span><span class="n">terminate_process</span><span class="p">(</span><span class="n">run_process</span><span class="o">.</span><span class="n">pid</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Model run timed out'</span><span class="p">)</span>
+
+            <span class="c1"># there may be a reason for timeout</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_get_error_messages</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">run_process</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">run_process</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">interrupted</span><span class="p">():</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Model run interrupted'</span><span class="p">)</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Model run </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s1"> was interrupted'</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Model run failed'</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_get_error_messages</span><span class="p">(</span><span class="n">run_dir</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">can_postprocess</span><span class="p">():</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_post_run_r</span><span class="p">()</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_post_run_python</span><span class="p">()</span>
+
+<div class="viewcode-block" id="ModelRun.run_model">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.run_model">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Runs the model. Will terminate model if the timeout option (model_run_timeout) is exceeded.</span>
+<span class="sd">        After model is run, the post run R code and post run Python code (if used) are run, and</span>
+<span class="sd">        the calc_fitness function is called to calculate the fitness/reward.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">make_control_file</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">file_checker</span><span class="o">.</span><span class="n">check_files_present</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Running model'</span><span class="p">)</span>
+
+        <span class="n">GlobalVars</span><span class="o">.</span><span class="n">run_models_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="n">commands</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">get_model_run_commands</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span> <span class="k">else</span> <span class="p">[]</span>
+
+        <span class="n">cmd_count</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">failed</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">for</span> <span class="n">command</span> <span class="ow">in</span> <span class="n">commands</span><span class="p">:</span>
+            <span class="n">cmd_count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="k">if</span> <span class="s1">'fun'</span> <span class="ow">in</span> <span class="n">command</span><span class="p">:</span>
+                <span class="n">command</span><span class="p">[</span><span class="s1">'fun'</span><span class="p">]()</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_command</span><span class="p">(</span><span class="n">cmd_count</span><span class="p">,</span> <span class="n">command</span><span class="p">):</span>
+                <span class="n">failed</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+
+        <span class="c1"># if messages (translation errors) is not set, check the run_dir</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">failed</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">messages</span> <span class="o">==</span> <span class="s1">''</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_get_error_messages</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">failed</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Finished model run'</span><span class="p">)</span>
+
+            <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span>
+
+            <span class="k">if</span> <span class="n">engine</span><span class="o">.</span><span class="n">read_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">and</span> <span class="n">engine</span><span class="o">.</span><span class="n">read_results</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">or</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_post_process</span><span class="p">():</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">calc_fitness</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
+
+                        <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Done'</span><span class="p">)</span>
+
+                        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">skip_running</span><span class="p">:</span>
+                            <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">success</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">except</span><span class="p">:</span>
+                    <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.finish">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.finish">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rerun</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">finish_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">global_num</span> <span class="o">=</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_num</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.keep">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.keep">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">keep</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Keep all necessary files in a separate folder after run completes.</span>
+<span class="sd">        """</span>
+
+        <span class="n">keep_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">key_models_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_stem</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">utils</span><span class="o">.</span><span class="n">remove_dir</span><span class="p">(</span><span class="n">keep_path</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">keep_path</span><span class="p">)</span>
+
+            <span class="n">run_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span>
+
+            <span class="n">files</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s1">'*'</span><span class="p">,</span> <span class="n">root_dir</span><span class="o">=</span><span class="n">run_dir</span><span class="p">))</span>
+
+            <span class="n">files</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">executable_file_name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+                    <span class="n">shutil</span><span class="o">.</span><span class="n">copy2</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">keep_path</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"OS Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ModelRun.cleanup">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.cleanup">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cleanup</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Deletes all unneeded files after run.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">no_cleanup</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_adapter</span><span class="o">.</span><span class="n">cleanup</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_stem</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_post_run_r</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Runs R code specified in the file options['postRunCode'], return penalty from R code.</span>
+<span class="sd">        R is called by subprocess call to Rscript.exe. User must supply path to Rscript.exe in options file.</span>
+<span class="sd">        """</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">use_r</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">command</span> <span class="o">=</span> <span class="p">[</span><span class="n">options</span><span class="o">.</span><span class="n">rscript_path</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">post_run_r_code</span><span class="p">]</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Running post process R code'</span><span class="p">)</span>
+
+            <span class="n">r_process</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span>
+                                       <span class="n">creationflags</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">model_run_priority</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">r_timeout</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Done post process R code'</span><span class="p">)</span>
+
+        <span class="k">except</span> <span class="n">TimeoutExpired</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Post run R code for run </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s1"> has timed out'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Post process R timed out'</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Post run R code crashed in "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Post process R failed'</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span>
+
+        <span class="k">if</span> <span class="n">r_process</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">r_process</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">post_run_r_penalty</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Post run R code failed</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">r_process</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">r_process</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Post process R failed'</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">decode_r_stdout</span><span class="p">(</span><span class="n">r_process</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_post_run_python</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">use_python</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">pp_res</span> <span class="o">=</span> <span class="n">_python_post_process</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+            <span class="n">res</span><span class="o">.</span><span class="n">handle_python_pp_result</span><span class="p">(</span><span class="n">pp_res</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">))</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Done post process Python'</span><span class="p">)</span>
+
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">post_run_python_penalty</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+            <span class="bp">self</span><span class="o">.</span><span class="n">set_status</span><span class="p">(</span><span class="s1">'Post process Python failed'</span><span class="p">)</span>
+
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Post run Python code crashed in "</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Post run Python code crashed</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())</span>
+
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span>
+
+<div class="viewcode-block" id="ModelRun.output_results">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.ModelRun.output_results">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">output_results</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Prints results to output (.lst) file.</span>
+<span class="sd">        """</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">),</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">output</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">result</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cold</span><span class="p">:</span>
+                <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Restored run</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"OFV = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">ofv</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"success = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"covariance = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">covariance</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"correlation = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">correlation</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Condition # = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">condition_num</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Num Non fixed THETAs = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Num Non fixed OMEGAs = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Num Non fixed SIGMAs = </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">output</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Original run directory = </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">orig_run_dir</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">run_dir</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_import_python_postprocessing</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">spec_from_file_location</span><span class="p">(</span><span class="s1">'postprocessing.module'</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="n">module</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">module_from_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+    <span class="n">spec</span><span class="o">.</span><span class="n">loader</span><span class="o">.</span><span class="n">exec_module</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
+
+    <span class="n">pp2</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'post_process2'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">pp2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span><span class="n">pp2</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">pp2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">pp</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">module</span><span class="o">.</span><span class="n">post_process</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">pp</span>
+
+
+<div class="viewcode-block" id="write_best_model_files">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.write_best_model_files">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_best_model_files</span><span class="p">(</span><span class="n">control_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Saves the current best model control and output in control_path and result_path, respectively.</span>
+
+<span class="sd">    :param control_path: Path to current best model control file</span>
+<span class="sd">    :param result_path: Path to current best model result file</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">control_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">control</span><span class="p">:</span>
+            <span class="n">control</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">)</span>
+
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">result_path</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span> <span class="k">as</span> <span class="n">result</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_model_output</span><span class="p">)</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="run_to_json">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.run_to_json">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_to_json</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="json_to_run">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.json_to_run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">json_to_run</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ModelRun</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="log_run">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelRun.log_run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">log_run</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+
+    <span class="n">step_name</span> <span class="o">=</span> <span class="s1">'Generation'</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isGA</span> <span class="k">else</span> <span class="s1">'Iteration'</span>
+
+    <span class="n">fitness_text</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">to_str</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">is_unique</span><span class="p">())</span>
+
+    <span class="n">status</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">rjust</span><span class="p">(</span><span class="mi">14</span><span class="p">)</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_message_text</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">ref_run</span><span class="p">)</span>
+    <span class="n">prd_err_text</span> <span class="o">=</span> <span class="s1">', error = '</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">errors</span> <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">errors</span> <span class="k">else</span> <span class="s1">''</span>
+    <span class="n">message</span> <span class="o">+=</span> <span class="n">prd_err_text</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\n'</span><span class="p">,</span> <span class="s1">'  '</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">message</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span> <span class="o">+</span> <span class="s1">'(...)'</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">step_name</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">generation</span><span class="si">:</span><span class="s2">&gt;5</span><span class="si">}</span><span class="s2">, Model </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">model_num</span><span class="si">:</span><span class="s2">5</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">,"</span>
+        <span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">fitness_text</span><span class="si">}</span><span class="s2">,  message = </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

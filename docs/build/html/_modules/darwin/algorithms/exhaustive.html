@@ -1,0 +1,371 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms.exhaustive &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms.exhaustive</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.algorithms.exhaustive</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.GlobalVars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GlobalVars</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">keep_going</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Population</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+
+<span class="n">generator_names</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'l-to-r'</span><span class="p">,</span> <span class="s1">'r-to-l'</span><span class="p">,</span> <span class="s1">'meshgrid'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="run_exhaustive">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.exhaustive.run_exhaustive">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_exhaustive</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run full exhaustive search on the Template, all possible combinations.</span>
+<span class="sd">    All models will be run in iteration number 0.</span>
+
+<span class="sd">    :param template: Model Template</span>
+<span class="sd">    :type template: Template</span>
+
+<span class="sd">    :return: Returns final/best model run</span>
+<span class="sd">    :rtype: ModelRun</span>
+<span class="sd">    """</span>
+
+    <span class="n">batch_size</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'exhaustive_batch_size'</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">num_models</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">get_search_space_size</span><span class="p">()</span>
+
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">codes</span> <span class="ow">in</span> <span class="n">exhaustive_batch_generator</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">num_models</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">):</span>
+        <span class="n">pop</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span> <span class="n">codes</span><span class="p">,</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_int</span><span class="p">,</span>
+                                    <span class="n">start_number</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">max_number</span><span class="o">=</span><span class="n">num_models</span><span class="p">)</span>
+
+        <span class="n">start</span> <span class="o">+=</span> <span class="n">batch_size</span>
+
+        <span class="n">pop</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">remaining_models</span><span class="o">=</span><span class="p">(</span><span class="n">num_models</span> <span class="o">-</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_num</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Current Best fitness = </span><span class="si">{</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span></div>
+
+
+
+<div class="viewcode-block" id="get_search_space">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.exhaustive.get_search_space">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_search_space</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+    <span class="n">num_groups</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">get_search_space_coordinates</span><span class="p">()</span>
+
+    <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="o">*</span><span class="n">num_groups</span><span class="p">))</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">num_groups</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">codes</span></div>
+
+
+
+<div class="viewcode-block" id="exhaustive_batch_generator">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.exhaustive.exhaustive_batch_generator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">exhaustive_batch_generator</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">num_models</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">gen_name</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'exhaustive_generator'</span><span class="p">,</span> <span class="s1">'r-to-l'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">gen_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">generator_names</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"exhaustive_generator must be one of </span><span class="si">{</span><span class="n">generator_names</span><span class="si">}</span><span class="s2">, got '</span><span class="si">{</span><span class="n">gen_name</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">gen_name</span> <span class="o">==</span> <span class="s1">'meshgrid'</span><span class="p">:</span>
+        <span class="n">codes</span> <span class="o">=</span> <span class="n">get_search_space</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">num_models</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">codes</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+        <span class="k">return</span>
+
+    <span class="n">batch</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="n">coordinates</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">get_search_space_coordinates</span><span class="p">()</span>
+
+    <span class="n">gen</span> <span class="o">=</span> <span class="n">unique_code_generator</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">)</span> <span class="k">if</span> <span class="n">gen_name</span> <span class="o">==</span> <span class="s1">'unique'</span> \
+        <span class="k">else</span> <span class="n">int_code_generator</span><span class="p">(</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">gen_name</span> <span class="o">==</span> <span class="s1">'r-to-l'</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">gen</span><span class="p">:</span>
+        <span class="n">batch</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+        <span class="n">cnt</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">cnt</span> <span class="o">==</span> <span class="n">batch_size</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">batch</span>
+            <span class="n">batch</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="n">batch</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">batch</span></div>
+
+
+
+<div class="viewcode-block" id="unique_code_generator">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.exhaustive.unique_code_generator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">unique_code_generator</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">coordinates</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">gene_nums</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tokens</span><span class="o">.</span><span class="n">keys</span><span class="p">())}</span>
+    <span class="n">initial</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">]</span>
+
+    <span class="n">num_coord</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">coordinates</span><span class="p">)</span>
+
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">search_omega_blocks</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span>
+
+    <span class="k">if</span> <span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">omega_band_pos</span><span class="p">,</span> <span class="n">num_coord</span><span class="p">,</span> <span class="n">step</span><span class="p">)):</span>
+            <span class="n">gene_nums</span><span class="p">[</span><span class="sa">f</span><span class="s2">"search band </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+            <span class="n">gene_nums</span><span class="p">[</span><span class="sa">f</span><span class="s2">"search_block </span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">s</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_replace_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">genome_in</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">looping_over</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">looped_over_in</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">effective_subst</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">sb_idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">effective_subst</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">effective_subst</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+
+        <span class="n">genome</span> <span class="o">=</span> <span class="n">genome_in</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">looped_over</span> <span class="o">=</span> <span class="n">looped_over_in</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="k">while</span> <span class="n">x</span> <span class="o">:=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\{([\w~]+)\[\d+]}'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span> \
+                <span class="ow">or</span> <span class="n">search_omega_blocks</span> <span class="ow">and</span> <span class="p">(</span>
+                   <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">';; (search band)'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+                   <span class="ow">or</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\s*#(search_block)\('</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+                   <span class="p">):</span>
+
+            <span class="n">key</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">key_i</span> <span class="o">=</span> <span class="n">key</span>
+
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'search band'</span> <span class="ow">or</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'search_block'</span><span class="p">:</span>
+                <span class="n">key_i</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">sb_idx</span><span class="si">}</span><span class="s2">"</span>
+
+            <span class="n">gene_num</span> <span class="o">=</span> <span class="n">gene_nums</span><span class="p">[</span><span class="n">key_i</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">gene_num</span> <span class="o">&gt;=</span> <span class="n">num_coord</span> <span class="ow">or</span> <span class="n">looped_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]:</span>
+                <span class="k">break</span>
+
+            <span class="k">if</span> <span class="n">looping_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]:</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'search band'</span> <span class="ow">or</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'search_block'</span><span class="p">:</span>
+                <span class="n">token_sets</span> <span class="o">=</span> <span class="p">[]</span>
+
+                <span class="k">for</span> <span class="n">gene_val</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="n">step</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                        <span class="k">for</span> <span class="n">second_val</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">[</span><span class="n">gene_num</span><span class="o">+</span><span class="mi">1</span><span class="p">]:</span>
+                            <span class="n">token_sets</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">gene_val</span><span class="p">,</span> <span class="n">second_val</span><span class="p">])</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">token_sets</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">gene_val</span><span class="p">])</span>
+
+                <span class="n">orig_text</span> <span class="o">=</span> <span class="n">text</span>
+
+                <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s1">'searched'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+                <span class="k">for</span> <span class="n">gene_vals</span> <span class="ow">in</span> <span class="n">token_sets</span><span class="p">:</span>
+                    <span class="n">genome</span><span class="p">[</span><span class="n">gene_num</span><span class="p">:</span><span class="n">gene_num</span><span class="o">+</span><span class="n">step</span><span class="p">]</span> <span class="o">=</span> <span class="n">gene_vals</span>
+
+                    <span class="n">looping_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+                    <span class="k">yield from</span> <span class="n">_replace_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">genome</span><span class="p">,</span> <span class="n">looping_over</span><span class="p">,</span> <span class="n">looped_over</span><span class="p">,</span> <span class="n">effective_subst</span><span class="p">,</span> <span class="n">sb_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+
+                    <span class="n">looping_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+
+                <span class="n">looped_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+                <span class="n">text</span> <span class="o">=</span> <span class="n">orig_text</span>
+
+                <span class="k">continue</span>
+
+            <span class="k">for</span> <span class="n">gene_val</span><span class="p">,</span> <span class="n">token_set</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="n">key</span><span class="p">]):</span>
+                <span class="n">token_num</span> <span class="o">=</span> <span class="mi">1</span>
+
+                <span class="n">any_found</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="n">orig_text</span> <span class="o">=</span> <span class="n">text</span>
+
+                <span class="n">this_subst</span> <span class="o">=</span> <span class="p">{}</span>
+
+                <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">token_set</span><span class="p">:</span>
+                    <span class="n">full_key</span> <span class="o">=</span> <span class="s2">"{"</span> <span class="o">+</span> <span class="n">key</span> <span class="o">+</span> <span class="s2">"["</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">token_num</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"]"</span> <span class="o">+</span> <span class="s2">"}"</span>
+
+                    <span class="k">if</span> <span class="n">full_key</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+                        <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">full_key</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
+                        <span class="n">this_subst</span><span class="p">[</span><span class="n">full_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
+                        <span class="n">any_found</span> <span class="o">=</span> <span class="kc">True</span>
+
+                    <span class="n">token_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+                <span class="k">if</span> <span class="n">any_found</span><span class="p">:</span>
+                    <span class="n">genome</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="n">gene_val</span>
+
+                    <span class="n">looping_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+                    <span class="k">yield from</span> <span class="n">_replace_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">genome</span><span class="p">,</span> <span class="n">looping_over</span><span class="p">,</span> <span class="n">looped_over</span><span class="p">,</span>
+                                               <span class="n">effective_subst</span> <span class="o">|</span> <span class="n">this_subst</span><span class="p">,</span> <span class="n">sb_idx</span><span class="p">)</span>
+
+                    <span class="n">looping_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="n">looped_over</span><span class="p">[</span><span class="n">gene_num</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">orig_text</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\{[\w~]+\[\d+]}'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span> \
+                <span class="ow">or</span> <span class="n">search_omega_blocks</span> \
+                <span class="ow">and</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">';; search band|^\s*#search_block\('</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">RegexFlag</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="n">code</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="ow">or</span> <span class="n">i</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">genome</span><span class="p">,</span> <span class="n">initial</span><span class="p">)]</span>
+
+        <span class="k">yield</span> <span class="n">code</span>
+
+    <span class="k">yield from</span> <span class="n">_replace_tokens</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">template_text</span><span class="p">,</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">num_coord</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="n">num_coord</span><span class="p">,</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="n">num_coord</span><span class="p">,</span> <span class="p">{},</span> <span class="mi">1</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="int_code_generator">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.exhaustive.int_code_generator">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">int_code_generator</span><span class="p">(</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">reverse</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+    <span class="n">gene_max</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">]</span>
+    <span class="n">initial</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">]</span>
+
+    <span class="n">gene_max_len</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">gene_max</span><span class="p">)</span>
+
+    <span class="n">lgm_range</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="n">gene_max_len</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="nb">range</span><span class="p">(</span><span class="n">gene_max_len</span><span class="p">)</span>
+
+    <span class="n">last_gene</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="n">gene_max_len</span><span class="o">-</span><span class="mi">1</span>
+
+    <span class="n">current</span> <span class="o">=</span> <span class="n">initial</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">current</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+        <span class="n">overflown</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">lgm_range</span><span class="p">:</span>
+            <span class="n">current</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="k">if</span> <span class="n">current</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">gene_max</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="n">current</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">initial</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                <span class="n">overflown</span> <span class="o">=</span> <span class="n">i</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">overflown</span> <span class="o">==</span> <span class="n">last_gene</span><span class="p">:</span>
+            <span class="k">break</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

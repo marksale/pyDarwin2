@@ -1,0 +1,387 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.ModelEngineAdapter &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.ModelEngineAdapter</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.ModelEngineAdapter</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+
+
+<span class="n">_ENGINES</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelEngineAdapter</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_engine_name">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_engine_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_engine_name</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.init_engine">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.init_engine">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_engine</span><span class="p">():</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.read_model">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_model">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_model</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.read_data_file_name">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_data_file_name">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_data_file_name</span><span class="p">(</span><span class="n">control_file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Parses the control file to read the data file name.</span>
+
+<span class="sd">        :return: Data file path string</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.read_results">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_results">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_results</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.cleanup">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.cleanup">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cleanup</span><span class="p">(</span><span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file_stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Deletes all unneeded files after run completes.</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_error_messages">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_error_messages">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_error_messages</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">run_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reads error messages from any available source.</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_control_impl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+<div class="viewcode-block" id="ModelEngineAdapter.make_control">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.make_control">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">make_control</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Constructs control file from intcode.</span>
+<span class="sd">        """</span>
+
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="o">.</span><span class="n">keys</span><span class="p">(),</span> <span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">))</span>
+
+        <span class="n">non_inf_tokens</span> <span class="o">=</span> <span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">)</span>
+
+        <span class="n">control</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">replace_tokens</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">template</span><span class="o">.</span><span class="n">template_text</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">,</span> <span class="n">non_inf_tokens</span><span class="p">,</span>
+                                       <span class="n">options</span><span class="o">.</span><span class="n">TOKEN_NESTING_LIMIT</span><span class="p">)</span>
+
+        <span class="n">non_influential_token_num</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">non_inf_tokens</span><span class="p">)</span>
+
+        <span class="n">model_code_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span> <span class="k">if</span> <span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">isGA</span> <span class="ow">or</span> <span class="n">options</span><span class="o">.</span><span class="n">isPSO</span><span class="p">)</span> <span class="k">else</span> <span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">)</span>
+
+        <span class="n">control</span><span class="p">,</span> <span class="n">comment_mark</span><span class="p">,</span> <span class="n">bands</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_control_impl</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">)</span>
+
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"('</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">', </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">),</span> <span class="n">inf</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">phenotype</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">non_inf_tokens</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">inf</span><span class="p">]</span>
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="s1">'(['</span> <span class="o">+</span> <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">phenotype</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'])'</span>
+
+        <span class="n">phenotype</span> <span class="o">+=</span> <span class="n">bands</span>
+
+        <span class="n">control</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">comment_mark</span><span class="si">}</span><span class="s2"> Phenotype: "</span> <span class="o">+</span> <span class="n">phenotype</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">comment_mark</span><span class="si">}</span><span class="s2"> Genotype: "</span> <span class="o">+</span> <span class="n">model_code_str</span> \
+                   <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">comment_mark</span><span class="si">}</span><span class="s2"> Num non-influential tokens: "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">non_influential_token_num</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+
+        <span class="k">return</span> <span class="n">phenotype</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">non_influential_token_num</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_model_run_commands">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_model_run_commands">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_model_run_commands</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_stem">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_stem">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_stem</span><span class="p">(</span><span class="n">generation</span><span class="p">,</span> <span class="n">model_num</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_file_names">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_file_names</span><span class="p">(</span><span class="n">stem</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_final_file_names">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_final_file_names">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_final_file_names</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.create_new_model">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.create_new_model">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_new_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">,</span> <span class="n">num_effects</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Model</span><span class="p">:</span>
+
+        <span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">model_code</span><span class="p">)</span>
+
+        <span class="n">model</span><span class="o">.</span><span class="n">phenotype</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">non_influential_token_num</span> <span class="o">=</span> \
+            <span class="bp">self</span><span class="o">.</span><span class="n">make_control</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">num_effects</span> <span class="o">&gt;</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">control</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">add_comment</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Number of effects = </span><span class="si">{</span><span class="n">num_effects</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">control</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">model</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.add_comment">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.add_comment">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_comment</span><span class="p">(</span><span class="n">comment</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Add a comment to the control</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.init_template">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.init_template">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">init_template</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Perform any adapter-specific initialization, e.g., initialize THETA/OMEGA/SIGMA blocks.</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.can_omega_search">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.can_omega_search">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_omega_search</span><span class="p">(</span><span class="n">template_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Tell if it's possible to perform omega search with current template</span>
+<span class="sd">        If not, second member tells why</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_max_search_block">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_max_search_block">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_max_search_block</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.get_omega_search_pattern">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_omega_search_pattern">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_omega_search_pattern</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+
+
+<div class="viewcode-block" id="ModelEngineAdapter.remove_comments">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.remove_comments">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove_comments</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        """</span>
+
+        <span class="k">pass</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="get_model_phenotype">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.get_model_phenotype">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_model_phenotype</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">get_engine_adapter</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">engine_adapter</span><span class="p">)</span><span class="o">.</span><span class="n">make_control</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">model_code</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="register_engine_adapter">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.register_engine_adapter">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register_engine_adapter</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">engine</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">_ENGINES</span>
+
+    <span class="n">_ENGINES</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine</span></div>
+
+
+
+<div class="viewcode-block" id="get_engine_adapter">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelEngineAdapter.get_engine_adapter">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_engine_adapter</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelEngineAdapter</span><span class="p">:</span>
+    <span class="k">global</span> <span class="n">_ENGINES</span>
+
+    <span class="k">return</span> <span class="n">_ENGINES</span><span class="p">[</span><span class="n">name</span><span class="p">]</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

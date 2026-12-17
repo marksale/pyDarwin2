@@ -1,0 +1,313 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms.effect_limit &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms.effect_limit</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.algorithms.effect_limit</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">binom</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_effects_val</span><span class="p">(</span><span class="n">token_set</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">token_set</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"effects"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"effect"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"="</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_num_effects</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    calculate the number of effects in each token set in each token group</span>
+<span class="sd">    Note that the num_effect count will include all token sets, including non-influential tokens</span>
+<span class="sd">    """</span>
+    <span class="n">num_effects</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+    <span class="n">max_effects</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">use_effect_limit</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+            <span class="n">group_effects</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+
+            <span class="k">for</span> <span class="n">token_set</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">[</span><span class="n">group</span><span class="p">]:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">_get_effects_val</span><span class="p">(</span><span class="n">token_set</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The final string in token set </span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2"> should be 'effects = n', where n &gt;= 0. n set to 0."</span><span class="p">)</span>
+                    <span class="n">value</span> <span class="o">=</span> <span class="mi">0</span>
+
+                <span class="n">group_effects</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+            <span class="n">num_effects</span><span class="p">[</span><span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="n">group_effects</span>
+            <span class="n">max_effects</span> <span class="o">+=</span> <span class="nb">max</span><span class="p">(</span><span class="n">group_effects</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span> <span class="o">&gt;=</span> <span class="n">max_effects</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Effect limit (</span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span><span class="si">}</span><span class="s2">) is greater than the maximum possible effects (</span><span class="si">{</span><span class="n">max_effects</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"exiting"</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">num_effects</span><span class="p">,</span> <span class="n">max_effects</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_binom_to_zero</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">max_effects</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    param x: value to be tested (x in binomial)</span>
+<span class="sd">    param max_effects: p in binomial</span>
+<span class="sd">    """</span>
+    <span class="c1"># target fraction of samples with &lt; effect_limit hard coded as 0.8</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">binom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span><span class="p">,</span> <span class="n">max_effects</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">p</span> <span class="o">-</span> <span class="mf">0.8</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_probabilities</span><span class="p">(</span><span class="n">num_effects</span><span class="p">,</span> <span class="n">max_effects</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    param num_effects: list of number of effects in each set for each group</span>
+<span class="sd">    param total_effects: total # of effects in all groups</span>
+<span class="sd">    """</span>
+    <span class="c1"># goal is probabilities such that 80% of samples have total effects &lt;= effect_limit</span>
+    <span class="c1"># get p_per_effect for 80% good samples</span>
+    <span class="n">p_per_effect</span> <span class="o">=</span> <span class="n">bisect</span><span class="p">(</span><span class="n">_binom_to_zero</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">max_effects</span><span class="p">)</span>
+
+    <span class="c1"># need total effects or fewer of all groups</span>
+    <span class="c1"># divide the probability of effects across all groups, non-zero effect set</span>
+    <span class="c1"># divided proportional to # of effects, (e.g., if 2 effect, p(that set) = p_per_effect/2</span>
+    <span class="c1"># dividing remaining probability among zero effect sets</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">this_group</span> <span class="ow">in</span> <span class="n">num_effects</span><span class="p">:</span>
+        <span class="n">cur_group_probs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">num_effects</span><span class="p">[</span><span class="n">this_group</span><span class="p">]))</span>
+
+        <span class="n">zero_sets</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">num_effects</span><span class="p">[</span><span class="n">this_group</span><span class="p">])</span> <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">non_zero_sets</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">num_effects</span><span class="p">[</span><span class="n">this_group</span><span class="p">])</span> <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">n_zero_sets</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">zero_sets</span><span class="p">)</span>  <span class="c1"># (x == 0 for x in zero_sets)</span>
+        <span class="n">n_non_zero_sets</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">non_zero_sets</span><span class="p">)</span>
+
+        <span class="c1"># non_zero_slice = tuple(slice(x) for x in non_zero_sets)</span>
+        <span class="c1"># for each non_zero set, p(1 effect) will equal p_per_effect</span>
+        <span class="c1"># so, if 2 effects p_per_effect/2</span>
+        <span class="k">for</span> <span class="n">this_set</span> <span class="ow">in</span> <span class="n">non_zero_sets</span><span class="p">:</span>
+            <span class="n">cur_group_probs</span><span class="p">[</span><span class="n">this_set</span><span class="p">]</span> <span class="o">=</span> <span class="n">p_per_effect</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_non_zero_sets</span> <span class="o">*</span> <span class="n">num_effects</span><span class="p">[</span><span class="n">this_group</span><span class="p">][</span><span class="n">this_set</span><span class="p">])</span>
+
+        <span class="n">sum_non_zero_prob</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">cur_group_probs</span><span class="p">[</span><span class="n">non_zero_sets</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">n_zero_sets</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">zero_prob</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">sum_non_zero_prob</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_zero_sets</span>
+            <span class="n">cur_group_probs</span><span class="p">[</span><span class="n">zero_sets</span><span class="p">]</span> <span class="o">=</span> <span class="n">zero_prob</span>
+
+        <span class="c1"># but if all set are non_zero, you're going to get one of them, so scale to sum = 1,</span>
+        <span class="c1"># may as well scale, regardless</span>
+        <span class="n">cur_group_probs</span> <span class="o">=</span> <span class="n">cur_group_probs</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">cur_group_probs</span><span class="p">)</span>
+
+        <span class="c1"># will be integer, need to convert to bits</span>
+        <span class="n">probs</span><span class="p">[</span><span class="n">this_group</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur_group_probs</span>
+
+    <span class="k">return</span> <span class="n">probs</span>
+
+
+<div class="viewcode-block" id="WeightedSampler">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.effect_limit.WeightedSampler">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WeightedSampler</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">tokens</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gene_max</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">gene_max</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gene_length</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">gene_length</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">zero_ind</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_effects</span><span class="p">,</span> <span class="n">max_effect</span> <span class="o">=</span> <span class="n">_get_num_effects</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">tokens</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probabilities</span> <span class="o">=</span> <span class="n">_get_probabilities</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_effects</span><span class="p">,</span> <span class="n">max_effect</span><span class="p">)</span>
+
+<div class="viewcode-block" id="WeightedSampler.create_individual">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.effect_limit.WeightedSampler.create_individual">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_individual</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">ind_codes_as_int</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">zero_ind</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">while</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+            <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="n">cur_ind_num_effects</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">cur_group</span> <span class="o">=</span> <span class="mi">0</span>
+
+            <span class="k">for</span> <span class="n">this_group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">:</span>
+                <span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">probabilities</span><span class="p">[</span><span class="n">this_group</span><span class="p">]</span>
+                <span class="n">cur_string</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="n">p</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">ind_codes_as_int</span><span class="p">[</span><span class="n">cur_group</span><span class="p">]</span> <span class="o">=</span> <span class="n">cur_string</span>
+                <span class="n">cur_ind_num_effects</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_effects</span><span class="p">[</span><span class="n">this_group</span><span class="p">][</span><span class="n">cur_string</span><span class="p">]</span>
+
+                <span class="n">cur_group</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="k">if</span> <span class="n">cur_ind_num_effects</span> <span class="o">&lt;=</span> <span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span><span class="p">:</span>
+                <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">99</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unable to find genome with &lt;= </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">effect_limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">bits</span> <span class="o">=</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_int</span><span class="p">(</span><span class="n">ind_codes_as_int</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gene_max</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gene_length</span><span class="p">)</span><span class="o">.</span><span class="n">FullBinCode</span>
+
+        <span class="k">return</span> <span class="n">bits</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="get_pop_num_effects">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.effect_limit.get_pop_num_effects">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_pop_num_effects</span><span class="p">(</span><span class="n">phenotype</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">all_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">num_effects</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">tokens</span> <span class="o">=</span> <span class="nb">list</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">this_ind</span> <span class="ow">in</span> <span class="n">phenotype</span><span class="p">:</span>
+        <span class="n">tokens</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">tok_set</span><span class="p">[</span><span class="n">gene</span><span class="p">]</span> <span class="k">for</span> <span class="n">tok_set</span><span class="p">,</span> <span class="n">gene</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">all_tokens</span><span class="p">,</span> <span class="n">this_ind</span><span class="p">)])</span>
+
+    <span class="k">for</span> <span class="n">individual</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="n">cur_n_effects</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">token_set</span> <span class="ow">in</span> <span class="n">individual</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">_get_effects_val</span><span class="p">(</span><span class="n">token_set</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">cur_n_effects</span> <span class="o">+=</span> <span class="n">value</span>
+
+        <span class="n">num_effects</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur_n_effects</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">num_effects</span></div>
+
+
+
+<div class="viewcode-block" id="trim_population">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.effect_limit.trim_population">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">trim_population</span><span class="p">(</span><span class="n">population</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">phenotype</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">all_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">effect_limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">num_effects</span> <span class="o">=</span> <span class="n">get_pop_num_effects</span><span class="p">(</span><span class="n">phenotype</span><span class="p">,</span> <span class="n">all_tokens</span><span class="p">)</span>
+    <span class="n">good_individuals</span> <span class="o">=</span> <span class="p">[</span><span class="n">element</span> <span class="o">&lt;=</span> <span class="n">effect_limit</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">num_effects</span><span class="p">]</span>
+
+    <span class="n">population</span> <span class="o">=</span> <span class="p">[</span><span class="n">element</span> <span class="k">for</span> <span class="n">element</span><span class="p">,</span> <span class="n">flag</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">good_individuals</span><span class="p">)</span> <span class="k">if</span> <span class="n">flag</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">population</span><span class="p">,</span> <span class="n">num_effects</span><span class="p">,</span> <span class="n">good_individuals</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

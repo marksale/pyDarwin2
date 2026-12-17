@@ -1,0 +1,523 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms.run_downhill &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms.run_downhill</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.algorithms.run_downhill</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">distance_matrix</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_n_best_index</span><span class="p">,</span> <span class="n">get_n_worst_index</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">keep_going</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Population</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_distances</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">distance_matrix</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Niche</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">best_run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="n">best_run</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">runs_start</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">runs_finish</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_niches</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    find the best in each of num_niches, return the full model</span>
+<span class="sd">    argument is pop - list of full models</span>
+<span class="sd">    return value is list of models, of length num_niches</span>
+<span class="sd">    """</span>
+
+    <span class="n">crash_value</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+    <span class="n">fitnesses</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+    <span class="n">all_codes</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+
+    <span class="n">best_runs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">num_niches</span><span class="p">):</span>
+        <span class="c1"># below should exclude those already in a niche, as  the fitness should be set to 999999</span>
+        <span class="n">best_run</span> <span class="o">=</span> <span class="n">runs</span><span class="p">[</span><span class="n">get_n_best_index</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">fitnesses</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+
+        <span class="c1"># get the best in the current population</span>
+        <span class="n">best_code</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+
+        <span class="c1"># add the best in this_niche to the list of best</span>
+        <span class="n">best_runs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">best_run</span><span class="p">)</span>
+
+        <span class="c1"># get the distance of all from the best</span>
+        <span class="n">distance</span> <span class="o">=</span> <span class="n">_get_distances</span><span class="p">([</span><span class="n">best_code</span><span class="p">],</span> <span class="n">all_codes</span><span class="p">)</span>
+
+        <span class="c1"># get list of all &lt; niche radius</span>
+        <span class="n">in_niche</span> <span class="o">=</span> <span class="p">(</span><span class="n">distance</span> <span class="o">&lt;=</span> <span class="n">options</span><span class="o">.</span><span class="n">niche_radius</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">in_niche</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">in_niche</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="n">fitnesses</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">crash_value</span>
+
+        <span class="c1"># set the fitness of all in this niche to large value, so they aren't in the next search for best</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">crash_value</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">fitnesses</span><span class="p">):</span>  <span class="c1"># check if all are already in a niche</span>
+            <span class="k">break</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">_Niche</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">best_runs</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_downhill_population</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">niches</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">step_num</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                             <span class="n">unique_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Population</span><span class="p">:</span>
+    <span class="n">test_models</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">niches_this_loop</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">niche</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">niche</span><span class="o">.</span><span class="n">done</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_models</span><span class="p">)</span>
+        <span class="c1"># need to adjust runs_start for models deleted due &gt; effect_limit</span>
+
+        <span class="n">niches_this_loop</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="c1"># only need to identify niches, so we can do downhill on the best in each niche</span>
+        <span class="n">best_run</span> <span class="o">=</span> <span class="n">niche</span><span class="o">.</span><span class="n">best_run</span>
+        <span class="n">best_code</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+        <span class="n">best_fit</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+
+        <span class="n">fitness_text</span> <span class="o">=</span> <span class="s1">''</span> <span class="k">if</span> <span class="n">best_fit</span> <span class="o">==</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">" fitness = </span><span class="si">{</span><span class="n">best_fit</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">,"</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"code for niche (minimal binary) </span><span class="si">{</span><span class="n">niches_this_loop</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">best_code</span><span class="si">}</span><span class="s2">,"</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fitness_text</span><span class="si">}</span><span class="s2"> model #  </span><span class="si">{</span><span class="n">best_run</span><span class="o">.</span><span class="n">file_stem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># will always be minimal binary at this point</span>
+        <span class="k">for</span> <span class="n">this_bit</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">best_code</span><span class="p">)):</span>
+            <span class="c1"># change this_bit</span>
+            <span class="n">test_ind</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">best_code</span><span class="p">)</span>  <span class="c1"># deep copy, not reference</span>
+            <span class="n">test_ind</span><span class="p">[</span><span class="n">this_bit</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">test_ind</span><span class="p">[</span><span class="n">this_bit</span><span class="p">]</span>
+            <span class="n">test_models</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">test_ind</span><span class="p">)</span>
+
+        <span class="n">niche</span><span class="o">.</span><span class="n">runs_finish</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_models</span><span class="p">)</span>
+
+    <span class="n">population</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">generation</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"D"</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">step_num</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                                       <span class="n">test_models</span><span class="p">,</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_min_binary</span><span class="p">,</span> <span class="n">niches</span><span class="o">=</span><span class="n">niches</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">unique_only</span><span class="p">:</span>
+        <span class="n">population</span><span class="o">.</span><span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">population</span><span class="o">.</span><span class="n">runs</span> <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">is_unique</span><span class="p">()]</span>
+
+    <span class="k">return</span> <span class="n">population</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_n_params</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">+</span> <span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_better_runs</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">best_run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">u_runs</span> <span class="o">=</span> <span class="n">_unique_runs</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">isMOGA3</span><span class="p">:</span>
+            <span class="n">best_f</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">f</span>
+            <span class="n">better_runs</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">best_f</span><span class="p">)):</span>
+                <span class="n">better</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">u_runs</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">f</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">best_f</span><span class="p">[</span><span class="n">i</span><span class="p">]],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">f</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+                <span class="n">better_runs</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">better</span><span class="p">[:</span><span class="n">options</span><span class="o">.</span><span class="n">max_local_grid_search_bits</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">best_ofv</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">ofv</span>
+            <span class="n">best_nep</span> <span class="o">=</span> <span class="n">_get_n_params</span><span class="p">(</span><span class="n">best_run</span><span class="p">)</span>
+
+            <span class="n">better_ofv</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">u_runs</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">ofv</span> <span class="o">&lt;</span> <span class="n">best_ofv</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">ofv</span><span class="p">)</span>
+            <span class="n">better_nep</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">u_runs</span> <span class="k">if</span> <span class="n">_get_n_params</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">best_nep</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">_get_n_params</span><span class="p">(</span><span class="n">r</span><span class="p">))</span>
+
+            <span class="n">better_runs</span> <span class="o">=</span> <span class="n">better_ofv</span><span class="p">[:</span><span class="n">options</span><span class="o">.</span><span class="n">max_local_grid_search_bits</span><span class="p">]</span> \
+                <span class="o">+</span> <span class="n">better_nep</span><span class="p">[:</span><span class="n">options</span><span class="o">.</span><span class="n">max_local_grid_search_bits</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">better_runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">u_runs</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="o">&lt;</span> <span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">]</span>
+
+        <span class="n">better_runs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">better_runs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">)</span>
+        <span class="n">better_runs</span> <span class="o">=</span> <span class="n">better_runs</span><span class="p">[:</span><span class="n">options</span><span class="o">.</span><span class="n">max_local_grid_search_bits</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">better_runs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_local_grid_search</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">niches</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">step_num</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                           <span class="n">unique_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">test_models</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">niche</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">niche</span><span class="o">.</span><span class="n">done</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">better_runs</span> <span class="o">=</span> <span class="n">_get_better_runs</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span><span class="p">:</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_finish</span><span class="p">],</span> <span class="n">niche</span><span class="o">.</span><span class="n">best_run</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">better_runs</span><span class="p">:</span>
+            <span class="n">niche</span><span class="o">.</span><span class="n">done</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">continue</span>
+
+        <span class="n">flip_bits</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">_get_flip_bit</span><span class="p">(</span><span class="n">niche</span><span class="o">.</span><span class="n">best_run</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">better_runs</span><span class="p">)))</span>
+        <span class="n">perms</span> <span class="o">=</span> <span class="p">[</span><span class="n">_int_to_bin</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">flip_bits</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="nb">len</span><span class="p">(</span><span class="n">flip_bits</span><span class="p">))]</span>
+
+        <span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_models</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">perms</span><span class="p">:</span>
+            <span class="n">new_run</span> <span class="o">=</span> <span class="n">niche</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">flip_bits</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+                <span class="n">new_run</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span>
+
+            <span class="n">test_models</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_run</span><span class="p">)</span>
+
+        <span class="n">niche</span><span class="o">.</span><span class="n">runs_finish</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_models</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">test_models</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">runs</span>
+
+    <span class="n">population</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">generation</span><span class="p">)</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"D</span><span class="si">{</span><span class="n">step_num</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">G"</span><span class="p">,</span>
+                                       <span class="n">test_models</span><span class="p">,</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_min_binary</span><span class="p">,</span> <span class="n">niches</span><span class="o">=</span><span class="n">niches</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">unique_only</span><span class="p">:</span>
+        <span class="n">population</span><span class="o">.</span><span class="n">runs</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">population</span><span class="o">.</span><span class="n">runs</span> <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">is_unique</span><span class="p">()]</span>
+
+    <span class="k">if</span> <span class="n">population</span><span class="o">.</span><span class="n">runs</span><span class="p">:</span>
+        <span class="n">niches_left</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">([</span><span class="ow">not</span> <span class="n">n</span><span class="o">.</span><span class="n">done</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">])</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting local grid search, total of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="o">.</span><span class="n">runs</span><span class="p">)</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">niches_left</span><span class="si">}</span><span class="s2"> niches to be run."</span><span class="p">)</span>
+
+        <span class="n">population</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">population</span><span class="o">.</span><span class="n">runs</span>
+
+
+<div class="viewcode-block" id="do_moga_downhill_step">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.run_downhill.do_moga_downhill_step">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">do_moga_downhill_step</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">niche_runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">step_num</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">niches</span> <span class="o">=</span> <span class="p">[</span><span class="n">_Niche</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">niche_runs</span><span class="p">]</span>
+
+    <span class="n">pop</span> <span class="o">=</span> <span class="n">_get_downhill_population</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">niches</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">step_num</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pop</span><span class="o">.</span><span class="n">runs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting downhill step </span><span class="si">{</span><span class="n">step_num</span><span class="si">}</span><span class="s2">, total of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pop</span><span class="o">.</span><span class="n">runs</span><span class="p">)</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">niches</span><span class="p">)</span><span class="si">}</span><span class="s2"> niches to be run."</span><span class="p">)</span>
+
+    <span class="n">pop</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="n">runs</span> <span class="o">=</span> <span class="n">pop</span><span class="o">.</span><span class="n">runs</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">local_grid_search</span><span class="p">:</span>
+        <span class="n">runs</span> <span class="o">+=</span> <span class="n">_run_local_grid_search</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">template</span><span class="p">,</span> <span class="n">niches</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">step_num</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">runs</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_unique_runs</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">is_duplicate</span><span class="p">()]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_flip_bit</span><span class="p">(</span><span class="n">r1</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">r2</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">c1</span> <span class="o">=</span> <span class="n">r1</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+    <span class="n">c2</span> <span class="o">=</span> <span class="n">r2</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">c1</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">c1</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">!=</span> <span class="n">c2</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">i</span>
+
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_int_to_bin</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="nb">bin</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">2</span><span class="p">:]</span><span class="o">.</span><span class="n">rjust</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">))))</span>
+
+
+<div class="viewcode-block" id="run_downhill">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.run_downhill.run_downhill">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_downhill</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">pop</span><span class="p">:</span> <span class="n">Population</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run the downhill step, with full (2 bit) search if requested.</span>
+<span class="sd">    Finds N &lt;= :mono_ref:`num_niches &lt;num_niches_options_desc&gt;` niches in pop and replaces N worst models in pop</span>
+<span class="sd">    with best models from the niches.</span>
+<span class="sd">    If *return_all* is true, will return a list of ALL models.</span>
+<span class="sd">    """</span>
+    <span class="n">this_step</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="n">generation</span> <span class="o">=</span> <span class="n">pop</span><span class="o">.</span><span class="n">name</span>
+    <span class="n">fitnesses</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">pop</span><span class="o">.</span><span class="n">runs</span><span class="p">]</span>
+
+    <span class="c1"># while we're here, get the worst in the population, to replace them later</span>
+    <span class="n">worst</span> <span class="o">=</span> <span class="n">get_n_worst_index</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">num_niches</span><span class="p">,</span> <span class="n">fitnesses</span><span class="p">)</span>
+
+    <span class="n">niches</span> <span class="o">=</span> <span class="n">_get_niches</span><span class="p">(</span><span class="n">pop</span><span class="o">.</span><span class="n">runs</span><span class="p">)</span>
+    <span class="n">niches_num</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">niches</span><span class="p">)</span>
+
+    <span class="n">all_runs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">this_step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>  <span class="c1"># up to 99 steps</span>
+        <span class="n">niches_left</span> <span class="o">=</span> <span class="n">niches_num</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">([</span><span class="n">n</span><span class="o">.</span><span class="n">done</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">niches_left</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">break</span>
+
+        <span class="n">population</span> <span class="o">=</span> <span class="n">_get_downhill_population</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">niches</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">this_step</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting downhill step </span><span class="si">{</span><span class="n">this_step</span><span class="si">}</span><span class="s2">,"</span>
+                    <span class="sa">f</span><span class="s2">" total of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="o">.</span><span class="n">runs</span><span class="p">)</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">niches_left</span><span class="si">}</span><span class="s2"> niches to be run."</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">niche</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">niches</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">niche</span><span class="o">.</span><span class="n">done</span><span class="p">:</span>
+                <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_finish</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span><span class="si">}</span><span class="s2"> models in niche </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">population</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+        <span class="n">runs</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">runs</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">local_grid_search</span><span class="p">:</span>
+            <span class="n">runs</span> <span class="o">=</span> <span class="n">_run_local_grid_search</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">template</span><span class="p">,</span> <span class="n">niches</span><span class="p">,</span> <span class="n">generation</span><span class="p">,</span> <span class="n">this_step</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+                <span class="k">break</span>
+
+        <span class="c1"># check, for each niche, whether any in the fitnesses is better</span>
+        <span class="c1"># if so, that become the source for the next round</span>
+        <span class="c1"># repeat until there's no better runs</span>
+        <span class="k">for</span> <span class="n">niche</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">niche</span><span class="o">.</span><span class="n">done</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># pull out fitness from just this niche</span>
+            <span class="n">niche_fitnesses</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">[</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span><span class="p">:</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_finish</span><span class="p">]]</span>
+
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">niche_fitnesses</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">best_in_niche</span> <span class="o">=</span> <span class="n">get_n_best_index</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">niche_fitnesses</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="n">new_best_run</span> <span class="o">=</span> <span class="n">runs</span><span class="p">[</span><span class="n">niche</span><span class="o">.</span><span class="n">runs_start</span> <span class="o">+</span> <span class="n">best_in_niche</span><span class="p">]</span>
+
+                <span class="k">if</span> <span class="n">new_best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="o">&lt;</span> <span class="n">niche</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">:</span>
+                    <span class="n">niche</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="n">new_best_run</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">niche</span><span class="o">.</span><span class="n">done</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">niche</span><span class="o">.</span><span class="n">done</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">local_2_bit_search</span> <span class="ow">and</span> <span class="n">keep_going</span><span class="p">():</span>
+        <span class="n">best_niche_fitnesses</span> <span class="o">=</span> <span class="p">[</span><span class="n">niche</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="k">for</span> <span class="n">niche</span> <span class="ow">in</span> <span class="n">niches</span><span class="p">]</span>
+        <span class="n">best_niche</span> <span class="o">=</span> <span class="n">get_n_best_index</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">best_niche_fitnesses</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+        <span class="n">run_for_search</span> <span class="o">=</span> <span class="n">niches</span><span class="p">[</span><span class="n">best_niche</span><span class="p">]</span><span class="o">.</span><span class="n">best_run</span>
+        <span class="n">last_best_fitness</span> <span class="o">=</span> <span class="n">run_for_search</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Begin local exhaustive 2-bit search, generation = </span><span class="si">{</span><span class="n">generation</span><span class="si">}</span><span class="s2">, step = </span><span class="si">{</span><span class="n">this_step</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model for local exhaustive search = </span><span class="si">{</span><span class="n">run_for_search</span><span class="o">.</span><span class="n">file_stem</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"fitness = </span><span class="si">{</span><span class="n">run_for_search</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"phenotype = </span><span class="si">{</span><span class="n">run_for_search</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">phenotype</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">run_for_search</span><span class="p">,</span> <span class="n">runs</span> <span class="o">=</span> <span class="n">_full_search</span><span class="p">(</span><span class="n">template</span><span class="p">,</span> <span class="n">run_for_search</span><span class="p">,</span> <span class="n">generation</span><span class="p">)</span>
+
+        <span class="n">all_runs</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
+
+        <span class="c1"># replace the niche this one came from, to preserve diversity</span>
+        <span class="k">if</span> <span class="n">run_for_search</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="o">&lt;</span> <span class="n">last_best_fitness</span><span class="p">:</span>
+            <span class="n">niches</span><span class="p">[</span><span class="n">best_niche</span><span class="p">]</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="n">run_for_search</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"2-bit search, best model for step </span><span class="si">{</span><span class="n">this_step</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">run_for_search</span><span class="o">.</span><span class="n">file_stem</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"fitness = </span><span class="si">{</span><span class="n">run_for_search</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">niches</span><span class="p">)):</span>
+        <span class="n">pop</span><span class="o">.</span><span class="n">runs</span><span class="p">[</span><span class="n">worst</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">=</span> <span class="n">niches</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">best_run</span>
+
+    <span class="k">return</span> <span class="n">all_runs</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_change_each_bit</span><span class="p">(</span><span class="n">source_models</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>  <span class="c1"># only need upper triangle, add start row here</span>
+<span class="w">    </span><span class="sd">"""loop over either 1 or 2 radius </span>
+<span class="sd">    raised exception if radius is not 1 or 2</span>
+<span class="sd">    if, e.g, numbits is 16, and radius is 2, the number of models is 136 (16+15+14 + ...)</span>
+<span class="sd">    if 50 bits, then 1275 models (probably not doable??)</span>
+<span class="sd">    arguments are:</span>
+<span class="sd">    source_models - list o MinBinCode (not full models)</span>
+<span class="sd">    radius - integer of both wide to search, should always be 2?</span>
+<span class="sd">    returns:</span>
+<span class="sd">    list of all MinBinCode and radius"""</span>
+
+    <span class="n">models</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">source_models</span><span class="p">)):</span>  <span class="c1"># only upper triangle</span>
+        <span class="n">base_model</span> <span class="o">=</span> <span class="n">source_models</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+        <span class="k">for</span> <span class="n">this_bit</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">base_model</span><span class="p">)):</span>  <span class="c1"># only need upper triangle</span>
+            <span class="n">new_model</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">base_model</span><span class="p">)</span>
+            <span class="n">new_model</span><span class="p">[</span><span class="n">this_bit</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">new_model</span><span class="p">[</span><span class="n">this_bit</span><span class="p">]</span>
+
+            <span class="n">models</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">copy</span><span class="p">(</span><span class="n">new_model</span><span class="p">))</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">models</span><span class="p">)</span><span class="si">}</span><span class="s2"> models in local exhaustive search, </span><span class="si">{</span><span class="n">radius</span><span class="si">}</span><span class="s2"> bits"</span><span class="p">)</span>
+
+    <span class="n">radius</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">models</span><span class="p">,</span> <span class="n">radius</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_full_search</span><span class="p">(</span><span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">best_pre</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">base_generation</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""perform 2 bit search (radius should always be 2 bits), will always be called after run_downhill (1 bit search),</span>
+<span class="sd">    argument is:</span>
+<span class="sd">    best_pre - base model for search </span>
+<span class="sd">    Output:</span>
+<span class="sd">    single best model """</span>
+    <span class="n">this_step</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">best_pre_fitness</span> <span class="o">=</span> <span class="n">best_pre</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+    <span class="n">last_best_fitness</span> <span class="o">=</span> <span class="n">best_pre_fitness</span>
+    <span class="n">current_best_fitness</span> <span class="o">=</span> <span class="n">best_pre_fitness</span>
+    <span class="n">overall_best_run</span> <span class="o">=</span> <span class="n">best_pre</span>
+    <span class="n">current_best_model</span> <span class="o">=</span> <span class="n">best_pre</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+
+    <span class="n">all_runs</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">while</span> <span class="n">current_best_fitness</span> <span class="o">&lt;</span> <span class="n">last_best_fitness</span> <span class="ow">or</span> <span class="n">this_step</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># run at least once</span>
+        <span class="n">full_generation</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base_generation</span><span class="p">)</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"S</span><span class="si">{</span><span class="n">this_step</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">last_best_fitness</span> <span class="o">=</span> <span class="n">current_best_fitness</span>
+        <span class="n">radius</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">test_models</span> <span class="o">=</span> <span class="p">[</span><span class="n">current_best_model</span><span class="p">]</span>  <span class="c1"># start with just one, then call recursively for each radius</span>
+
+        <span class="k">while</span> <span class="n">radius</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">test_models</span><span class="p">,</span> <span class="n">radius</span> <span class="o">=</span> <span class="n">_change_each_bit</span><span class="p">(</span><span class="n">test_models</span><span class="p">,</span> <span class="n">radius</span><span class="p">)</span>
+
+        <span class="n">population</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="n">model_template</span><span class="p">,</span> <span class="n">full_generation</span><span class="p">,</span> <span class="n">test_models</span><span class="p">,</span> <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_min_binary</span><span class="p">)</span>
+
+        <span class="n">population</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">break</span>
+
+        <span class="n">best</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_run</span><span class="p">()</span>
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model for local exhaustive search = </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">file_stem</span><span class="si">}</span><span class="s2">, "</span>
+                    <span class="sa">f</span><span class="s2">"fitness = </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">current_best_fitness</span> <span class="o">=</span> <span class="n">best</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+
+        <span class="k">if</span> <span class="n">current_best_fitness</span> <span class="o">&lt;</span> <span class="n">last_best_fitness</span><span class="p">:</span>
+            <span class="n">current_best_model</span> <span class="o">=</span> <span class="n">best</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">MinBinCode</span>
+
+        <span class="k">if</span> <span class="n">current_best_fitness</span> <span class="o">&lt;</span> <span class="n">overall_best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">:</span>
+            <span class="n">overall_best_run</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">best</span><span class="p">)</span>
+
+        <span class="n">this_step</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">overall_best_run</span><span class="p">,</span> <span class="n">all_runs</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

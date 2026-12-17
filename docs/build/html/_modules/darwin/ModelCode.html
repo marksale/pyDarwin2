@@ -1,0 +1,331 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.ModelCode &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.ModelCode</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.ModelCode</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">_code_separator</span> <span class="o">=</span> <span class="s1">', '</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_code_to_str</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_code_separator</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">code</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_restore_code</span><span class="p">(</span><span class="n">stored</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">stored</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">stored</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">stored</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">_code_separator</span><span class="p">)]</span>
+
+    <span class="k">return</span> <span class="n">stored</span>
+
+
+<div class="viewcode-block" id="ModelCode">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelCode</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Class for model code, just to keep straight whether this is full binary, minimal binary, or integer</span>
+<span class="sd">    and to interconvert between them.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="ModelCode.from_full_binary">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode.from_full_binary">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_full_binary</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create ModelCode object from “full binary”</span>
+<span class="sd">        """</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
+
+        <span class="c1"># it may be an instance of deap.Individual - converting to a regular list</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">FullBinCode</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">FullBinCode</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_full_bin_int</span><span class="p">(</span><span class="n">gene_max</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_int_min_bin</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="ModelCode.from_min_binary">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode.from_min_binary">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_min_binary</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create ModelCode object from “minimal binary”</span>
+<span class="sd">        """</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">MinBinCode</span> <span class="o">=</span> <span class="n">code</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_min_bin_int</span><span class="p">(</span><span class="n">gene_max</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_int_full_bin</span><span class="p">(</span><span class="n">gene_max</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="ModelCode.from_int">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode.from_int">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_int</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">code</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Create ModelCode object from integers</span>
+<span class="sd">        """</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
+
+        <span class="c1"># numpy.int32 is not JSON serializable - converting to python int</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">IntCode</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">code</span><span class="p">]</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_int_min_bin</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">_convert_int_full_bin</span><span class="p">(</span><span class="n">gene_max</span><span class="p">,</span> <span class="n">length</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+<div class="viewcode-block" id="ModelCode.to_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode.to_dict">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s1">'IntCode'</span><span class="p">:</span> <span class="n">_code_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">IntCode</span><span class="p">),</span>
+            <span class="s1">'MinBinCode'</span><span class="p">:</span> <span class="n">_code_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">MinBinCode</span><span class="p">),</span>
+            <span class="s1">'FullBinCode'</span><span class="p">:</span> <span class="n">_code_to_str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">)</span>
+        <span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="ModelCode.from_dict">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.ModelCode.ModelCode.from_dict">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">src</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">()</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">IntCode</span> <span class="o">=</span> <span class="n">_restore_code</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="s1">'IntCode'</span><span class="p">])</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">MinBinCode</span> <span class="o">=</span> <span class="n">_restore_code</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="s1">'MinBinCode'</span><span class="p">])</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">FullBinCode</span> <span class="o">=</span> <span class="n">_restore_code</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="s1">'FullBinCode'</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">res</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_convert_full_bin_int</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Converts a "full binary" (e.g., from GA to integer (used to select token sets))</span>
+
+<span class="sd">        :param gene_max: integer list, maximum number of token sets in that token group</span>
+<span class="sd">        :param length: integer list, how long each gene is</span>
+
+<span class="sd">        Returns an integer array of which token goes into this model.</span>
+<span class="sd">        """</span>
+
+        <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="n">phenotype</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">this_num_bits</span><span class="p">,</span> <span class="n">this_max</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">):</span>
+            <span class="n">this_gene</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">this_num_bits</span><span class="p">]</span> <span class="ow">or</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">base_int</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">this_gene</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+            <span class="n">max_value</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">**</span> <span class="nb">len</span><span class="p">(</span><span class="n">this_gene</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># zero based, max number possible from bit string, 0 based (has the -1)</span>
+            <span class="c1"># maximum possible number of indexes that must be skipped to get max values</span>
+            <span class="c1"># to fit into fullMax possible values.</span>
+            <span class="n">max_num_dropped</span> <span class="o">=</span> <span class="n">max_value</span> <span class="o">-</span> <span class="n">this_max</span>
+            <span class="n">num_dropped</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">max_num_dropped</span> <span class="o">*</span> <span class="p">(</span><span class="n">base_int</span> <span class="o">/</span> <span class="n">max_value</span><span class="p">))</span>
+            <span class="n">full_int_val</span> <span class="o">=</span> <span class="n">base_int</span> <span class="o">-</span> <span class="n">num_dropped</span>
+
+            <span class="n">phenotype</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">full_int_val</span><span class="p">)</span>  <span class="c1"># value here???</span>
+
+            <span class="n">start</span> <span class="o">+=</span> <span class="n">this_num_bits</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">IntCode</span> <span class="o">=</span> <span class="n">phenotype</span>
+
+        <span class="k">return</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_convert_int_full_bin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Converts an integer array to "full binary"</span>
+<span class="sd">        back to GA compatible code, opposite of convert_full_bin_int).</span>
+
+<span class="sd">        :param gene_max: integer list, maximum number of token sets in that token group;</span>
+<span class="sd">        :param length: integer list, how long each gene is.</span>
+
+<span class="sd">        Returns array of binaries compatible with GA.</span>
+<span class="sd">        """</span>
+
+        <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+
+        <span class="k">for</span> <span class="n">baseInt</span><span class="p">,</span> <span class="n">this_max</span><span class="p">,</span> <span class="n">this_length</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">IntCode</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+            <span class="n">max_value</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">this_length</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># zero based</span>
+            <span class="n">max_num_added</span> <span class="o">=</span> <span class="n">max_value</span> <span class="o">-</span> <span class="n">this_max</span>  <span class="c1"># max is zero based</span>
+
+            <span class="k">if</span> <span class="n">this_max</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">num_added</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">max_num_added</span> <span class="o">*</span> <span class="p">(</span><span class="n">baseInt</span> <span class="o">/</span> <span class="p">(</span><span class="n">max_value</span> <span class="o">-</span> <span class="n">max_num_added</span><span class="p">)))</span>
+
+            <span class="n">full_int_val</span> <span class="o">=</span> <span class="n">baseInt</span> <span class="o">+</span> <span class="n">num_added</span>
+            <span class="n">full_bin_val</span> <span class="o">=</span> <span class="n">_int_to_bin</span><span class="p">(</span><span class="n">full_int_val</span><span class="p">,</span> <span class="n">this_length</span><span class="p">)</span>
+
+            <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">full_bin_val</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">FullBinCode</span> <span class="o">=</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_convert_min_bin_int</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Converts a "minimal binary" (e.g., used for downhill, just the integer value converted to binary - doesn't fill</span>
+<span class="sd">        in the entire n bit array).</span>
+<span class="sd">        Returns integer array of which token goes into this model.</span>
+<span class="sd">        """</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">this_gene</span><span class="p">,</span> <span class="n">this_max</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">gene_max</span><span class="p">):</span>
+            <span class="c1"># max is 0 based, everything is zero based</span>
+            <span class="n">last</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">this_gene</span>
+            <span class="n">binary</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">MinBinCode</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">last</span><span class="p">]</span> <span class="ow">or</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">string_ints</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">binary</span><span class="p">]</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">string_ints</span><span class="p">)</span>
+            <span class="n">int_val</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+            <span class="n">start</span> <span class="o">=</span> <span class="n">last</span>
+
+            <span class="k">if</span> <span class="n">int_val</span> <span class="o">&gt;</span> <span class="n">this_max</span><span class="p">:</span>  <span class="c1"># int_val and this_max are both zero based</span>
+                <span class="c1"># e.g. if 1,1, converts to 3, if max is 2 (3 values, 0,1,2)</span>
+                <span class="c1"># then rolls over to 0, so need to subtract one more</span>
+                <span class="n">int_val</span> <span class="o">-=</span> <span class="n">this_max</span> <span class="o">-</span> <span class="mi">1</span>
+                <span class="c1"># of value is 7 and max is 4 (5 options), should wrap to 2</span>
+
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">int_val</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">IntCode</span> <span class="o">=</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_convert_int_min_bin</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Converts an integer array to "minimal binary" (e.g., used for downhill, just the integer value converted</span>
+<span class="sd">        to binary - doesn't fill in the entire n bit array).</span>
+<span class="sd">        """</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">cur_gene</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="k">for</span> <span class="n">this_length</span> <span class="ow">in</span> <span class="n">length</span><span class="p">:</span>
+            <span class="n">this_gene</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">IntCode</span><span class="p">[</span><span class="n">cur_gene</span><span class="p">]</span>
+            <span class="n">cur_gene</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">this_length</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">res</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_int_to_bin</span><span class="p">(</span><span class="n">this_gene</span><span class="p">,</span> <span class="n">this_length</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">MinBinCode</span> <span class="o">=</span> <span class="n">res</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_int_to_bin</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">bin</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">rjust</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">))</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">value</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

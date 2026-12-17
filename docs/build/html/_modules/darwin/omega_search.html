@@ -1,0 +1,450 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.omega_search &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.omega_search</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.omega_search</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelCode</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.DarwinError</span><span class="w"> </span><span class="kn">import</span> <span class="n">DarwinError</span>
+
+<span class="n">_masks</span> <span class="o">=</span> <span class="p">[]</span>
+
+
+<div class="viewcode-block" id="apply_omega_bands">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.apply_omega_bands">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">apply_omega_bands</span><span class="p">(</span><span class="n">control</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">model_code</span><span class="p">:</span> <span class="n">ModelCode</span><span class="p">,</span> <span class="n">omega_band_pos</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">set_bands_impl</span><span class="p">:</span> <span class="nb">callable</span><span class="p">,</span>
+                      <span class="n">nlme</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="n">bands</span> <span class="o">=</span> <span class="s1">''</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_blocks</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">control</span><span class="p">,</span> <span class="n">bands</span>
+
+    <span class="k">if</span> <span class="n">nlme</span><span class="p">:</span>
+        <span class="n">band_width</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">mask_idx</span> <span class="o">=</span> <span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">[</span><span class="n">omega_band_pos</span><span class="p">:]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">band_width</span> <span class="o">=</span> <span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">[</span><span class="n">omega_band_pos</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">mask_idx</span> <span class="o">=</span> <span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">[</span><span class="n">omega_band_pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+
+    <span class="c1"># need to know where the band width is specified, rest is omega submatrices</span>
+    <span class="n">control</span><span class="p">,</span> <span class="n">band_arr</span> <span class="o">=</span> <span class="n">set_bands_impl</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">band_width</span><span class="p">,</span> <span class="n">mask_idx</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">band_arr</span><span class="p">:</span>
+        <span class="n">bands</span> <span class="o">=</span> <span class="s1">', '</span><span class="o">.</span> <span class="n">join</span><span class="p">(</span><span class="n">band_arr</span><span class="p">)</span>
+        <span class="n">bands</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">", block: (</span><span class="si">{</span><span class="n">bands</span><span class="si">}</span><span class="s2">)"</span>
+
+    <span class="k">return</span> <span class="n">control</span><span class="p">,</span> <span class="n">bands</span></div>
+
+
+
+<div class="viewcode-block" id="get_bands">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.get_bands">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_bands</span><span class="p">(</span><span class="n">diag_block</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">band_width</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">mask_idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">max_len</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">nlme</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="n">len_d</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">diag_block</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">len_d</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">band_width</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">init_off_diags</span> <span class="o">=</span> <span class="p">[[</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">diag_block</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">init_off_diags</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="n">all_masks</span> <span class="o">=</span> <span class="n">get_omega_block_masks</span><span class="p">(</span><span class="n">max_len</span><span class="p">)</span>
+
+    <span class="n">masks</span> <span class="o">=</span> <span class="n">all_masks</span><span class="p">[</span><span class="n">mask_idx</span><span class="p">]</span>
+
+    <span class="n">last_end</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">masks</span><span class="p">:</span>
+        <span class="c1"># full block</span>
+        <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="n">max_len</span><span class="p">:</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="n">len_d</span>
+
+        <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">size</span>
+
+        <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">len_d</span><span class="p">:</span>
+            <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">last_end</span><span class="p">:</span>
+            <span class="n">init_off_diags</span> <span class="o">=</span> <span class="p">[[</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">diag_block</span><span class="p">[</span><span class="n">last_end</span><span class="p">:</span><span class="n">start</span><span class="p">]]</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">init_off_diags</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">nlme</span><span class="p">:</span>
+            <span class="n">init_off_diags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">([</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+                <span class="n">init_off_diags</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">diag_block</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">row</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">init_off_diags</span> <span class="o">=</span> <span class="n">find_band</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">band_width</span><span class="p">,</span> <span class="n">diag_block</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">init_off_diags</span><span class="p">,</span> <span class="n">size</span><span class="p">))</span>
+
+        <span class="n">last_end</span> <span class="o">=</span> <span class="n">end</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">diag_block</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">last_end</span><span class="p">:</span>
+        <span class="n">init_off_diags</span> <span class="o">=</span> <span class="p">[[</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">diag_block</span><span class="p">[</span><span class="n">last_end</span><span class="p">:]]</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">init_off_diags</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">res</span></div>
+
+
+
+<div class="viewcode-block" id="find_band">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.find_band">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_band</span><span class="p">(</span><span class="n">omega_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">band_width</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">omega_block</span><span class="p">:</span> <span class="nb">list</span><span class="p">):</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="n">init_off_diags</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">([</span><span class="n">omega_size</span><span class="p">,</span> <span class="n">omega_size</span><span class="p">])</span>
+
+    <span class="n">is_pos_def</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">while</span> <span class="ow">not</span> <span class="n">is_pos_def</span><span class="p">:</span>
+        <span class="n">factor</span> <span class="o">*=</span> <span class="mf">0.5</span>
+
+        <span class="c1"># same random numbers each time, for all models and each loop looking PD</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">options</span><span class="o">.</span><span class="n">random_seed</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">omega_size</span><span class="p">):</span>
+            <span class="n">row_diag</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">omega_block</span><span class="p">[</span><span class="n">row</span><span class="p">])</span>
+            <span class="n">init_off_diags</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">omega_block</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
+
+            <span class="k">for</span> <span class="n">this_col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+                <span class="n">col_diag</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">omega_block</span><span class="p">[</span><span class="n">this_col</span><span class="p">])</span>
+
+                <span class="c1"># for off diagonals, pick a random number between +/- val</span>
+                <span class="n">val</span> <span class="o">=</span> <span class="n">factor</span> <span class="o">*</span> <span class="n">row_diag</span> <span class="o">*</span> <span class="n">col_diag</span>
+                <span class="n">val</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">val</span><span class="p">,</span> <span class="n">val</span><span class="p">)</span>
+
+                <span class="c1"># minimum abs value of 0.0000001, 0.0 will give error in NONMEM</span>
+                <span class="n">val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">val</span><span class="p">),</span> <span class="mf">0.0000001</span><span class="p">))</span>  <span class="c1"># keep sign, but abs(val) &gt;=0.0000001</span>
+
+                <span class="c1"># give nmtran error</span>
+                <span class="n">init_off_diags</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">this_col</span><span class="p">]</span> <span class="o">=</span> <span class="n">init_off_diags</span><span class="p">[</span><span class="n">this_col</span><span class="p">,</span> <span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>
+
+        <span class="c1"># set any bands &gt; bandwidth to 0</span>
+        <span class="k">for</span> <span class="n">band_row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">((</span><span class="n">band_width</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">omega_size</span><span class="p">):</span>  <span class="c1"># start in row after bandwidth</span>
+            <span class="k">for</span> <span class="n">band_col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">band_row</span> <span class="o">-</span> <span class="n">band_width</span><span class="p">)):</span>
+                <span class="n">init_off_diags</span><span class="p">[</span><span class="n">band_col</span><span class="p">,</span> <span class="n">band_row</span><span class="p">]</span> <span class="o">=</span> <span class="n">init_off_diags</span><span class="p">[</span><span class="n">band_row</span><span class="p">,</span> <span class="n">band_col</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+
+        <span class="n">is_pos_def</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvals</span><span class="p">(</span><span class="n">init_off_diags</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># matrix must be symmetrical</span>
+
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Cannot find positive definite Omega matrix, consider not using search_omega </span><span class="se">\</span>
+<span class="s2">            or increasing diagonal element initial estimates"</span><span class="p">)</span>
+            <span class="k">break</span>
+
+    <span class="k">return</span> <span class="n">init_off_diags</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_masks2</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">min_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">max_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="n">me</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">max_size</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">min_size</span><span class="p">,</span> <span class="n">me</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">end</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">t</span> <span class="o">=</span> <span class="p">[(</span><span class="n">start</span><span class="p">,</span> <span class="n">i</span><span class="p">)]</span>
+
+        <span class="k">yield</span> <span class="n">t</span>
+
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">m2</span> <span class="ow">in</span> <span class="n">_get_masks2</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">min_size</span><span class="p">,</span> <span class="n">max_size</span><span class="p">):</span>
+                <span class="k">yield</span> <span class="n">t</span> <span class="o">+</span> <span class="n">m2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_masks</span><span class="p">(</span><span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">min_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">max_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">search_omega_sub_matrix</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_band_width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># no block is band_width = 0</span>
+            <span class="k">return</span> <span class="p">[[(</span><span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">)]]</span>
+
+        <span class="k">return</span> <span class="p">[[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">)]]</span>
+
+    <span class="n">masks</span> <span class="o">=</span> <span class="p">[[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]]</span>
+
+    <span class="k">if</span> <span class="n">max_size</span> <span class="o">&lt;</span> <span class="n">end</span><span class="p">:</span>
+        <span class="c1"># otherwise it will be added as one of possible submatrices</span>
+        <span class="n">masks</span><span class="o">.</span><span class="n">append</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="n">end</span><span class="p">)])</span>
+
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">mask</span> <span class="ow">in</span> <span class="n">_get_masks2</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">min_size</span><span class="p">,</span> <span class="n">max_size</span><span class="p">):</span>
+            <span class="n">masks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">masks</span>
+
+
+<div class="viewcode-block" id="get_omega_block_masks">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.get_omega_block_masks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_omega_block_masks</span><span class="p">(</span><span class="n">search_len</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+    <span class="k">global</span> <span class="n">_masks</span>
+
+    <span class="n">search_len</span> <span class="o">=</span> <span class="n">search_len</span> <span class="ow">or</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_search_len</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_masks</span><span class="p">:</span>
+        <span class="n">_masks</span> <span class="o">=</span> <span class="p">[[],</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">OMEGA_SEARCH_LIMIT</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">_masks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_get_masks</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">max_omega_sub_matrix</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">_masks</span><span class="p">[</span><span class="n">search_len</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="extract_omega_search_blocks">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.extract_omega_search_blocks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_omega_search_blocks</span><span class="p">(</span><span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="n">matches</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+
+    <span class="n">data</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">data0</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">occ0</span><span class="p">,</span> <span class="n">occ</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
+        <span class="n">data0</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">occ0</span><span class="p">)</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">occ</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">data</span><span class="p">,</span> <span class="n">data0</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_subtree</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">is_sb</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_sb</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">sblocks</span><span class="p">,</span> <span class="n">full_search_blocks</span><span class="p">)</span> <span class="o">=</span> <span class="n">extract_omega_search_blocks</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sb</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">full_search_blocks</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">tt</span> <span class="ow">in</span> <span class="n">_get_subtree</span><span class="p">(</span><span class="n">sb</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">pattern</span><span class="p">):</span>
+                <span class="k">yield</span> <span class="n">tt</span>
+
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">sb</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+
+    <span class="n">toks</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\{([^\[</span><span class="si">{}</span><span class="s1">]+)\[(\d+)]}'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">toks</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">is_sb</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">text</span>
+        <span class="k">return</span>
+
+    <span class="p">(</span><span class="n">tok</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">[</span><span class="n">tok</span><span class="p">]:</span>
+        <span class="k">for</span> <span class="n">tt</span> <span class="ow">in</span> <span class="n">_get_subtree</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'{'</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tok</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]"</span> <span class="o">+</span> <span class="s1">'}'</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">is_sb</span><span class="p">,</span> <span class="n">pattern</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">tt</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_merge_trees</span><span class="p">(</span><span class="n">tree</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">,</span> <span class="n">subtree</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">subtree</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tree</span><span class="p">:</span>
+            <span class="n">tree</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">subtree</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tree</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">subtree</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_subtree2</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">is_sb</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subtree</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderedDict</span><span class="p">:</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_sb</span><span class="p">:</span>
+        <span class="p">(</span><span class="n">sblocks</span><span class="p">,</span> <span class="n">full_search_blocks</span><span class="p">)</span> <span class="o">=</span> <span class="n">extract_omega_search_blocks</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sb</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">full_search_blocks</span><span class="p">):</span>
+            <span class="n">tt</span> <span class="o">=</span> <span class="n">_get_subtree2</span><span class="p">(</span><span class="n">sb</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">_merge_trees</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">tt</span><span class="p">)</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">sb</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">subtree</span><span class="p">:</span>
+                <span class="n">_merge_trees</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">subtree</span><span class="p">)</span>
+
+    <span class="n">toks</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\{([^\[</span><span class="si">{}</span><span class="s1">]+)\[(\d+)]}'</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">toks</span> <span class="ow">and</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">options</span><span class="o">.</span><span class="n">TOKEN_NESTING_LIMIT</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DarwinError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are more than </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">TOKEN_NESTING_LIMIT</span><span class="si">}</span><span class="s2"> levels of nested tokens."</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="p">(</span><span class="n">tok</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">[</span><span class="n">tok</span><span class="p">]:</span>
+            <span class="n">tt</span> <span class="o">=</span> <span class="n">_get_subtree2</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">is_sb</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="p">{</span><span class="n">tok</span><span class="p">:</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span> <span class="mi">1</span><span class="p">}},</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">is_sb</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">tt</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">_merge_trees</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">tt</span><span class="p">)</span>
+            <span class="n">_merge_trees</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="p">{</span><span class="n">tok</span><span class="p">:</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span> <span class="mi">1</span><span class="p">}})</span>
+
+    <span class="k">return</span> <span class="n">tree</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_trim_model</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">_get_subtree2</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">pattern</span><span class="p">)</span>
+
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">])):</span>
+                <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tree</span> <span class="ow">or</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tree</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span>
+                    <span class="n">tokens</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="s1">''</span>
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'{'</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">]"</span> <span class="o">+</span> <span class="s1">'}'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">]):</span>
+                <span class="k">del</span> <span class="n">tokens</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">text</span><span class="p">,</span> <span class="n">tokens</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_max_search_block</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">:</span> <span class="nb">callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">max_len</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_get_subtree</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">pattern</span><span class="p">):</span>
+        <span class="p">(</span><span class="n">sblocks</span><span class="p">,</span> <span class="n">full_search_blocks</span><span class="p">)</span> <span class="o">=</span> <span class="n">extract_omega_search_blocks</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">sb</span> <span class="ow">in</span> <span class="n">sblocks</span><span class="p">:</span>
+            <span class="n">sb</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\s+|^\s*\n(\s*\n)+'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">sb</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+
+            <span class="n">max_len</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">get_omega_block</span><span class="p">(</span><span class="n">sb</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">))),</span> <span class="n">max_len</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">max_len</span>
+
+
+<div class="viewcode-block" id="get_max_search_block">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.omega_search.get_max_search_block">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_max_search_block</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">template_tokens</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">:</span> <span class="nb">callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">tokens</span><span class="p">)</span> <span class="o">=</span> <span class="n">_trim_model</span><span class="p">(</span><span class="n">template_text</span><span class="p">,</span> <span class="n">template_tokens</span><span class="p">,</span> <span class="n">pattern</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">individual_omega_search</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_get_max_search_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">_get_max_search_block</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">),</span> <span class="p">[]</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_max_search_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">pattern</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">:</span> <span class="nb">callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+    <span class="n">max_len</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">max_lens</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="p">(</span><span class="n">sblocks</span><span class="p">,</span> <span class="n">full_search_blocks</span><span class="p">)</span> <span class="o">=</span> <span class="n">extract_omega_search_blocks</span><span class="p">(</span><span class="n">pattern</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">fsb</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">full_search_blocks</span><span class="p">):</span>
+        <span class="n">ll</span> <span class="o">=</span> <span class="n">_get_max_search_block</span><span class="p">(</span><span class="n">fsb</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">get_omega_block</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">ll</span> <span class="o">&gt;</span> <span class="n">options</span><span class="o">.</span><span class="n">OMEGA_SEARCH_LIMIT</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">fsb</span><span class="p">)</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Omega search block size is too big, resetting to </span><span class="si">{</span><span class="n">options</span><span class="o">.</span><span class="n">OMEGA_SEARCH_LIMIT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">ll</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">OMEGA_SEARCH_LIMIT</span>
+
+        <span class="n">max_lens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ll</span><span class="p">)</span>
+
+        <span class="n">max_len</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">ll</span><span class="p">,</span> <span class="n">max_len</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">max_len</span><span class="p">,</span> <span class="n">max_lens</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,278 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.algorithms.GA &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.algorithms.GA</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.algorithms.GA</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.GlobalVars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GlobalVars</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">keep_going</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.algorithms.run_downhill</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_downhill</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Population</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Model</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelCode</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.DeapToolbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeapToolbox</span><span class="p">,</span> <span class="n">model_run_to_deap_ind</span>
+
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">DeprecationWarning</span><span class="p">)</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_GARunner</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span> <span class="n">pop_size</span><span class="p">,</span> <span class="n">elitist_num</span><span class="p">,</span> <span class="n">num_generations</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">template</span> <span class="o">=</span> <span class="n">template</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elitist_num</span> <span class="o">=</span> <span class="n">elitist_num</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">population</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_generations</span> <span class="o">=</span> <span class="n">num_generations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">toolbox</span> <span class="o">=</span> <span class="n">DeapToolbox</span><span class="p">(</span><span class="n">template</span><span class="p">)</span>
+        <span class="c1"># create an initial population of pop_size individuals (where</span>
+        <span class="c1"># each individual is a list of bits [0|1])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toolbox</span><span class="o">.</span><span class="n">new_population</span><span class="p">(</span><span class="n">pop_size</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_for_elitism</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toolbox</span><span class="o">.</span><span class="n">new_population</span><span class="p">(</span><span class="n">elitist_num</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_generation</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_generations</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting generation </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">toolbox</span><span class="o">.</span><span class="n">get_offspring</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span><span class="p">)</span>
+
+            <span class="c1"># replace first elitist_num individuals</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elitist_num</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">best_for_elitism</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">population</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">from_codes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">template</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span><span class="p">,</span>
+                                                <span class="n">ModelCode</span><span class="o">.</span><span class="n">from_full_binary</span><span class="p">,</span> <span class="n">max_iteration</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">num_generations</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">population</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">for</span> <span class="n">ind</span><span class="p">,</span> <span class="n">run</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pop_full_bits</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">population</span><span class="o">.</span><span class="n">runs</span><span class="p">):</span>
+            <span class="n">ind</span><span class="o">.</span><span class="n">fitness</span><span class="o">.</span><span class="n">values</span> <span class="o">=</span> <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">,)</span>
+
+        <span class="n">best_runs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">population</span><span class="o">.</span><span class="n">get_best_runs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elitist_num</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_for_elitism</span> <span class="o">=</span> <span class="p">[</span><span class="n">model_run_to_deap_ind</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">best_runs</span><span class="p">]</span>
+
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_downhill</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population</span><span class="p">:</span> <span class="n">Population</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        pop will have the fitnesses without the niche penalty here</span>
+<span class="sd">        add local exhaustive search here??</span>
+<span class="sd">        param: Population</span>
+<span class="sd">        """</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Starting downhill generation = </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">best_runs</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_runs</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">num_niches</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"current best model(s) ="</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">best_runs</span><span class="p">:</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"generation </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">, ind </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s2">, fitness = </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">run_downhill</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">template</span><span class="p">,</span> <span class="n">population</span><span class="p">)</span>
+
+        <span class="n">best_runs</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_runs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">elitist_num</span><span class="p">)</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Done with downhill step, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">. best fitness = </span><span class="si">{</span><span class="n">best_runs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># redo best_for_elitism, after downhill</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">best_for_elitism</span> <span class="o">=</span> <span class="p">[</span><span class="n">model_run_to_deap_ind</span><span class="p">(</span><span class="n">run</span><span class="p">)</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">best_runs</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="run_ga">
+<a class="viewcode-back" href="../../../api/darwin.algorithms.html#darwin.algorithms.GA.run_ga">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_ga</span><span class="p">(</span><span class="n">model_template</span><span class="p">:</span> <span class="n">Template</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelRun</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Run the Genetic Algorithm (GA) search, using the DEAP (https://github.com/deap/deap) packages.</span>
+<span class="sd">    The template object includes the control file template and all the token groups.</span>
+
+<span class="sd">    :param model_template: Template object for the search</span>
+<span class="sd">    :type model_template: Template</span>
+<span class="sd">    :return: The single best model from the search</span>
+<span class="sd">    :rtype: Model</span>
+<span class="sd">    """</span>
+    <span class="n">pop_size</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">population_size</span>
+    <span class="n">elitist_num</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">GA</span><span class="p">[</span><span class="s1">'elitist_num'</span><span class="p">]</span>
+    <span class="n">downhill_period</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">downhill_period</span>
+
+    <span class="n">runner</span> <span class="o">=</span> <span class="n">_GARunner</span><span class="p">(</span><span class="n">model_template</span><span class="p">,</span> <span class="n">pop_size</span><span class="p">,</span> <span class="n">elitist_num</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">num_generations</span><span class="p">)</span>
+
+    <span class="n">generations_no_change</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="n">overall_best_fitness</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+    <span class="c1"># Begin evolution</span>
+    <span class="k">while</span> <span class="n">runner</span><span class="o">.</span><span class="n">run_generation</span><span class="p">():</span>
+        <span class="n">population</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">population</span>
+
+        <span class="k">if</span> <span class="n">downhill_period</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">runner</span><span class="o">.</span><span class="n">generation</span> <span class="o">%</span> <span class="n">downhill_period</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">runner</span><span class="o">.</span><span class="n">run_downhill</span><span class="p">(</span><span class="n">population</span><span class="p">)</span>
+
+        <span class="n">best_run</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_run</span><span class="p">()</span>
+        <span class="n">best_fitness</span> <span class="o">=</span> <span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Current generation best genome = </span><span class="si">{</span><span class="n">best_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="si">}</span><span class="s2">,"</span>
+                    <span class="sa">f</span><span class="s2">" best fitness = </span><span class="si">{</span><span class="n">best_fitness</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">best_fitness</span> <span class="o">&lt;</span> <span class="n">overall_best_fitness</span><span class="p">:</span>
+            <span class="n">generations_no_change</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Better fitness found, generation = </span><span class="si">{</span><span class="n">runner</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">,"</span>
+                        <span class="sa">f</span><span class="s2">" new best fitness = </span><span class="si">{</span><span class="n">best_fitness</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">generations_no_change</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No change in fitness for </span><span class="si">{</span><span class="n">generations_no_change</span><span class="si">}</span><span class="s2"> generations,"</span>
+                        <span class="sa">f</span><span class="s2">" best fitness = </span><span class="si">{</span><span class="n">overall_best_fitness</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">best_run_overall</span> <span class="o">=</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="ow">or</span> <span class="n">best_run</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Best overall fitness = </span><span class="si">{</span><span class="n">best_run_overall</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s2">4f</span><span class="si">}</span><span class="s2">,"</span>
+                    <span class="sa">f</span><span class="s2">" iteration </span><span class="si">{</span><span class="n">best_run_overall</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">, model </span><span class="si">{</span><span class="n">best_run_overall</span><span class="o">.</span><span class="n">model_num</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">overall_best_fitness</span> <span class="o">=</span> <span class="n">best_run_overall</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"-- End of GA component at </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">()</span><span class="si">}</span><span class="s2"> --"</span><span class="p">)</span>
+
+    <span class="n">population</span> <span class="o">=</span> <span class="n">runner</span><span class="o">.</span><span class="n">population</span>
+
+    <span class="n">final_ga_run</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_run</span><span class="p">()</span>
+
+    <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Best individual GA is </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">final_ga_run</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">FullBinCode</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span>
+                <span class="sa">f</span><span class="s1">' with fitness of </span><span class="si">{</span><span class="n">final_ga_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">:</span><span class="s1">4f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">options</span><span class="o">.</span><span class="n">final_downhill_search</span> <span class="ow">and</span> <span class="n">keep_going</span><span class="p">():</span>
+        <span class="n">population</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s1">'FN'</span>
+
+        <span class="n">run_downhill</span><span class="p">(</span><span class="n">model_template</span><span class="p">,</span> <span class="n">population</span><span class="p">)</span>
+
+        <span class="n">best</span> <span class="o">=</span> <span class="n">population</span><span class="o">.</span><span class="n">get_best_run</span><span class="p">()</span>
+
+        <span class="n">log</span><span class="o">.</span><span class="n">message</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Done with final downhill step. best fitness = </span><span class="si">{</span><span class="n">best</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

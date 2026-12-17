@@ -1,0 +1,237 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>darwin.PipelineRunManager &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">darwin.PipelineRunManager</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for darwin.PipelineRunManager</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.Log</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.options</span><span class="w"> </span><span class="kn">import</span> <span class="n">options</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelRun</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRun</span><span class="p">,</span> <span class="n">write_best_model_files</span><span class="p">,</span> <span class="n">log_run</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelCache</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model_cache</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ModelRunManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelRunManager</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">darwin.GlobalVars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GlobalVars</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">darwin.ExecutionManager</span><span class="w"> </span><span class="kn">import</span> <span class="n">keep_going</span><span class="p">,</span> <span class="n">interrupted</span>
+
+
+<div class="viewcode-block" id="PipelineRunManager">
+<a class="viewcode-back" href="../../api/darwin.html#darwin.PipelineRunManager.PipelineRunManager">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PipelineRunManager</span><span class="p">(</span><span class="n">ModelRunManager</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">interim_control_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="s2">"InterimControlFile.mod"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">interim_result_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">options</span><span class="o">.</span><span class="n">working_dir</span><span class="p">,</span> <span class="s2">"InterimResultFile.lst"</span><span class="p">)</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_create_model_pipeline</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Pipeline</span><span class="p">:</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_preprocess_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">runs</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_process_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="n">pipe</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_model_pipeline</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
+
+        <span class="n">pipe</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">pipe</span><span class="o">.</span><span class="n">results</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">model_num</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_postprocess_runs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runs</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep_going</span><span class="p">():</span>
+            <span class="n">log</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s1">'Execution has stopped'</span><span class="p">)</span>
+
+        <span class="n">duplicates</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_duplicate</span><span class="p">(),</span> <span class="n">runs</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">duplicates</span><span class="p">:</span>
+            <span class="n">originals</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="o">.</span><span class="n">model_num</span><span class="p">:</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">is_duplicate</span><span class="p">(),</span> <span class="n">runs</span><span class="p">)}</span>
+
+            <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">duplicates</span><span class="p">:</span>
+                <span class="n">ref_run</span> <span class="o">=</span> <span class="n">originals</span><span class="p">[</span><span class="n">run</span><span class="o">.</span><span class="n">reference_model_num</span><span class="p">]</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="n">copy</span><span class="p">(</span><span class="n">ref_run</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="n">model_cache</span> <span class="o">=</span> <span class="n">get_model_cache</span><span class="p">()</span>
+        <span class="n">model_cache</span><span class="o">.</span><span class="n">dump</span><span class="p">()</span>
+
+        <span class="n">write_best_model_files</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">interim_control_file</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">interim_result_file</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">runs</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_process_run_results</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+        <span class="n">this_one_is_better</span> <span class="o">=</span> <span class="p">(</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="o">&lt;</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span><span class="p">)</span> \
+            <span class="ow">and</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">fitness</span> <span class="o">!=</span> <span class="n">options</span><span class="o">.</span><span class="n">crash_value</span>
+
+        <span class="n">run</span><span class="o">.</span><span class="n">better</span> <span class="o">=</span> <span class="n">this_one_is_better</span>
+
+        <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="s1">'new'</span> <span class="ow">and</span> <span class="n">run</span><span class="o">.</span><span class="n">started</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">run</span><span class="o">.</span><span class="n">is_duplicate</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">interrupted</span><span class="p">():</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">output_results</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">this_one_is_better</span><span class="p">:</span>
+                <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="p">,</span> <span class="n">run</span><span class="o">.</span><span class="n">output_file_name</span><span class="p">))</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+                    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_model_output</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">rerun</span><span class="p">:</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">keep</span><span class="p">()</span>
+
+            <span class="n">run</span><span class="o">.</span><span class="n">finish</span><span class="p">()</span>
+
+            <span class="c1"># don't clean up better runs</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">this_one_is_better</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">options</span><span class="o">.</span><span class="n">keep_key_models</span><span class="p">:</span>
+                <span class="n">run</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+
+            <span class="n">model_cache</span> <span class="o">=</span> <span class="n">get_model_cache</span><span class="p">()</span>
+            <span class="n">model_cache</span><span class="o">.</span><span class="n">store_model_run</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">interrupted</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">run</span><span class="o">.</span><span class="n">started</span><span class="p">():</span>
+            <span class="k">return</span> <span class="n">run</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">result</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">model</span>
+
+        <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">cold</span><span class="p">:</span>
+            <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_num</span> <span class="o">+=</span> <span class="mi">1</span>
+
+        <span class="k">if</span> <span class="n">this_one_is_better</span><span class="p">:</span>
+            <span class="n">_copy_to_best</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
+            <span class="n">run</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">run</span><span class="o">.</span><span class="n">rerun</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">GlobalVars</span><span class="o">.</span><span class="n">results_file</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">result_file</span><span class="p">:</span>
+                <span class="n">res_str</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get_results_str</span><span class="p">()</span>
+
+                <span class="n">result_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">generation</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">wide_model_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_dir</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">ref_run</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s2">,"</span>
+                                  <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">theta_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">omega_num</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">model</span><span class="o">.</span><span class="n">sigma_num</span><span class="si">}</span><span class="s2">,"</span>
+                                  <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="o">.</span><span class="n">model_code</span><span class="o">.</span><span class="n">IntCode</span><span class="p">))</span><span class="si">}</span><span class="s2">,"</span>
+                                  <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">res_str</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">log_run</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">run</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_copy_to_best</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">ModelRun</span><span class="p">):</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">best_run</span> <span class="o">=</span> <span class="n">run</span>
+
+    <span class="k">if</span> <span class="n">run</span><span class="o">.</span><span class="n">rerun</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">TimeToBest</span> <span class="o">=</span> <span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">finish_time</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span> <span class="o">-</span> <span class="n">GlobalVars</span><span class="o">.</span><span class="n">start_time</span>
+    <span class="n">GlobalVars</span><span class="o">.</span><span class="n">unique_models_to_best</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">global_num</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
