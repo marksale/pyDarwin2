@@ -1,9 +1,0 @@
-iteration,model number,run directory,ref run,status,ntheta,nomega,nsigm,model,fitness,ofv,r penalty,python penalty,condition num,success,covariance,correlation,translation messages,runtime errors
-0,1,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\1,,Done,0,0,0,000,65.674000,-104.326,0,0,147.2594,False,True,True,,last objective function was not at minim
-0,2,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\2,,Done,0,0,0,001,-25.149600,-115.1496,0,0,37.3307,True,True,True,,
-0,3,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\3,,Done,0,0,0,010,272.496900,-107.5031,0,0,94693755.8718,False,True,False,,last objective function was not at minim
-0,4,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\4,,Done,0,0,0,011,281.415100,-118.5849,0,0,9675.3283,False,True,False,,last objective function was not at minim
-0,5,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\5,,Done,0,0,0,100,275.133000,-104.867,0,0,1249.893,False,True,False,,last objective function was not at minim
-0,6,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\6,,Done,0,0,0,101,284.025100,-115.9749,0,0,1239.2753,False,True,False,,last objective function was not at minim
-0,7,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\7,,Done,0,0,0,110,282.254300,-107.7457,0,0,4776.679,False,True,False,,last objective function was not at minim
-0,8,C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run\0\8,,Done,0,0,0,111,291.550900,-118.4491,0,0,2165.6425,False,True,False,,last objective function was not at minim

@@ -5,7 +5,7 @@
 
 MOGA3 Post-processing
 ======================
-In all cases, the post processing code is called from the directory where NONMEM or NLME has run, and before
+In all cases, the post processing code is called from the directory where NONMEM or nlmixr has run, and before
 any files are removed. Therefore, all output from NONMEM (i.e, $TABLE files, .ext, .xml, .phi etc) file and 
 all NLME (i.e. dmp.txt, err?, nlme?engine.log, tables etc) will be available in the working directory for R 
 or python to read. In addition, you can be confident that only files that pyDarwin/NONMEM/NLME put there 

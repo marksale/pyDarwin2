@@ -51,7 +51,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../Usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../Examples.html">Examples</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
 <ul class="current">
@@ -80,7 +79,7 @@
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.Template">darwin.Template module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.omega_search">darwin.omega_search module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.options">darwin.options module</a></li>
-<li class="toctree-l4"><a class="reference internal" href="darwin.html#darwin-run-model-module">darwin.run_model module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.run_model">darwin.run_model module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.run_search">darwin.run_search module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.run_search_in_folder">darwin.run_search_in_folder module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="darwin.html#module-darwin.search_info">darwin.search_info module</a></li>
@@ -373,7 +372,7 @@ All models will be run in iteration number 0.</p>
 <dt class="sig sig-object py" id="darwin.algorithms.run_downhill.run_downhill">
 <span class="sig-prename descclassname"><span class="pre">darwin.algorithms.run_downhill.</span></span><span class="sig-name descname"><span class="pre">run_downhill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Template.Template" title="darwin.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="darwin.html#darwin.Population.Population" title="darwin.Population.Population"><span class="pre">Population</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="reference internal" href="../_modules/darwin/algorithms/run_downhill.html#run_downhill"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#darwin.algorithms.run_downhill.run_downhill" title="Link to this definition"></a></dt>
 <dd><p>Run the downhill step, with full (2 bit) search if requested.
-Finds N &lt;= <a href="#id2"><span class="problematic" id="id3">:mono_ref:`num_niches &lt;num_niches_options_desc&gt;`</span></a> niches in pop and replaces N worst models in pop
+Finds N &lt;= <cite>num_niches &lt;num_niches_options_desc&gt;</cite> niches in pop and replaces N worst models in pop
 with best models from the niches.
 If <em>return_all</em> is true, will return a list of ALL models.</p>
 </dd></dl>
