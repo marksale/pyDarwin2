@@ -1,3 +1,6 @@
+scikit from Certara:
+pip install git+https://github.com/certara/scikit-optimize-Certara
+
 I examined your repository: marksale/pyDarwin.
 
 The good news is that your repository already has the basic structure needed for pip installation. In particular, it already contains:

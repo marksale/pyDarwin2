@@ -24,8 +24,7 @@
    Options
    API
    Glossary
-   Troubleshooting
-   NLME
+   Troubleshooting 
 
 
 Indices and tables
