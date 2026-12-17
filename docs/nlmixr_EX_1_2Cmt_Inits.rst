@@ -6,7 +6,7 @@
 nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
 ######################################################################
 
-This first model is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
+This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
 As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset 

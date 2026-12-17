@@ -6,7 +6,7 @@
 Nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariates
 ########################################################################
 
-This first model is quite simple, the search space consists of 3 dimensions, 2 for covariate effects (V~WT and Cl~WT), and one for adding a peripheral comptment). Each token set has 2 options. Thus, the total number of candidate models is 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
+This search is quite simple, the search space consists of 3 dimensions, 2 for covariate effects (V~WT and Cl~WT), and one for adding a peripheral comptment). Each token set has 2 options. Thus, the total number of candidate models is 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
 
 The next step for machine learning model selection is to get a simple model running. In this case, it will be runin RStudio, a simple 1 compartment, no covariates. The control file for this simple model is given below:
