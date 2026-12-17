@@ -1,0 +1,338 @@
+{
+    "NLMXR_0_1": {
+        "control_file_name": "NLMXR_0_1.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_1.out",
+        "file_stem": "NLMXR_0_1",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\t\n\t\n\t\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka  + eta.ka)\n    cl <- exp(tcl  + eta.cl)\n    v <- exp(tv + eta.v)\n\t\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 0), ('CL~WT', 0), ('CMT', 0)])\n# Genotype: [0, 0, 0]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "0, 0, 0",
+                "IntCode": "0, 0, 0",
+                "MinBinCode": "0, 0, 0"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 0), ('CL~WT', 0), ('CMT', 0)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 1,
+        "output_file_name": "NLMXR_0_1.JSON",
+        "result": {
+            "condition_num": 147.2594,
+            "correlation": true,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 3,
+            "fitness": 65.674,
+            "messages": "",
+            "ofv": -104.326,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\1",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_2": {
+        "control_file_name": "NLMXR_0_2.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_2.out",
+        "file_stem": "NLMXR_0_2",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\ttq  <- log(2)     # Log intercompartmental clearance \n       tvp <- log(40)    # Log peripheral volume\n\t\n\t\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka  + eta.ka)\n    cl <- exp(tcl  + eta.cl)\n    v <- exp(tv + eta.v)\n\tq  <- exp(tq) \n vp <- exp(tvp)\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 0), ('CL~WT', 0), ('CMT', 1)])\n# Genotype: [0, 0, 1]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "0, 0, 1",
+                "IntCode": "0, 0, 1",
+                "MinBinCode": "0, 0, 1"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 0), ('CL~WT', 0), ('CMT', 1)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 2,
+        "output_file_name": "NLMXR_0_2.JSON",
+        "result": {
+            "condition_num": 37.3307,
+            "correlation": true,
+            "covariance": true,
+            "errors": "",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 5,
+            "fitness": -25.149600000000007,
+            "messages": "",
+            "ofv": -115.1496,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": true
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\2",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_3": {
+        "control_file_name": "NLMXR_0_3.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_3.out",
+        "file_stem": "NLMXR_0_3",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\t\n\t\n\tdWTdCl <- 0.5\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka  + eta.ka)\n    cl <- exp(tcl + dWTdCl * (WT/70)  + eta.cl)\n    v <- exp(tv + eta.v)\n\t\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 0), ('CL~WT', 1), ('CMT', 0)])\n# Genotype: [0, 1, 0]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "0, 1, 0",
+                "IntCode": "0, 1, 0",
+                "MinBinCode": "0, 1, 0"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 0), ('CL~WT', 1), ('CMT', 0)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 3,
+        "output_file_name": "NLMXR_0_3.JSON",
+        "result": {
+            "condition_num": 94693755.8718,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 4,
+            "fitness": 272.4969,
+            "messages": "",
+            "ofv": -107.5031,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\3",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_4": {
+        "control_file_name": "NLMXR_0_4.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_4.out",
+        "file_stem": "NLMXR_0_4",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\ttq  <- log(2)     # Log intercompartmental clearance \n       tvp <- log(40)    # Log peripheral volume\n\t\n\tdWTdCl <- 0.5\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka  + eta.ka)\n    cl <- exp(tcl + dWTdCl * (WT/70)  + eta.cl)\n    v <- exp(tv + eta.v)\n\tq  <- exp(tq) \n vp <- exp(tvp)\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 0), ('CL~WT', 1), ('CMT', 1)])\n# Genotype: [0, 1, 1]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "0, 1, 1",
+                "IntCode": "0, 1, 1",
+                "MinBinCode": "0, 1, 1"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 0), ('CL~WT', 1), ('CMT', 1)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 4,
+        "output_file_name": "NLMXR_0_4.JSON",
+        "result": {
+            "condition_num": 9675.3283,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 6,
+            "fitness": 281.4151,
+            "messages": "",
+            "ofv": -118.5849,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\4",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_5": {
+        "control_file_name": "NLMXR_0_5.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_5.out",
+        "file_stem": "NLMXR_0_5",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\t\n\tdWTdV <- 0.5\n\t\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka + dWTdV * (WT/70)  + eta.ka)\n    cl <- exp(tcl  + eta.cl)\n    v <- exp(tv + eta.v)\n\t\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 1), ('CL~WT', 0), ('CMT', 0)])\n# Genotype: [1, 0, 0]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "1, 0, 0",
+                "IntCode": "1, 0, 0",
+                "MinBinCode": "1, 0, 0"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 1), ('CL~WT', 0), ('CMT', 0)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 5,
+        "output_file_name": "NLMXR_0_5.JSON",
+        "result": {
+            "condition_num": 1249.893,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 4,
+            "fitness": 275.133,
+            "messages": "",
+            "ofv": -104.867,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\5",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_6": {
+        "control_file_name": "NLMXR_0_6.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_6.out",
+        "file_stem": "NLMXR_0_6",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\ttq  <- log(2)     # Log intercompartmental clearance \n       tvp <- log(40)    # Log peripheral volume\n\tdWTdV <- 0.5\n\t\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka + dWTdV * (WT/70)  + eta.ka)\n    cl <- exp(tcl  + eta.cl)\n    v <- exp(tv + eta.v)\n\tq  <- exp(tq) \n vp <- exp(tvp)\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 1), ('CL~WT', 0), ('CMT', 1)])\n# Genotype: [1, 0, 1]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "1, 0, 1",
+                "IntCode": "1, 0, 1",
+                "MinBinCode": "1, 0, 1"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 1), ('CL~WT', 0), ('CMT', 1)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 6,
+        "output_file_name": "NLMXR_0_6.JSON",
+        "result": {
+            "condition_num": 1239.2753,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 6,
+            "fitness": 284.0251,
+            "messages": "",
+            "ofv": -115.9749,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\6",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_7": {
+        "control_file_name": "NLMXR_0_7.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_7.out",
+        "file_stem": "NLMXR_0_7",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\t\n\tdWTdV <- 0.5\n\tdWTdCl <- 0.5\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka + dWTdV * (WT/70)  + eta.ka)\n    cl <- exp(tcl + dWTdCl * (WT/70)  + eta.cl)\n    v <- exp(tv + eta.v)\n\t\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 1), ('CL~WT', 1), ('CMT', 0)])\n# Genotype: [1, 1, 0]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "1, 1, 0",
+                "IntCode": "1, 1, 0",
+                "MinBinCode": "1, 1, 0"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 1), ('CL~WT', 1), ('CMT', 0)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 7,
+        "output_file_name": "NLMXR_0_7.JSON",
+        "result": {
+            "condition_num": 4776.679,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 5,
+            "fitness": 282.2543,
+            "messages": "",
+            "ofv": -107.7457,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\7",
+        "source": "saved",
+        "status": "Done"
+    },
+    "NLMXR_0_8": {
+        "control_file_name": "NLMXR_0_8.R",
+        "engine_adapter": "nlmxr",
+        "executable_file_name": "NLMXR_0_8.out",
+        "file_stem": "NLMXR_0_8",
+        "generation": "0",
+        "model": {
+            "control": "library(nlmixr2) \n#dataFile  <- \"c:/pydarwin/examples/nlmxr/user/1_2Cmt_Inits/data.csv\"\ndataFile = \"C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv\"\nestOptions <- \"focei\"\n\nmodel <- function() {\n  ini({\n    ## You may label each parameter with a comment\n    tka <- log(1.1) # Log Ka\n    tcl <- log(0.5) # Log Cl\n    ## This works with interactive models\n    ## You may also label the preceding line with label(\"label text\")\n    tv <- 3.45; label(\"log V\")\n\ttq  <- log(2)     # Log intercompartmental clearance \n       tvp <- log(40)    # Log peripheral volume\n\tdWTdV <- 0.5\n\tdWTdCl <- 0.5\n    ## the label(\"Label name\") works with all models\n    eta.ka ~ 0.6\n    eta.cl ~ 0.3\n    eta.v ~ 0.1\n    prop.sd <- 0.1\n  })\n  model({\n    ka <- exp(tka + dWTdV * (WT/70)  + eta.ka)\n    cl <- exp(tcl + dWTdCl * (WT/70)  + eta.cl)\n    v <- exp(tv + eta.v)\n\tq  <- exp(tq) \n vp <- exp(tvp)\n    linCmt() ~ prop(prop.sd)\n  })\n}\n \ndata <- read.csv(dataFile) # data file to be defined by user in template or tokens.json\n# as dataFile = path_to_data (literal)\nfit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model\nlibrary(jsonlite)\nlibrary(stringr)\nui <- nlmixr(model)\nnsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))\nnomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))\nntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))\n\ncorr <- fit$cor\ndiag(corr) <- 0\ncorr <- abs(corr)\ncondNum <- fit$conditionNumberCor\nmessages <- fit$runInfo \nmessages <- str_remove_all(messages, fixed('\"'))\njson <- list(GOF = fit$objDf,\n             ntheta = ntheta,\n             nomega = nomega,\n             nsigma = nsigma,\n             maxCorr = max(corr),\n             condNum = condNum,\n             messages = messages)\nclean_path <- normalizePath(getwd(), winslash = \"/\", mustWork = FALSE)\npath <- unlist(strsplit(clean_path, \"/\"))\noutFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".JSON\")\nEnvFileName <- paste0(\"NLMXR_\",paste0( tail(path,2),collapse = \"_\"),\".Rdata\")\nOut <- jsonlite::toJSON(json)\nwriteLines(Out, con = outFileName)\nsave.image(file = EnvFileName)\n# Phenotype: ([('V~WT', 1), ('CL~WT', 1), ('CMT', 1)])\n# Genotype: [1, 1, 1]\n# Num non-influential tokens: 0\n",
+            "model_code": {
+                "FullBinCode": "1, 1, 1",
+                "IntCode": "1, 1, 1",
+                "MinBinCode": "1, 1, 1"
+            },
+            "non_influential_token_num": 0,
+            "omega_num": 0,
+            "phenotype": "([('V~WT', 1), ('CL~WT', 1), ('CMT', 1)])",
+            "sigma_num": 0,
+            "theta_num": 0
+        },
+        "model_num": 8,
+        "output_file_name": "NLMXR_0_8.JSON",
+        "result": {
+            "condition_num": 2165.6425,
+            "correlation": false,
+            "covariance": true,
+            "errors": "last objective function was not at minim",
+            "estimated_omega_num": 3,
+            "estimated_sigma_num": 1,
+            "estimated_theta_num": 7,
+            "fitness": 291.5509,
+            "messages": "",
+            "ofv": -118.4491,
+            "post_run_python_penalty": 0,
+            "post_run_python_text": "",
+            "post_run_r_penalty": 0,
+            "post_run_r_text": "",
+            "success": false
+        },
+        "run_dir": "C:\\pyDarwin2\\examples\\nlmxr\\user\\closed_form\\EX_1_2Cmt_Covs/run\\0\\8",
+        "source": "saved",
+        "status": "Done"
+    }
+}
