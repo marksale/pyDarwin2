@@ -231,7 +231,7 @@ def _int_to_bin(n, length) -> list:
 def run_downhill(template: Template, pop: Population) -> list:
     """
     Run the downhill step, with full (2 bit) search if requested.
-    Finds N <= :mono_ref:`num_niches <num_niches_options_desc>` niches in pop and replaces N worst models in pop
+    Finds N <= `num_niches <num_niches_options_desc>` niches in pop and replaces N worst models in pop
     with best models from the niches.
     If *return_all* is true, will return a list of ALL models.
     """
