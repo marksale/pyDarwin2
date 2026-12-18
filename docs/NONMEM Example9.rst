@@ -1,7 +1,7 @@
 .. _startmoga9:
 
 ###########################################################
-Example 9: MOGA
+NONMEM Example 9: MOGA
 ###########################################################
 The MOGA option, specified in the options.json file directs pyDarwin to use the NSGA-II algorithm for selecting 
 non-dominated models. No user defined code is required or accepted. Two objectives are used, the OFV and the 

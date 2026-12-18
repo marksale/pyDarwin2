@@ -2,11 +2,11 @@
 
 .. _startpk1:
 
-##################################################
-Example : PK Model, Trivial Exhaustive Search
-##################################################
+####################################################
+NONMEM Example : PK Model, Trivial Exhaustive Search
+####################################################
 
-This first model is quite simple, the search space consists of 6 dimensions, each with 2 options. Thus, the total number of candidate models is
+This first NONMEM model is quite simple, the search space consists of 6 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^6 = 64 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
 As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset 

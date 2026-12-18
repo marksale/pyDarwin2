@@ -2,9 +2,9 @@
 
 .. _startpk2:
 
-################################################################
-Example 2: PK Model 2, Simulation model by GP with Python code
-################################################################
+#####################################################################
+NONMEM Example 2: PK Model 2, Simulation model by GP with Python code
+#####################################################################
 
 Example 2 is also a simple search. The search space contains 12,960 models, 10 dimensions. The dimensions are:
 

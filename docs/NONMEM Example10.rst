@@ -1,7 +1,7 @@
 .. _startmoga10:
 
 ###########################################################
-Example 10: MOGA3
+NONMEM Example 10: MOGA3
 ###########################################################
 MOGA3 requires user defined code. The template.txt and tokens.json files are identical to those used for other single 
 objective algorithms. For additional background on general principles of MOGA3 post-processing and user-defined R/Python code,

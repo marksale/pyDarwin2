@@ -3,10 +3,10 @@
 .. _startpk7:
 
 ###########################################################
-Example 7: PK Model, Exhaustive Omega Search
+NONMEM Example 7: PK Model, Exhaustive Omega Search
 ###########################################################
 
-Example 7 uses `dataExample1.csv` for an Exhaustive search of omega structures across candidate models.
+NONMEM Example 7 uses `dataExample1.csv` for an Exhaustive search of omega structures across candidate models.
    
 The template file can be downloaded :download:`here <../examples/NONMEM/user/Example7/template.txt>` and the
 tokens file :download:`here <../examples/NONMEM/user/Example7/tokens.json>`.
