@@ -13,6 +13,7 @@ Example 1
 ---------
 
 Basic model search. test 111
+Browse all example scripts in the `examples folder <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs>`_ on GitHub
 
 Example 2
 ---------
