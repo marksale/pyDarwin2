@@ -1,38 +1,38 @@
+.. pyDarwin2 documentation master file, created by
+   sphinx-quickstart on Thu Jun  9 08:53:00 2022.
+   You can adapt this file completely to your liking, but it should at least
+   contain the root `toctree` directive.
 
-pyDarwin2 Documentation
-=======================
-
-Welcome to the pyDarwin2 documentation.
-
-pyDarwin2 is a Python application for applying machine
-learning and optimization methods to population
-pharmacokinetic and pharmacodynamic model selection.
-
-This documentation describes installation, configuration,
-execution, algorithms, examples, and the Python API.
+|ReleaseVersion|
+====================================
 
 .. toctree::
    :maxdepth: 2
-   :caption: About pyDarwin2
+   :caption: About:
 
-   Introduction
-   Installation
+   Overview
+   Algorithms
+   Support
+   Releases
 
 .. toctree::
-   :maxdepth: 2
-   :caption: User Guide
-
+   :caption: User Guide:
+test test test
+   Install
    Usage
    Examples
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Developer Reference
-
+   Options
    API
+   Glossary
+   Troubleshooting 
 
-.. toctree::
-   :maxdepth: 1
-   :caption: Additional Information
 
-   Support
+Indices and tables
+==================
+
+* :ref:`genindex`
+* :ref:`modindex`
+* :ref:`search`
+
+ 
+ 
