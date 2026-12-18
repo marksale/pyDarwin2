@@ -12,8 +12,9 @@ This section contains examples of pyDarwin2 applications.
 NONMEM Example 1
 ---------
 
-Basic model search. test 111
-See the `NONMEM Example 1 <docs/NONMEMExample1.rst>`_
+Basic model search. test 111234
+:ref:`See the NONMEM Example 1 tutorial <NONMEMExample1>`
+
 Browse all example scripts in the `examples folder <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs>`_ on GitHub
 
 NONMEM Example 2

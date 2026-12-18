@@ -1,11 +1,10 @@
 :orphan:
-
-.. _startpk1:
+.. _NONMEMExample1:
 
 ####################################################
 NONMEM Example : PK Model, Trivial Exhaustive Search
 ####################################################
-
+docs
 This first NONMEM model is quite simple, the search space consists of 6 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^6 = 64 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
