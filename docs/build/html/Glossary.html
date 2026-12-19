@@ -1,0 +1,417 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glossary &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Troubleshooting" href="Troubleshooting.html" />
+    <link rel="prev" title="darwin.nonmem package" href="api/darwin.nonmem.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Glossary</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/Glossary.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="glossary">
+<h1>Glossary<a class="headerlink" href="#glossary" title="Link to this heading"></a></h1>
+<p id="crash-value"><strong>Crash Value</strong>: Anyone with experience in Population PK modeling has experience with crashes. There are many possible sources for a crash, including:</p>
+<ul class="simple">
+<li><p>syntax errors in the control file</p></li>
+<li><p>math errors (divide by zero, log(negative value))</p></li>
+<li><p>numerical error in execution</p></li>
+</ul>
+<p>Significant effort was made to capture these errors and display them to the user the console and in the messages.txt file (in the working directory).
+For debugging purposes, these errors can be reproduced by going to the run directory (<code class="file docutils literal notranslate"><span class="pre">run_dir/generation/model_num</span></code>) and rerunning the model from the command line.</p>
+<p>In addition, errors may occur in running post run R or python code. Finally, the NONMEM or R code may time out, producing no final results.
+In all of these cases, the fitness/reward value assigned is called the crash_value. The crash value is set in the options file and should be substantially higher
+than any anticipated fitness/reward from a model that ran to completion, regardless of the “goodness” of the model.</p>
+<p id="data-directory"><strong>Data Directory:</strong> Folder where datasets are located. Used if the template file specifies datasets as {data_dir}/datafileName, which is the preferred method.
+May be an absolute or a relative path, default value is {project_dir}. Keep in mind that NONMEM doesn’t allow dataset path to be longer than 80 characters and must be in quotes if
+it contains spaces.</p>
+<p id="deap"><strong>DEAP:</strong> Distributed Evolutionary Algorithms in Python <a class="reference external" href="https://github.com/DEAP/deap">DEAP github</a>. DEAP is a python package that includes several evolutionary algorithms,
+including the Genetic Algorithm - the GA option in the <a class="reference internal" href="#options-file"><span class="std std-ref">options file</span></a>.</p>
+<p id="fitness"><strong>fitness:</strong> A number representing the overall “goodness” of the candidate. Called fitness in GA.
+In other algorithms, it is called “reward” or “cost”, or sometimes “loss function”. All algorithms in pyDarwin are designed to minimize this value.</p>
+<p id="full-binary"><strong>full binary:</strong> The full binary is a representation of a specific model coded such that all possible values of the bit string are permitted. In general, this will result in
+redundancy of the matching of bit strings with the <a class="reference internal" href="#integer-representation"><span class="std std-ref">integer representation</span></a>. For example, if a given <a class="reference internal" href="#token-group"><span class="std std-ref">token group</span></a> included 3
+<a class="reference internal" href="#token-set"><span class="std std-ref">token sets</span></a>, two bits would be required (one bit can only specify two options). Two bits have 4 possible values, while only 3 are needed. Therefore, some duplication
+of the matching of the full binary [(0,0),(0,1),(1,0) and (1,1)] to the integer representation [1,2,3] is required. Managing this redundancy is handled internally by pyDarwin. The full binary is used only by <a class="reference internal" href="#ga"><span class="std std-ref">Genetic algorithm</span></a>.</p>
+<p>The minimal binary contrasts with the <a class="reference internal" href="#full-binary"><span class="std std-ref">full binary</span></a>.</p>
+<p id="ga"><strong>GA – Genetic Algorithm:</strong> An unsupervised search algorithm that mimics the mathematics
+of ‘survival of the fittest’. A population of candidates is generated randomly, and the “fitness”
+of each candidate is evaluated. A subsequent population of candidates is then generated using the
+present generation as “parents”, with selection a function of fitness (i.e., the more
+fit individual being more likely to be selected as parents). The parents are then paired off, undergo
+crossover and mutation and a new generation created. This process is continued until
+no further improvement is seen. In pyDarwin, GA is implemented using the <a class="reference internal" href="#deap"><span class="std std-ref">DEAP</span></a> package. <a class="reference external" href="https://en.wikipedia.org/wiki/Genetic_algorithm">GA on Wikipedia</a></p>
+<p id="gbrt"><strong>GBRT – Gradient Boosted Random Tree:</strong> <a class="reference external" href="https://towardsdatascience.com/decision-trees-random-forests-and-gradient-boosting-whats-the-difference-ae435cbb67ad">Similar to Random Forests</a> ,
+Gradient Boosted Random Trees use <a class="reference external" href="https://en.wikipedia.org/wiki/Gradient_boosting">Gradient Boosting</a> for optimization and
+may increase the precision of the tree building by progressively building the tree, and calculating a gradient of the reward/fitness with respect to each decision.</p>
+<p id="gp"><strong>GP – Gaussian Process (Bayesian optimization):</strong>
+Gaussian Process is implemented in the scikit-optimize package and described <a class="reference external" href="https://scikit-optimize.github.io/stable/auto_examples/bayesian-optimization.html">here.</a>
+GP is well-suited to the problem of model selection, as (according to <a class="reference external" href="https://en.wikipedia.org/wiki/Bayesian_optimization">Wikipedia</a>)
+it is well-suited to black box function with expensive reward calculations. Indeed, experience to date suggests that GP, along with <a class="reference internal" href="#ga"><span class="std std-ref">GA</span></a>, are the most robust and
+efficient of the ML algorithms, especially if used in combination with a local 1 and 2 bit exhaustive search.</p>
+<p><strong>Home:</strong> See <a class="reference internal" href="#pydarwin-home"><span class="std std-ref">pyDarwin home</span></a>.</p>
+<p id="integer-representation"><strong>Integer representation:</strong> The integer representation of a given model is what is used to construct the control file. Specifically, the integer representation is a string
+of integers, with each integer specifying which <a class="reference internal" href="#token-set"><span class="std std-ref">token set</span></a> is to be substituted into the <a class="reference internal" href="#template"><span class="std std-ref">template</span></a>. For example, an integer string of [0,1,2] would substitute the
+0th token set in the template for the first <a class="reference internal" href="#token-group"><span class="std std-ref">token group</span></a>, the 1st token set for the 2nd token group and the 3rd token set for the 3rd token group. The integer representation
+is managed internally by <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code>, and in the case of <a class="reference internal" href="#ga"><span class="std std-ref">Genetic algorithm</span></a>, derived from the <a class="reference internal" href="#full-binary"><span class="std std-ref">full binary</span></a> representation.</p>
+<p id="local-one-bit-search"><strong>Local One bit Search:</strong> In 1 bit local search, first the <a class="reference internal" href="#minimal-binary"><span class="std std-ref">minimal binary representation</span></a> of the model(s) to be searched are generated.
+Then each bit in that bit string is ‘flipped’. So, a search with 30 bits will generate 30 models in each iteration of the 1 bit search.
+This process is continued, searching on the best model from the previous step until improvement no longer occurs.</p>
+<p>For <a class="reference internal" href="Algorithms.html#moga-desc"><span class="std std-ref">MOGA</span></a> and <a class="reference internal" href="Algorithms.html#moga3-desc"><span class="std std-ref">MOGA3</span></a> the flip is performed for every objective, that gives <a class="reference internal" href="Options.html#objectives-options-desc"><span class="std std-ref">objectives</span></a> times more models in every iteration. Only unique models (not seen before) are added to the iteration to not oversaturate the algorithm. Iterations continue until the front is unchanged.</p>
+<p id="local-two-bit-search"><strong>Local Two bit Search:</strong> The 2 bit local search is like the <a class="reference internal" href="#local-one-bit-search"><span class="std std-ref">1 bit local search</span></a> except that every 2 bit change of the <a class="reference internal" href="#minimal-binary"><span class="std std-ref">minimal binary representation</span></a>
+is generated in each step, and all 2 bit change combinations are generated and run.
+This results in a much larger number of models to search, (N^2+n)/2. This process is again repeated until no further improvement occurs.</p>
+<p id="local-search"><strong>Local Search:</strong> It has been <a class="reference external" href="https://www.page-meeting.org/default.asp?abstract=10053">demonstrated</a>  that all of the available algorithms are insufficiently robust at finding the
+final best model. To some degree, the global search algorithms serve to essentially find good initial estimates, to make finding the global minimum (and not a local minimum)
+more likely. To supplement the global search algorithms, 2 local search algorithms are used. These local search algorithms systematically change each bit in the <a class="reference internal" href="#minimal-binary"><span class="std std-ref">minimal binary representation</span></a>
+of the model and run that model. The user can specify whether this local search is done on some interval or generations/iterations and/or at the end of the global search.
+First a 1 bit local search <a class="reference internal" href="#local-one-bit-search"><span class="std std-ref">Local One bit Search</span></a> (also called downhill search) is done, then, if requested, a <a class="reference internal" href="#local-two-bit-search"><span class="std std-ref">Local Two bit Search</span></a> is done.</p>
+<p id="minimal-binary"><strong>Minimal Binary</strong>: The minimal binary is one of three representations of a model phenotype. The minimal binary is simply a binary that has some possible values removed to avoid duplications. For example,
+if the search space includes a dimension for 1, 2, or 3 compartments, 2 bits will be needed to code this. With the required 2 bits, some redundancy is unavoidable. So, the mapping might be</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">1</span>
+<span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">2</span>
+<span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">2</span>
+<span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">3</span>
+</pre></div>
+</div>
+<p>with 2 bit strings mapped to a value of 2. In the minimal binary, the mapping is simply</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">1</span>
+<span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">2</span>
+<span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="mi">3</span>
+</pre></div>
+</div>
+<p>and a bit string of [1,1] isn’t permitted. This eliminates running the same model (from different bit strings). The minimal binary representation is used for the downhill and local 2 bit search.</p>
+<p>The minimal binary contrasts with the <a class="reference internal" href="#full-binary"><span class="std std-ref">full binary</span></a>.</p>
+<p id="moga"><strong>MOGA – Multi-Objecive Genetic Algorithm:</strong></p>
+<p id="moga3"><strong>MOGA3 – Custom Multi-Objecive Genetic Algorithm:</strong></p>
+<p id="niche-penalty"><strong>Niche Penalty:</strong> The niche penalty is computed by first calculating the “distance matrix”, the pair-wise Mikowski distance from the present model to all other models. The
+“crowding” quantity is then calculated as the sum of: (distance/niche_radius)**sharing_alpha for all other models in the generation for which the Mikowski distance is less than
+the niche radius. Finally, the penalty is calculated as: exp((crowding-1)*niche_penalty)-1. The objective of using a niche penalty is to maintain diversity of models,
+to avoid premature convergence of the search, by penalizing when models are too similar to other models in the current generation. A typical value for the penalty is 20 (the default).</p>
+<p id="niche-radius"><strong>Niche Radius:</strong> The niche radius is used to define how similar pairs of models are. This is used to select models for the <a class="reference internal" href="#local-search"><span class="std std-ref">Local search</span></a>, as requested, and to calculate the sharing penalty for
+<a class="reference internal" href="Algorithms.html#ga-desc"><span class="std std-ref">Genetic Algorithm</span></a>.</p>
+<p id="number-of-effects"><strong>Number of effects</strong> is defined in the token sets. Each token set must include an additional final token that defines the number of effects for that token set. This token must be the final token in the token set. E.g., for a token set defining the relationship between K23 and WT, with a power model having 1 effect (one additional THETA estimated), and no relationship having 0 effects, the token set would be</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"K23~WT"</span><span class="p">:</span> <span class="p">[</span>
+  <span class="p">[</span><span class="s2">"*CWTKGONE**THETA(K23~WT)"</span><span class="p">,</span>
+  <span class="s2">"(0,0.1) </span><span class="se">\t</span><span class="s2">; THETA(K23~WT) K23~WT"</span><span class="p">,</span>
+  <span class="s2">" effects = 1"</span>
+  <span class="p">],</span>
+  <span class="p">[</span><span class="s2">""</span><span class="p">,</span>
+  <span class="s2">""</span><span class="p">,</span>
+  <span class="s2">" effects = 0"</span>
+  <span class="p">]</span>
+<span class="p">],</span>
+</pre></div>
+</div>
+<p>In general, this final token need not be included in the template.txt file, but it may be included if desired, if it is commented out in the code, e.g.,</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 PRINT = 10
+$COV UNCOND PRINT=E  PRECOND=1 PRECONDS=TOS  MATRIX = R
+$TABLE REP ID TIME DV EVID NOPRINT FILE = ORG.DAT ONEHEADER NOAPPEND
+;;number of K32 {K23~WT[3]}
+</pre></div>
+</div>
+<p>which would generate control file text of</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 PRINT = 10
+$COV UNCOND PRINT=E  PRECOND=1 PRECONDS=TOS  MATRIX = R
+$TABLE REP ID TIME DV EVID NOPRINT FILE = ORG.DAT ONEHEADER NOAPPEND
+;;number of K32 effects = 1
+</pre></div>
+</div>
+<p>and</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 PRINT = 10
+$COV UNCOND PRINT=E  PRECOND=1 PRECONDS=TOS  MATRIX = R
+$TABLE REP ID TIME DV EVID NOPRINT FILE = ORG.DAT ONEHEADER NOAPPEND
+;;number of K32 effects = 0
+</pre></div>
+</div>
+<p>respectively, for these token sets.</p>
+<p>The number of effects can be larger than 1. For example, if an Emax relationship between parameters and covariates is to be tested, two THETAs will be added, then the number of effects may be 2, e.g.,</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"K23~WT"</span><span class="p">:</span> <span class="p">[</span>
+  <span class="p">[</span><span class="s2">"*CWTKGONE * THETA(K23~WTmax)/ CWTKGONE + THETA(K23~WT50)/"</span><span class="p">,</span><span class="s2">",</span>
+  <span class="s2">"(0,0.5) </span><span class="se">\t</span><span class="s2">; THETA(K23~WTmax) K23~WT max effect"</span> \<span class="n">n</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span> \<span class="n">t</span><span class="p">;</span> <span class="n">THETA</span><span class="p">(</span><span class="n">K23</span><span class="o">~</span><span class="n">WT</span><span class="p">)</span> <span class="n">K23</span><span class="o">~</span><span class="n">WT50</span> <span class="mi">50</span><span class="o">%</span> <span class="n">effect</span><span class="s2">",</span>
+  <span class="s2">" effects = 2"</span>
+  <span class="p">],</span>
+  <span class="p">[</span><span class="s2">""</span><span class="p">,</span>
+  <span class="s2">""</span><span class="p">,</span>
+  <span class="s2">" effects = 0"</span>
+  <span class="p">]</span>
+<span class="p">],</span>
+</pre></div>
+</div>
+<p id="parameter-sorting"><strong>Parameter sorting:</strong> The tokens are first merged into the template file. In this merged file, the parameters in the searched text are indexed only with
+text, e.g., THETA(ALAG). This is necessary as the integer indices assigned to each parameter cannot be determined until the control file is merged. Once this is done, the
+number and sequence of searched THETA/OMEGA/SIGMA values in the control file can be determined and the correct parameter indices assigned. Essential rules for parsing the
+merged template are:</p>
+<p>Fixed parameter initial estimates should be placed before the searched parameter initial estimates. For example,
+the following is not recommended (although it may work).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$THETA
+(0,1)  ; THETA(1) Clearance
+{ALAG[2]}
+(0,1)  ; THETA(2) Volume
+</pre></div>
+</div>
+<p>A searched parameter initial estimate ({ALAG[2]}) occurs before a fixed initial estimated ((0,1)  ; THETA(2) Volume).</p>
+<p>Each parameter initial estimate must be on a separate line. Parameter estimates must be enclosed in parentheses, e.g., (0,1).</p>
+<p id="nested-tokens"><strong>Nested Tokens:</strong> <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> permits nested tokens to be used in the <a class="reference internal" href="#tokens-file-s"><span class="std std-ref">tokens file</span></a>. This permits one token to contain another token, to an arbitrary level. Note that
+using nested tokens does <strong>not</strong> reduce the search space size, it only reduces the number of token sets the user needs to generate, and simplifies the logic (although, commonly, the logic quickly
+becomes impenetrable). For example, assume that the search is to contain one compartment
+(ADVAN2) and two compartment (ADVAN4), and if ADVAN4 is selected, search whether K23 and K32 are functions of weight. K23 is not a parameter of a one compartment model. One option would be to simply write out
+all possible models:</p>
+<p>1 compartment</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">"ADVAN2 ;; advan2"</span><span class="p">,</span>
+        <span class="s2">";; PK 1 compartment "</span><span class="p">,</span>
+        <span class="s2">";; THETA 1 compartment"</span>
+     <span class="p">],</span>
+</pre></div>
+</div>
+<p>2 compartment – without K23~weight</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">"ADVAN4 ;; advan4"</span><span class="p">,</span>
+        <span class="s2">"K23=THETA(ADVANA)</span><span class="se">\n</span><span class="s2">  K32=THETA(ADVANB)"</span><span class="p">,</span>
+        <span class="s2">"(0.001,0.02)  </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANA) K23 </span><span class="se">\n</span><span class="s2"> (0.001,0.3) </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANB) K32 "</span>
+     <span class="p">],</span>
+</pre></div>
+</div>
+<p>2 compartment – with K23~weight</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">"ADVAN4 ;; advan4"</span><span class="p">,</span>
+   <span class="s2">"K23=THETA(ADVANA)*CWT**THETA(K23~WT)</span><span class="se">\n</span><span class="s2">  K32=THETA(ADVANB)*CWT**THETA(K23~WT)"</span><span class="p">,</span>
+   <span class="s2">"(0.001,0.02)  </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANA) K23 </span><span class="se">\n</span><span class="s2"> (0.001,0.3) </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANB) K32 </span><span class="se">\n</span><span class="s2"> (0,0.1) </span><span class="se">\t</span><span class="s2">; THETA(K23~WT) K23~WT"</span> <span class="s2">"</span>
+<span class="p">],</span>
+</pre></div>
+</div>
+<p>2 bits would be required to specify these 3 options.</p>
+<p>An alternative is to have one token group for a number of compartments:</p>
+<p>1 compartment vs 2 compartment, and have the K32~WT nested within the ADVAN4</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">"ADVAN2 ;; advan2"</span><span class="p">,</span>
+         <span class="s2">";; PK 1 compartment "</span><span class="p">,</span>
+         <span class="s2">";; THETA 1 compartment"</span>
+     <span class="p">],</span>
+
+     <span class="p">[</span><span class="s2">"ADVAN4 ;; advan4"</span><span class="p">,</span>
+         <span class="s2">"K23=THETA(ADVANA)**{K23~WT[1]}**</span><span class="se">\n</span><span class="s2">  K32=THETA(ADVANB)**{K23~WT[1]}**"</span><span class="p">,</span>
+         <span class="s2">"(0.001,0.02)  </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANA) K23 </span><span class="se">\n</span><span class="s2"> (0.001,0.3) </span><span class="se">\t</span><span class="s2"> ; THETA(ADVANB) K32 </span><span class="se">\n</span><span class="s2">{K23~WT[2]} </span><span class="se">\t</span><span class="s2"> ; init for K23~WT "</span>
+<span class="p">],</span>
+</pre></div>
+</div>
+<p>and another token set (nested within the ADVAN token set) for K23 and K32~WT</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
+             <span class="p">[</span><span class="s2">""</span><span class="p">,</span>
+              <span class="s2">""</span>
+             <span class="p">],</span>
+             <span class="p">[</span><span class="s2">"*WTKG**THETA(K23~WT)"</span><span class="p">,</span>
+                     <span class="s2">"(0,0.1) </span><span class="se">\t</span><span class="s2">; THETA(K23~WT) K23~WT"</span>
+             <span class="p">]</span>
+     <span class="p">],</span>
+</pre></div>
+</div>
+<p>This also requires 2 bits, one for the ADVAN token group, one for the K23~WT token group. Using nested tokens can reduce the number of token sets in a token group, at the expense of more token
+groups. While more than one level of nested tokens is permitted, the logic of constructing them quickly becomes very complicated.</p>
+<p>The full example is given in <span class="xref std std-ref">example 4</span>.</p>
+<p id="nmfe-path"><strong>nmfe_path:</strong>
+The path to nmfe??.bat (Windows) or just nmfe?? (Linux). Must be provided in the <a href="#id1"><span class="problematic" id="id2">:mono_ref:`nmfe_path&lt;nmfe_path_options_desc&gt;`</span></a>. Only NONMEM 7.4 and 7.5 are supported.</p>
+<p id="options-file"><strong>Options File:</strong> Specifies <a class="reference internal" href="Options.html#options"><span class="std std-ref">the options</span></a> for the search, including the algorithm, the <a class="reference internal" href="#fitness"><span class="std std-ref">fitness/reward criteria</span></a>, the population size, the number
+of iterations/generations and whether the downhill search is to be executed.</p>
+<div class="line-block" id="output-directory">
+<div class="line"><strong>Output Directory:</strong> Folder in which all the results files, such as <code class="docutils literal notranslate"><span class="pre">results.csv</span></code> and Final <code class="docutils literal notranslate"><span class="pre">.mod</span></code> and <code class="docutils literal notranslate"><span class="pre">.lst</span></code> files are saved. Default value is
+‘<a href="#id3"><span class="problematic" id="id4">:mono_ref:`{working directory}&lt;working directory&gt;`</span></a>/output’.</div>
+<div class="line">A reasonable value <code class="docutils literal notranslate"><span class="pre">{project_dir}/output</span></code> may be used if you want to version control the project and the results.</div>
+</div>
+<p id="phenotype"><strong>Phenotype:</strong> The integer string representation for any model.</p>
+<p id="project-directory"><strong>Project Directory</strong> - Folder where the template, token, and options files are located (and maybe datasets, see <a class="reference internal" href="#data-directory"><span class="std std-ref">Data Directory</span></a>).
+Can be provided as an argument for <code class="docutils literal notranslate"><span class="pre">run_search_in_folder</span></code> or determined by path to <code class="file docutils literal notranslate"><span class="pre">options.json</span></code> (as parent folder). This cannot be set in options file.</p>
+<p id="pydarwin-home"><strong>pyDarwin home</strong> Default location for every project’s <a href="#id5"><span class="problematic" id="id6">:mono_ref:`{working_dir}&lt;working directory&gt;`</span></a>. Usually is set to <code class="docutils literal notranslate"><span class="pre">&lt;user</span> <span class="pre">home</span> <span class="pre">dir&gt;/pydarwin</span></code>. Can be relocated using <a class="reference internal" href="Options.html#pydarwin-home-env-var"><span class="std std-ref">PYDARWIN_HOME</span></a>.</p>
+<p id="reward"><strong>Reward:</strong> A number representing the overall “goodness” of the candidate, the sum of -2LL and the user-defined penalties. Called “fitness” in GA.</p>
+<p id="rf"><strong>RF – Random Forest:</strong> <a class="reference external" href="https://en.wikipedia.org/wiki/Random_forests">Random Forest</a> consists of splitting the search space (based on the “goodness” of each model, in this case), thus continuously dividing the
+search space into “good” and “bad” regions. As before, the initial divisions are random, but become increasingly well-informed as real values for the fitness/reward of models are
+included.</p>
+<p id="scikit-optimized"><strong>scikit-optimize:</strong> <a class="reference external" href="https://scikit-optimize.github.io/stable/">Optimization package</a>
+The python package that includes <a class="reference internal" href="Algorithms.html#gp-desc"><span class="std std-ref">GP</span></a>, <a class="reference internal" href="Algorithms.html#rf-desc"><span class="std std-ref">RF</span></a>, and <a class="reference internal" href="Algorithms.html#gbrt-desc"><span class="std std-ref">GBRT</span></a>.</p>
+<p id="temp-dir"><strong>temp_dir:</strong> Folder where all iterations/runs are performed, i.e., where all NONMEM files are written.
+Default value is ‘<a href="#id7"><span class="problematic" id="id8">:mono_ref:`{working_dir}&lt;working directory&gt;`</span></a>/temp’. May be deleted after search finished/stopped, if <a href="#id9"><span class="problematic" id="id10">:mono_ref:`remove_temp_dir &lt;remove_temp_dir_options_desc&gt;`</span></a> is set to true.</p>
+<p id="template"><strong>Template:</strong> A text string, saved in the <span class="xref std std-ref">template file</span> that forms the basis for the models to be run. The template file is similar to a NONMEM control file, but with <a class="reference internal" href="#token"><span class="std std-ref">tokens</span></a>
+that are replaced by text strings specified in the <span class="xref std std-ref">tokens file</span>.</p>
+<p id="token"><strong>Token:</strong> A token is a text string that appears in the <span class="xref std std-ref">Template</span>.  The format of the string is {<a class="reference internal" href="#token-stem"><span class="std std-ref">token stem</span></a> [index]}, where <em>token stem</em> identifies the <a class="reference internal" href="#token-group"><span class="std std-ref">token group</span></a> and index identifies which <a class="reference internal" href="#token-key-text-pair"><span class="std std-ref">token key-text pair</span></a> within the <a class="reference internal" href="#token-set"><span class="std std-ref">token set</span></a> is to be substituted.</p>
+<p id="tokens-file-s"><strong>Tokens file:</strong> See <span class="xref std std-ref">“Tokens file”</span>.</p>
+<p id="token-group"><strong>Token group:</strong>
+A token group is a collection of <a class="reference internal" href="#token-set"><span class="std std-ref">token sets</span></a> that defines a single dimension in the search space. For any model, exactly one of the tokens sets will be selected to be substituted
+into the template file.</p>
+<p id="token-set"><strong>Token set</strong>: One for each option in the dimension.</p>
+<p id="token-key-text-pair"><strong>Token key-text pair:</strong> A <a class="reference internal" href="#token-set"><span class="std std-ref">token set</span></a> contains two or more token key-text pairs. These
+pairs are very analogous to JSON key-value pairs, except that only text values are permitted. For each
+token key-text pair, the text {<a class="reference internal" href="#token-stem"><span class="std std-ref">token stem</span></a> [n]} in the <a class="reference internal" href="#template"><span class="std std-ref">template</span></a> is replaced
+by the corresponding values in the token key-text pair. Note that the token key is surrounded by curly braces in the template file.
+For example, if the <a class="reference internal" href="#template"><span class="std std-ref">template</span></a> contains these two tokens</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">ALAG</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
+</pre></div>
+</div>
+<p>in the $PK block</p>
+<p>and</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">ALAG</span><span class="p">[</span><span class="mi">2</span><span class="p">]}</span>
+</pre></div>
+</div>
+<p>in the $THETA block, the <a class="reference internal" href="#token-stem"><span class="std std-ref">token stem</span></a> would be ALAG. Again, note that in the template file the “token stem[n]” is enclosed in curly braces.
+N is the index of the token within the token set. While indices to token can be duplicated and indices can be skipped, it is recommended
+that they start at 1 and be numbered sequentially through the template file. The ALAG <a class="reference internal" href="#token-group"><span class="std std-ref">token group</span></a>
+would be required in the tokens files. Exactly one <a class="reference internal" href="#token-set"><span class="std std-ref">token set</span></a> would
+be selected (by the search algorithm) for substitution into the template file. If the first
+token set is selected, and this token set contains the following token key-text pairs</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ALAG</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="s2">"ALAG1=THETA(ALAG)"</span>
+
+<span class="n">ALAG</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="s2">"(0,1) ;; initial estimate for ALAG1"</span>
+</pre></div>
+</div>
+<p>the text “ALAG[1]” in the template file would be replaced by “ALAG1=THETA(ALAG)” and
+the “ALAG[2]” text in the template would be replaced by “(0,1) ;; initial estimate for ALAG1”. This would
+result in syntactically correct NMTRAN code (except that the index to THETA is still a text string). The appropriate
+index for THETA can be determined only after all the features/token sets are selected. This is handled by <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code>. Similar
+logic (ETAs index by text strings, which are replaced by integers) applies for ETAs and EPSs. It is most convenient to use the <a class="reference internal" href="#token-stem"><span class="std std-ref">token stem</span></a> to
+index the parameters, e.g., for the CL~WT tokens set, one might use THETA(CL~WT). If more than one THETA is used in a token set, one can
+simply add an integer (e.g., THETA(CL~WT1) and THETA(CL~WT2)), but the THETA text indices must be unique, to generate unique integer values. Any
+duplication of THETA text indices is permitted (e.g., if you want the same exponent for CL and Q) but will result in duplication of the integer indices, e.g.,</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="o">*</span><span class="n">WTKG</span><span class="o">**</span><span class="n">THETA</span><span class="p">(</span><span class="n">CL</span><span class="o">~</span><span class="n">WT</span><span class="p">)}</span> <span class="p">;;</span> <span class="k">for</span> <span class="n">clearance</span>
+</pre></div>
+</div>
+<p>and</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="o">*</span><span class="n">WTKG</span><span class="o">**</span><span class="n">THETA</span><span class="p">(</span><span class="n">CL</span><span class="o">~</span><span class="n">WT</span><span class="p">)}</span> <span class="p">;;</span> <span class="k">for</span> <span class="n">Q</span>
+</pre></div>
+</div>
+<p>would result in</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CL</span><span class="o">=</span><span class="n">THETA</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">WT</span><span class="o">**</span><span class="n">THETA</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="p">;;</span> <span class="k">for</span> <span class="n">clearance</span>
+</pre></div>
+</div>
+<p>and</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Q</span> <span class="o">=</span><span class="n">THETA</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">WT</span><span class="o">**</span><span class="n">THETA</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="p">;;</span> <span class="k">for</span> <span class="n">Q</span>
+</pre></div>
+</div>
+<p>Duplicate text indices will yield duplicate integer indices. By the same logic, comments can be put into initial estimates by including
+THETA(CL~WT) after a “;” in the $THETA block, e.g.,</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.75</span><span class="p">)</span> \<span class="n">t</span><span class="p">;</span> <span class="n">THETA</span><span class="p">(</span><span class="n">CL</span><span class="o">~</span><span class="n">WT</span><span class="p">)</span> <span class="n">exponent</span> <span class="n">on</span> <span class="n">clearances</span>
+</pre></div>
+</div>
+<p>will result in</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.75</span><span class="p">)</span>    <span class="p">;</span><span class="n">THETA</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="n">exponent</span> <span class="n">on</span> <span class="n">clearances</span>
+</pre></div>
+</div>
+<p>as the THETA(CL~WT) is similarly replaced by THETA(2).</p>
+<p id="token-stem"><strong>Token stem:</strong>
+The token stem is a unique identifier for the <a class="reference internal" href="#token-group"><span class="std std-ref">token group</span></a>. This text string is used to link the tokens in the template file to the
+<a class="reference internal" href="#token-set"><span class="std std-ref">token sets</span></a>.
+In the json code file for tokens:</p>
+<figure class="align-default">
+<img alt="tokens.png" src="tokens.png" />
+</figure>
+<p id="tournament-selection"><strong>Tournament Selection</strong>
+An algorithm used in <a class="reference internal" href="Algorithms.html#ga-desc"><span class="std std-ref">GA</span></a> when there are two or more “parents”. The one with the highest fitness (lowest penalized -2LL) wins and enters into the next
+generation.</p>
+<p id="working-directory"><strong>Working directory</strong> Folder where all project’s intermediate files are created, such as models.json (model run cache), messages.txt (log file), interim model files, and stop files.
+It is also a default location of output and temp folders. Can be set with <a href="#id11"><span class="problematic" id="id12">:mono_ref:`working_dir &lt;working_dir_options_desc&gt;`</span></a> option.
+By default, it is set to ‘<a href="#id13"><span class="problematic" id="id14">:mono_ref:`\&lt;pyDarwin home\&gt;&lt;pydarwin_home&gt;`</span></a>/<a href="#id15"><span class="problematic" id="id16">:mono_ref:`{project_stem} &lt;project_stem_alias&gt;`</span></a>’.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="api/darwin.nonmem.html" class="btn btn-neutral float-left" title="darwin.nonmem package" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Troubleshooting.html" class="btn btn-neutral float-right" title="Troubleshooting" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

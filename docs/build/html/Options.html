@@ -1,0 +1,1395 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Options List &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Options List</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/Options.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="options-list">
+<span id="options"></span><h1>Options List<a class="headerlink" href="#options-list" title="Link to this heading"></a></h1>
+<p>Note that the options are saved to a JSON file. JSON supports string, numeric, and boolean (true|false).
+String options must be in quotes. See <a class="reference external" href="https://www.json.org/">JSON</a> for details.</p>
+<p>Below is an example JSON file that demonstrates every possible option. Note, some settings are only
+applicable given algorithm selection and execution environment e.g., GA and grid options.</p>
+<pre class="literal-block">{
+    <a class="reference internal" href="#author-options-desc"><span class="std std-ref">&quot;author&quot;</span></a>: &quot;Charles Robert Darwin&quot;,
+    <a class="reference internal" href="#project-name-options-desc"><span class="std std-ref">&quot;project_name&quot;</span></a>: &quot;Delicious armadillos&quot;,
+
+    <a class="reference internal" href="#algorithm-options-desc"><span class="std std-ref">&quot;algorithm&quot;</span></a>: &quot;GA&quot;,
+
+    <a class="reference internal" href="#ga-options-desc"><span class="std std-ref">&quot;GA&quot;</span></a>: {
+        <a class="reference internal" href="#elitist-num-options-desc"><span class="std std-ref">&quot;elitist_num&quot;</span></a>: 2,
+        <a class="reference internal" href="#crossover-rate-options-desc"><span class="std std-ref">&quot;crossover_rate&quot;</span></a>: 0.95,
+        <a class="reference internal" href="#mutation-rate-options-desc"><span class="std std-ref">&quot;mutation_rate&quot;</span></a>: 0.95,
+        <a class="reference internal" href="#sharing-alpha-options-desc"><span class="std std-ref">&quot;sharing_alpha&quot;</span></a>: 0.1,
+        <a class="reference internal" href="#selection-options-desc"><span class="std std-ref">&quot;selection&quot;</span></a>: &quot;tournament&quot;,
+        <a class="reference internal" href="#selection-size-options-desc"><span class="std std-ref">&quot;selection_size&quot;</span></a>: 2,
+        <a class="reference internal" href="#crossover-operator-options-desc"><span class="std std-ref">&quot;crossover_operator&quot;</span></a>: &quot;cxOnePoint&quot;,
+        <a class="reference internal" href="#mutate-options-desc"><span class="std std-ref">&quot;mutate&quot;</span></a>: &quot;flipBit&quot;,
+        <a class="reference internal" href="#attribute-mutation-probability-options-desc"><span class="std std-ref">&quot;attribute_mutation_probability&quot;</span></a>: 0.1,
+        <a class="reference internal" href="#niche-penalty-options-desc"><span class="std std-ref">&quot;niche_penalty&quot;</span></a>: 20
+    },
+
+    <a class="reference internal" href="#moga-options-desc"><span class="std std-ref">&quot;MOGA&quot;</span></a>: {
+        <a class="reference internal" href="#objectives-options-desc"><span class="std std-ref">&quot;objectives&quot;</span></a>: 3,
+        <a class="reference internal" href="#objective-names-options-desc"><span class="std std-ref">&quot;names&quot;</span></a>: [&quot;objective 1&quot;, &quot;objective 2&quot;, &quot;objective 3&quot;],
+        <a class="reference internal" href="#constraints-options-desc"><span class="std std-ref">&quot;constraints&quot;</span></a>: 0,
+        <a class="reference internal" href="#partitions-options-desc"><span class="std std-ref">&quot;partitions&quot;</span></a>: 6,
+        <a class="reference internal" href="#crossover-options-desc"><span class="std std-ref">&quot;crossover&quot;</span></a>: &quot;single&quot;,
+        <a class="reference internal" href="#crossover-rate-options-desc"><span class="std std-ref">&quot;crossover_rate&quot;</span></a>: 0.95,
+        <a class="reference internal" href="#mutation-rate-options-desc"><span class="std std-ref">&quot;mutation_rate&quot;</span></a>: 0.95,
+        <a class="reference internal" href="#attribute-mutation-probability-options-desc"><span class="std std-ref">&quot;attribute_mutation_probability&quot;</span></a>: 0.1
+    },
+
+    <a class="reference internal" href="#pso-options-desc"><span class="std std-ref">&quot;PSO&quot;</span></a>: {
+        <a class="reference internal" href="#inertia-options-desc"><span class="std std-ref">&quot;inertia&quot;</span></a>: 0.4,
+        <a class="reference internal" href="#cognitive-options-desc"><span class="std std-ref">&quot;cognitive&quot;</span></a>: 0.5,
+        <a class="reference internal" href="#social-options-desc"><span class="std std-ref">&quot;social&quot;</span></a>: 0.5,
+        <a class="reference internal" href="#neighbor-num-options-desc"><span class="std std-ref">&quot;neighbor_num&quot;</span></a>: 20,
+        <a class="reference internal" href="#p-norm-options-desc"><span class="std std-ref">&quot;p_norm&quot;</span></a>: 2,
+        <a class="reference internal" href="#break-on-no-change-options-desc"><span class="std std-ref">&quot;break_on_no_change&quot;</span></a>: 5
+    },
+
+    <a class="reference internal" href="#search-omega-blocks-options-desc"><span class="std std-ref">&quot;search_omega_blocks&quot;</span></a>: false,
+    <a class="reference internal" href="#search-omega-bands-options-desc"><span class="std std-ref">&quot;search_omega_bands&quot;</span></a>: false,
+    <a class="reference internal" href="#max-omega-band-width-options-desc"><span class="std std-ref">&quot;max_omega_band_width&quot;</span></a>: 0,
+    <a class="reference internal" href="#search-omega-sub-matrix-options-desc"><span class="std std-ref">&quot;search_omega_sub_matrix&quot;</span></a>: false,
+    <a class="reference internal" href="#max-omega-sub-matrix-options-desc"><span class="std std-ref">&quot;max_omega_sub_matrix&quot;</span></a>: 4,
+    <a class="reference internal" href="#individual-omega-search-options-desc"><span class="std std-ref">&quot;individual_omega_search&quot;</span></a>: true,
+    <a class="reference internal" href="#max-omega-search-len-options-desc"><span class="std std-ref">&quot;max_omega_search_len&quot;</span></a>: 8,
+
+    <a class="reference internal" href="#random-seed-options-desc"><span class="std std-ref">&quot;random_seed&quot;</span></a>: 11,
+    <a class="reference internal" href="#num-parallel-options-desc"><span class="std std-ref">&quot;num_parallel&quot;</span></a>: 4,
+    <a class="reference internal" href="#num-generations-options-desc"><span class="std std-ref">&quot;num_generations&quot;</span></a>: 6,
+    <a class="reference internal" href="#population-size-options-desc"><span class="std std-ref">&quot;population_size&quot;</span></a>: 4,
+
+    <a class="reference internal" href="#num-opt-chains-options-desc"><span class="std std-ref">&quot;num_opt_chains&quot;</span></a>: 4,
+
+    <a class="reference internal" href="#exhaustive-batch-size-options-desc"><span class="std std-ref">&quot;exhaustive_batch_size&quot;</span></a>: 100,
+
+    <a class="reference internal" href="#crash-value-options-desc"><span class="std std-ref">&quot;crash_value&quot;</span></a>: 99999999,
+
+    <a class="reference internal" href="#penalty-options-desc"><span class="std std-ref">&quot;penalty&quot;</span></a>: {
+        <a class="reference internal" href="#theta-options-desc"><span class="std std-ref">&quot;theta&quot;</span></a>: 10,
+        <a class="reference internal" href="#omega-options-desc"><span class="std std-ref">&quot;omega&quot;</span></a>: 10,
+        <a class="reference internal" href="#sigma-options-desc"><span class="std std-ref">&quot;sigma&quot;</span></a>: 10,
+        <a class="reference internal" href="#convergence-options-desc"><span class="std std-ref">&quot;convergence&quot;</span></a>: 100,
+        <a class="reference internal" href="#covariance-options-desc"><span class="std std-ref">&quot;covariance&quot;</span></a>: 100,
+        <a class="reference internal" href="#correlation-options-desc"><span class="std std-ref">&quot;correlation&quot;</span></a>: 100,
+        <a class="reference internal" href="#condition-number-options-desc"><span class="std std-ref">&quot;condition_number&quot;</span></a>: 100,
+        <a class="reference internal" href="#non-influential-tokens-options-desc"><span class="std std-ref">&quot;non_influential_tokens&quot;</span></a>: 0.00001
+    },
+
+    <a class="reference internal" href="#effect-limit-options-desc"><span class="std std-ref">&quot;effect_limit&quot;</span></a>: 6,
+
+    <a class="reference internal" href="#downhill-period-options-desc"><span class="std std-ref">&quot;downhill_period&quot;</span></a>: 2,
+    <a class="reference internal" href="#num-niches-options-desc"><span class="std std-ref">&quot;num_niches&quot;</span></a>: 2,
+    <a class="reference internal" href="#niche-radius-options-desc"><span class="std std-ref">&quot;niche_radius&quot;</span></a>: 2,
+    <a class="reference internal" href="#local-2-bit-search-options-desc"><span class="std std-ref">&quot;local_2_bit_search&quot;</span></a>: true,
+    <a class="reference internal" href="#final-downhill-search-options-desc"><span class="std std-ref">&quot;final_downhill_search&quot;</span></a>: true,
+
+    <a class="reference internal" href="#local-grid-search-options-desc"><span class="std std-ref">&quot;local_grid_search&quot;</span></a>: true,
+    <a class="reference internal" href="#max-local-grid-search-bits-options-desc"><span class="std std-ref">&quot;max_local_grid_search_bits&quot;</span></a>: 3,
+
+    <a class="reference internal" href="#nmfe-path-options-desc"><span class="std std-ref">&quot;nmfe_path&quot;</span></a>: &quot;/opt/nm751/util/nmfe75&quot;,
+    <a class="reference internal" href="#model-run-timeout-options-desc"><span class="std std-ref">&quot;model_run_timeout&quot;</span></a>: 1200,
+    <a class="reference internal" href="#model-run-priority-class-options-desc"><span class="std std-ref">&quot;model_run_priority_class&quot;</span></a>: &quot;below_normal&quot;,
+
+    <a class="reference internal" href="#postprocess-options-desc"><span class="std std-ref">&quot;postprocess&quot;</span></a>: {
+        <a class="reference internal" href="#use-r-options-desc"><span class="std std-ref">&quot;use_r&quot;</span></a>: true,
+        <a class="reference internal" href="#post-run-r-code-options-desc"><span class="std std-ref">&quot;post_run_r_code&quot;</span></a>: &quot;{project_dir}/simplefunc.r&quot;,
+        <a class="reference internal" href="#r-timeout-options-desc"><span class="std std-ref">&quot;r_timeout&quot;</span></a>: 30,
+        <a class="reference internal" href="#use-python-options-desc"><span class="std std-ref">&quot;use_python&quot;</span></a>: true,
+        <a class="reference internal" href="#post-run-python-code-options-desc"><span class="std std-ref">&quot;post_run_python_code&quot;</span></a>: &quot;{project_dir}/../simplefunc_common.py&quot;
+    },
+
+    <a class="reference internal" href="#use-saved-models-options-desc"><span class="std std-ref">&quot;use_saved_models&quot;</span></a>: false,
+    <a class="reference internal" href="#saved-models-file-options-desc"><span class="std std-ref">&quot;saved_models_file&quot;</span></a>: &quot;{working_dir}/models0.json&quot;,
+    <a class="reference internal" href="#saved-models-readonly-options-desc"><span class="std std-ref">&quot;saved_models_readonly&quot;</span></a>: false,
+
+    <a class="reference internal" href="#keep-key-models-options-desc"><span class="std std-ref">&quot;keep_key_models&quot;</span></a>: false,
+    <a class="reference internal" href="#keep-best-models-options-desc"><span class="std std-ref">&quot;keep_best_models&quot;</span></a>: true,
+    <a class="reference internal" href="#rerun-key-models-options-desc"><span class="std std-ref">&quot;rerun_key_models&quot;</span></a>: false,
+
+    <a class="reference internal" href="#rerun-front-models-options-desc"><span class="std std-ref">&quot;rerun_front_models&quot;</span></a>: false,
+
+    <a class="reference internal" href="#remove-run-dir-options-desc"><span class="std std-ref">&quot;remove_run_dir&quot;</span></a>: false,
+    <a class="reference internal" href="#remove-temp-dir-options-desc"><span class="std std-ref">&quot;remove_temp_dir&quot;</span></a>: true,
+
+    <a class="reference internal" href="#keep-files-options-desc"><span class="std std-ref">&quot;keep_files&quot;</span></a>: [&quot;dmp.txt&quot;, &quot;posthoc.csv&quot;],
+    <a class="reference internal" href="#keep-extensions-options-desc"><span class="std std-ref">&quot;keep_extensions&quot;</span></a>: [&quot;shk&quot;, &quot;coi&quot;, &quot;cor&quot;, &quot;cov&quot;],
+
+    <a class="reference internal" href="#use-system-options-options-desc"><span class="std std-ref">&quot;use_system_options&quot;</span></a>: true,
+
+    <a class="reference internal" href="#model-cache-options-desc"><span class="std std-ref">&quot;model_cache&quot;</span></a>: &quot;darwin.MemoryModelCache&quot;,
+    <a class="reference internal" href="#model-run-man-options-desc"><span class="std std-ref">&quot;model_run_man&quot;</span></a>: &quot;darwin.GridRunManager&quot;,
+    <a class="reference internal" href="#grid-adapter-options-desc"><span class="std std-ref">&quot;grid_adapter&quot;</span></a>: &quot;darwin.GenericGridAdapter&quot;,
+    <a class="reference internal" href="#engine-adapter-options-desc"><span class="std std-ref">&quot;engine_adapter&quot;</span></a>: &quot;nonmem&quot;,
+
+    <a class="reference internal" href="#skip-running-options-desc"><span class="std std-ref">&quot;skip_running&quot;</span></a>: false,
+
+    <a class="reference internal" href="#rscript-path-options-desc"><span class="std std-ref">&quot;rscript_path&quot;</span></a>: &quot;C:/Program Files/R/R-4.3.1/bin/Rscript.exe&quot;,
+    <a class="reference internal" href="#nlme-dir-options-desc"><span class="std std-ref">&quot;nlme_dir&quot;</span></a>: &quot;C:/Program Files/Certara/NLME_Engine&quot;,
+    <a class="reference internal" href="#gcc-dir-options-desc"><span class="std std-ref">&quot;gcc_dir&quot;</span></a>: &quot;C:/Program Files/Certara/mingw64&quot;,
+
+    <a class="reference internal" href="#working-dir-options-desc"><span class="std std-ref">&quot;working_dir&quot;</span></a>: &quot;~/darwin/Ex1&quot;,
+    <a class="reference internal" href="#data-dir-options-desc"><span class="std std-ref">&quot;data_dir&quot;</span></a>: &quot;{project_dir}/data&quot;,
+    <a class="reference internal" href="#output-dir-options-desc"><span class="std std-ref">&quot;output_dir&quot;</span></a>: &quot;{project_dir}/output&quot;,
+    <a class="reference internal" href="#temp-dir-options-desc"><span class="std std-ref">&quot;temp_dir&quot;</span></a>: &quot;{working_dir}/temp&quot;,
+    <a class="reference internal" href="#key-models-dir-options-desc"><span class="std std-ref">&quot;key_models_dir&quot;</span></a>: &quot;{working_dir}/key_models&quot;,
+    <a class="reference internal" href="#non-dominated-models-dir-options-desc"><span class="std std-ref">&quot;non_dominated_models_dir&quot;</span></a>: &quot;{working_dir}/non_dominated_models&quot;,
+
+    <a class="reference internal" href="#generic-grid-adapter-options-desc"><span class="std std-ref">&quot;generic_grid_adapter&quot;</span></a>: {
+        <a class="reference internal" href="#python-path-options-desc"><span class="std std-ref">&quot;python_path&quot;</span></a>: &quot;~/darwin/venv/bin/python&quot;,
+        <a class="reference internal" href="#submit-search-command-options-desc"><span class="std std-ref">&quot;submit_search_command&quot;</span></a>: &quot;qsub -b y -cwd -o {project_dir}/out.txt -e {project_dir}/err.txt -N '{project_name}'&quot;,
+        <a class="reference internal" href="#submit-command-options-desc"><span class="std std-ref">&quot;submit_command&quot;</span></a>: &quot;qsub -b y -o {results_dir}/{run_name}.out -e {results_dir}/{run_name}.err -N {job_name}&quot;,
+        <a class="reference internal" href="#submit-job-id-re-options-desc"><span class="std std-ref">&quot;submit_job_id_re&quot;</span></a>: &quot;Your job (\\w+) \\(\&quot;.+?\&quot;\\) has been submitted&quot;,
+        <a class="reference internal" href="#poll-command-options-desc"><span class="std std-ref">&quot;poll_command&quot;</span></a>: &quot;qstat -s z&quot;,
+        <a class="reference internal" href="#poll-job-id-re-options-desc"><span class="std std-ref">&quot;poll_job_id_re&quot;</span></a>: &quot;^\\s+(\\w+)&quot;,
+        <a class="reference internal" href="#poll-interval-options-desc"><span class="std std-ref">&quot;poll_interval&quot;</span></a>: 5,
+        <a class="reference internal" href="#delete-command-options-desc"><span class="std std-ref">&quot;delete_command&quot;</span></a>: &quot;qdel {project_stem}-*&quot;
+    }
+}</pre>
+<section id="description">
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p>Here is the list of all available options. Note that many of the options have default values and are not required to be specified directly in the options file.</p>
+<ul id="author-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">author</span> – <em>string</em>: The author of the project.</div>
+<div class="line">Aliased as <a href="#id1"><span class="problematic" id="id2">:mono_ref:`{author}&lt;author_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="project-name-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">project_name</span> – <em>string</em>: Name of the project. By default, it is set to the name of the parent folder of the options file.</div>
+<div class="line">Aliased as <a href="#id3"><span class="problematic" id="id4">:mono_ref:`{project_name}&lt;project_name_alias&gt;`</span></a>. See also <a href="#id5"><span class="problematic" id="id6">:mono_ref:`{project_stem}&lt;project_stem_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul class="simple" id="algorithm-options-desc">
+<li><p><span class="opt-name">algorithm</span> <sup>required</sup> – <em>string</em>: One of <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a>, <a class="reference internal" href="Algorithms.html#ga-desc"><span class="std std-ref">GA</span></a>, <a class="reference internal" href="Algorithms.html#gp-desc"><span class="std std-ref">GP</span></a>, <a class="reference internal" href="Algorithms.html#rf-desc"><span class="std std-ref">RF</span></a>, <a class="reference internal" href="Algorithms.html#gbrt-desc"><span class="std std-ref">GBRT</span></a>, <a class="reference internal" href="Algorithms.html#pso-desc"><span class="std std-ref">PSO</span></a>, <a class="reference internal" href="Algorithms.html#moga-desc"><span class="std std-ref">MOGA</span></a>, <a class="reference internal" href="Algorithms.html#moga3-desc"><span class="std std-ref">MOGA3</span></a>.</p></li>
+</ul>
+<ul class="simple" id="ga-options-desc">
+<li><p><span class="opt-name">GA</span> – <em>JSON</em>: Options specific to GA. Ignored for all other algorithms.</p></li>
+</ul>
+<blockquote id="elitist-num-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">elitist_num</span> – <em>positive int</em>: Number of best models from any generation to carry over, unchanged, to the next generation. Functions like <a class="reference external" href="https://deap.readthedocs.io/en/master/api/tools.html#hall-of-fame/">Hall of Fame</a>  in DEAP.</div>
+<div class="line"><em>Default</em>: 4</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="crossover-rate-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">crossover_rate</span> – <em>real</em>: Fraction of mating pairs that will undergo crossover (real 0.0–1.0).</div>
+<div class="line"><em>Default</em>: 0.95</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="mutation-rate-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">mutation_rate</span> – <em>real</em>: Probability that at least one bit in the genome will be “flipped”, 0 to 1, or 1 to 0, (real 0.0–1.0).</div>
+<div class="line"><em>Default</em>: 0.95</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="sharing-alpha-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">sharing_alpha</span> – <em>real</em>: Parameter of the niche penalty calculation.</div>
+<div class="line"><em>Default</em>: 0.1</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="selection-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">selection</span> – <em>string</em>: Selection algorithm for GA. Currently only “tournament” is available.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">&quot;tournament&quot;</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="selection-size-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">selection_size</span> – <em>positive int</em>: Number of “parents” to enter in the selection. 2 is highly recommended, experience with other values is very limited.</div>
+<div class="line"><em>Default</em>: 2</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="crossover-operator-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">crossover_operator</span> – <em>string</em>: The algorithm for crossover. Only “cxOnePoint” (single point crossover) is available.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">&quot;cxOnePoint&quot;</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="mutate-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">mutate</span> – <em>string</em>: The algorithm for mutation. Currently only “flipBit” is available.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">&quot;flipBit&quot;</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="attribute-mutation-probability-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">attribute_mutation_probability</span> – <em>real</em>: Probability of any bit being mutated, (real 0.0–1.0).</div>
+<div class="line"><em>Default</em>: 0.1</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="niche-penalty-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">niche_penalty</span> – <em>positive real</em>: Used for calculation of the crowding penalty.
+The niche penalty is calculated by first finding the “distance matrix”, the pair-wise
+<a class="reference external" href="https://en.wikipedia.org/wiki/Minkowski_distance">Mikowski distance</a> from the present model to all
+other models. The “crowding” quantity is then calculated as the sum of: (distance/niche_radius)**sharing_alpha
+for all other models in the generation for which the Mikowski distance is less than the niche radius.</div>
+<div class="line">Finally, the penalty is calculated as: exp((crowding–1)*niche_penalty)–1. The objective of using a niche
+penalty is to maintain diversity of models, to avoid premature convergence of the search by penalizing when models are too
+similar to other models in the current generation.</div>
+<div class="line"><em>Default</em>: 20</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<ul class="simple" id="moga-options-desc">
+<li><p><span class="opt-name">MOGA</span> – <em>JSON</em>: Options specific to MOGA and MOGA3. Ignored for all other algorithms.</p></li>
+</ul>
+<blockquote id="objectives-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">objectives</span> – <em>positive int</em>: Number of objectives. Objectives must be provided by <a class="reference internal" href="#postprocess-options-desc"><span class="std std-ref">postprocessing</span></a> (either R or Python).</div>
+<div class="line">Applicable only for MOGA3. For MOGA this option is ignored, 2 objectives are used.</div>
+<div class="line"><em>Default</em>: 3</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="constraints-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">constraints</span> – <em>positive int</em>: Number of constraints. See <a class="reference external" href="https://pymoo.org/constraints/index.html">https://pymoo.org/constraints/index.html</a></div>
+<div class="line">Constraints must be provided by <a class="reference internal" href="#postprocess-options-desc"><span class="std std-ref">postprocessing</span></a> (either R or Python).</div>
+<div class="line">Applicable only for MOGA3, ignored for MOGA.</div>
+<div class="line"><em>Default</em>: 0</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For MOGA3 the postprocessing script must return 2 lists: the first list contains objectives, the second – constraints. If there are no constraints, the second list must be empty.</p>
+</div>
+<blockquote id="objective-names-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">names</span> – <em>list of strings</em>: List of names of the objectives. Must be the size of <a class="reference internal" href="#objectives-options-desc"><span class="std std-ref">objectives</span></a>. If empty or of a different size, generic names will be used.</div>
+<div class="line">The names are used only in results.csv.</div>
+<div class="line">Applicable only for MOGA3, ignored for MOGA.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="partitions-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">partitions</span> – <em>positive int</em>: Number of partitions. See <a class="reference external" href="https://pymoo.org/misc/reference_directions.html">https://pymoo.org/misc/reference_directions.html</a></div>
+<div class="line">Applicable only for MOGA3, ignored for MOGA.</div>
+<div class="line"><em>Default</em>: 12</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="crossover-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">crossover</span> – <em>string</em>: Crossover algorithm for MOGA. When set to single, SinglePointCrossover is used. Otherwise, TwoPointCrossover. See <a class="reference external" href="https://pymoo.org/operators/crossover.html#Point-Crossover">https://pymoo.org/operators/crossover.html#Point-Crossover</a></div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">&quot;single&quot;</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<ul class="simple" id="pso-options-desc">
+<li><p><span class="opt-name">PSO</span> – <em>JSON</em>: Options specific to PSO. Ignored for all other algorithms.</p></li>
+</ul>
+<blockquote id="inertia-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">inertia</span> – <em>real</em>: Particle coordination movement as it relates to the previous velocity. Commonly denoted as <span class="math notranslate nohighlight">\(\\w\)</span>.</div>
+<div class="line"><em>Default</em>: 0.4</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="cognitive-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">cognitive</span> – <em>real</em>: Particle coordination movement as it relates to it’s own best known position. Commonly denoted as <span class="math notranslate nohighlight">\(c_1\)</span>.</div>
+<div class="line"><em>Default</em>: 0.5</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="social-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">social</span> – <em>real</em>: Particle coordination movement as it relates to current best known position across all particles. Commonly denoted as <span class="math notranslate nohighlight">\(c_2\)</span>.</div>
+<div class="line"><em>Default</em>: 0.5</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="neighbor-num-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">neighbor_num</span> – <em>positive int</em>: Number of neighbors that any particle interacts with to determine the social component of the velocity of the next step.</div>
+<div class="line">Smaller number of neighbors results in  a more thorough search (as the neighborhoods tend to move more independently, allowing the swarm to cover a larger</div>
+<div class="line">section of the total search space) but will converge more slowly.</div>
+<div class="line"><em>Default</em>: 20</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="p-norm-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">p_norm</span> – <em>positive int</em>: Minkowski p-norm to use. A Value of 1 is the sum-of-absolute values (or L1 distance) while 2 is the Euclidean (or L2) distance.</div>
+<div class="line"><em>Default</em>: 2</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="break-on-no-change-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">break_on_no_change</span> – <em>positive int</em>: Number of iterations used to determine whether the optimization has converged.</div>
+<div class="line"><em>Default</em>: 5</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<ul id="search-omega-blocks-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">search_omega_blocks</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega blocks. (Similar to <code class="docutils literal notranslate"><span class="pre">search_omega_bands</span></code>, but for NLME)</div>
+<div class="line"><em>Default</em>: false</div>
+</div>
+</li>
+</ul>
+<ul id="search-omega-bands-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">search_omega_bands</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega bands.</div>
+<div class="line"><em>Default</em>: false</div>
+</div>
+</li>
+</ul>
+<ul id="max-omega-band-width-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">max_omega_band_width</span> – <em>positive int</em>: Maximum size of omega band to use in search.</div>
+<div class="line"><em>Default</em>: 0</div>
+</div>
+</li>
+</ul>
+<ul id="search-omega-sub-matrix-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">search_omega_sub_matrix</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega sub matrix.</div>
+<div class="line"><em>Default</em>: false</div>
+</div>
+</li>
+</ul>
+<ul id="max-omega-sub-matrix-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">max_omega_sub_matrix</span> – <em>positive int</em>: Maximum size of sub matrix to use in search.</div>
+<div class="line"><em>Default</em>: 4</div>
+</div>
+</li>
+</ul>
+<ul id="individual-omega-search-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">individual_omega_search</span> – <em>boolean</em>: If <code class="docutils literal notranslate"><span class="pre">true</span></code>, every omega search block will be handled individually: each block will have a separate gene and max omega search length (either calculated automatically or set explicitly with <a href="#id7"><span class="problematic" id="id8">:mono_ref:`max_omega_search_len&lt;max_omega_search_len_options_desc&gt;`</span></a>).</div>
+<div class="line">When <code class="docutils literal notranslate"><span class="pre">individual_omega_search</span></code> is set to <code class="docutils literal notranslate"><span class="pre">false</span></code>, the omega search will be performed uniformly, that is, all search blocks will have the same pattern of block omegas.</div>
+<div class="line">Only search blocks placed directly in the template file can be calculated individually. If any search block is found in tokens, <code class="docutils literal notranslate"><span class="pre">individual_omega_search</span></code> is reset to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</div>
+<div class="line"><em>Default</em>: true</div>
+</div>
+</li>
+</ul>
+<ul id="max-omega-search-len-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">max_omega_search_len</span> – <em>int [2, 16]</em>: Maximum amount of omegas in a single omega search block. If not set, it will be calculated automatically.</div>
+</div>
+</li>
+</ul>
+<ul id="random-seed-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">random_seed</span> – <em>positive int</em>: A seed value for random number generator. Used by all machine learning algorithms.</div>
+<div class="line">The random_seed is also used to generate off-diagonal estimates when <span class="xref std std-ref">Searching Omega Structure</span>, regardless if using one of the machine learning algorithms or performing an <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">Exhaustive Search</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="num-parallel-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">num_parallel</span> – <em>positive int</em>: Number of models to execute in parallel, i.e., how many threads to create to handle model runs.</div>
+<div class="line">If the models are run locally, then it’s the maximum number of models running at the same time and should not exceed number of cores (logical/virtual processors).</div>
+<div class="line">For grid runs, it’s the number of models to send to the queue and read from results at any given time. Execution itself is performed by grid nodes,
+so actual throughput is managed by the grid engine. In this case, 4 threads are enough.</div>
+<div class="line"><em>Default</em>: 4</div>
+</div>
+</li>
+</ul>
+<ul id="num-generations-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">num_generations</span> <sup>required</sup> – <em>positive int</em>: Number of iterations or generations of the search algorithm to run.</div>
+<div class="line">Not used/required for <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="population-size-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">population_size</span> <sup>required</sup> – <em>positive int</em>: Number of models to create in every generation.</div>
+<div class="line">Not used/required for <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="num-opt-chains-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">num_opt_chains</span> <sup>required</sup> – <em>positive int</em>: Number of parallel processes to perform <a class="reference internal" href="NONMEM%20Example2.html#gp-ask-tell"><span class="std std-ref">the “ask” step</span></a> (to increase performance).</div>
+<div class="line">Required only for GP, RF and GBRT.</div>
+</div>
+</li>
+</ul>
+<ul id="exhaustive-batch-size-options-desc">
+<li><p><span class="opt-name">exhaustive_batch_size</span> – <em>positive int</em>: Since there are no iterations in <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a>, and the amount of all models in the search space might be enormous (millions?), the models are run in batches of more manageable size, so, essentially, <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a> is split into pseudo-iterations. This setting is the size of those batches.
+Several things to take into consideration when choosing the size:</p>
+<ul class="simple">
+<li><p>typical value is 50 to 1000</p></li>
+<li><p>in general, the size should be at least 10 to 20 times bigger than the number of models you can run in parallel</p></li>
+<li><p>anything less than 50 is considered ineffective from CPU/grid utilization perspective, as all models in a batch must complete before the next batch starts</p></li>
+<li><p>if you submit model runs to a grid, the size shouldn’t be too big to avoid overwhelming or monopolizing your grid queue</p></li>
+<li><p>for local runs, you may batch as many models as you want if you don’t mind losing some cached models in case of any accident (model cache is dumped to a file at the
+end of every batch); unlike grid runs, any parallel searches won’t be affected by this setting since the main influence in the case of local runs
+is made by <a href="#id9"><span class="problematic" id="id10">:mono_ref:`num_parallel &lt;num_parallel_options_desc&gt;`</span></a></p></li>
+</ul>
+<div class="line-block">
+<div class="line"><em>Default</em>: 100</div>
+</div>
+</li>
+</ul>
+<ul id="crash-value-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">crash_value</span> – <em>positive real</em>:  Value of fitness or reward assigned when model output is not generated. Should be set larger than any anticipated completed model fitness.</div>
+<div class="line"><em>Default</em>: 99999999</div>
+</div>
+</li>
+</ul>
+<ul class="simple" id="penalty-options-desc">
+<li><p><span class="opt-name">penalty</span> – <em>JSON</em>:</p></li>
+</ul>
+<blockquote id="theta-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">theta</span> – <em>real</em>: Penalty added to fitness/reward for each estimated THETA. A value of 3.84 corresponds to a hypothesis test with
+1 df and p &lt; 0.05 (for nested models) a value of 2 for 1 df corresponds to the Akaike information criterion</div>
+<div class="line"><em>Default</em>: 10</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="omega-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">omega</span> – <em>real</em>: Penalty added to fitness/reward for each estimated OMEGA element</div>
+<div class="line"><em>Default</em>: 10</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="sigma-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">sigma</span> – <em>real</em>: Penalty added to fitness/reward for each estimated SIGMA element</div>
+<div class="line"><em>Default</em>: 10</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="convergence-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">convergence</span> – <em>real</em>: Penalty added to fitness/reward for failing to converge</div>
+<div class="line"><em>Default</em>: 100</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="covariance-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">covariance</span> – <em>real</em>: Penalty added to fitness/reward for failing the covariance step. If a successful covariance step is important,
+this can be set to a large value (e.g., 100), or if a successful covariance step is not at all important, set to 0. Note that if the covariance
+step is not requested, (and therefore cannot be successful), the penalty is added. If a covariance step is not requested, it is suggested that
+the covariance penalty be set to 0.</div>
+<div class="line"><em>Default</em>: 100</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="correlation-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">correlation</span> – <em>real</em>: Penalty added to fitness/reward if any off-diagonal element of the correlation matrix of estimate has absolute
+value &gt; 0.95. This penalty will be added if the covariance step is requested but fails or if the covariance step is not requested (as in these cases,
+the off-diagonal elements are not available). If a covariance step is not requested, it is suggested that the correlation penalty be set to 0.</div>
+<div class="line"><em>Default</em>: 100</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="condition-number-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">condition_number</span> – <em>real</em>:  Penalty added to fitness/reward if the covariance step fails or is not requested of if the covariance step
+is successful and the condition number is greater than 1000. If a covariance step is not requested, it is suggested that the condition_number penalty
+be set to 0.</div>
+<div class="line"><em>Default</em>: 100</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="non-influential-tokens-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">non_influential_tokens</span> – <em>real</em>: Penalty added to fitness/reward if any tokens do not influence the control file (relevant for nested tokens).
+Should be very small (e.g., 0.0001), as the purpose is only for the model with non-influential tokens to be slightly worse
+than the same model without the non-influential token(s) to break a tie.</div>
+<div class="line"><em>Default</em>: 0.00001</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<ul id="effect-limit-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">effect_limit</span> – <em>int</em>: Limits <a class="reference internal" href="Glossary.html#number-of-effects"><span class="std std-ref">number of effects</span></a>. If &lt; 1, effect limit is turned off.</div>
+<div class="line">Applicable only for NONMEM GA/MOGA/MOGA3 searches.</div>
+<div class="line"><em>Default</em>: -1</div>
+</div>
+</li>
+</ul>
+<ul id="downhill-period-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">downhill_period</span> – <em>int</em>: How often to run the <a class="reference internal" href="Glossary.html#local-one-bit-search"><span class="std std-ref">downhill step</span></a>. If &lt; 1, no periodic downhill search will be performed.</div>
+<div class="line"><em>Default</em>: -1</div>
+</div>
+</li>
+</ul>
+<ul id="num-niches-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">num_niches</span> – <em>int</em>: Used for GA and downhill. A penalty is assigned for each model based on the number of similar models within a niche
+radius. This penalty is applied only to the selection process (not to the fitness of the model). The purpose
+is to insure maintaining a degree of diversity in the population (integer). num_niches is also used to select the number of models that are entered into the
+downhill step for all algorithms, except <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">EX</span></a>.</div>
+<div class="line"><em>Default</em>: 2</div>
+</div>
+</li>
+</ul>
+<ul id="niche-radius-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">niche_radius</span> – <em>positive real</em>:  The radius of the niches. See <a class="reference internal" href="Glossary.html#niche-radius"><span class="std std-ref">“Niche Radius”</span></a>.</div>
+<div class="line"><em>Default</em>: 2</div>
+</div>
+</li>
+</ul>
+<ul id="local-2-bit-search-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">local_2_bit_search</span> – <em>boolean</em>: Whether to perform the <a class="reference internal" href="Glossary.html#local-two-bit-search"><span class="std std-ref">two bit local search</span></a>.
+The two bit local search substantially increases the robustness of the search. All downhill local searches are done starting from <a class="reference internal" href="#num-niches-options-desc"><span class="std std-ref">num_niches models</span></a>.</div>
+<div class="line">Ignored for MOGA and MOGA3.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="final-downhill-search-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">final_downhill_search</span> – <em>boolean</em>: Whether to perform a <a class="reference internal" href="Glossary.html#local-search"><span class="std std-ref">local search</span></a> (1 and 2 bit) at the end of the global search.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="local-grid-search-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">local_grid_search</span> – <em>boolean</em>: Whether to perform a local grid search during downhill.</div>
+<div class="line">At each downhill step, after local 1-bit search iteration, in every niche:</div>
+</div>
+<ul class="simple">
+<li><p>up to N = <a class="reference internal" href="#max-local-grid-search-bits-options-desc"><span class="std std-ref">max_local_grid_search_bits</span></a> models better than the best model in the niche are determined; N can be less than that if fewer better models are found</p></li>
+<li><p>if no better models found, the niche is done, otherwise</p></li>
+<li><p>for each better model, the first bit that is different to the best model is found</p></li>
+<li><p>those bits are then flipped in all possible ways (2^N permutations)</p></li>
+<li><p>resulting 2^N models replace original models in the niche (the best model in the niche is still the same)</p></li>
+<li><p>new niche models are run</p></li>
+<li><p>new best model is determined, local 1-bit search is repeated for the niches that are not done yet</p></li>
+</ul>
+<div class="line-block">
+<div class="line">The same is true for MOGA and MOGA3, except:</div>
+</div>
+<ul class="simple">
+<li><p>niches best models = front models</p></li>
+<li><p>the 1-bit iterations continue until the front is unchanged (since there is no best model per se)</p></li>
+<li><p>better runs are found by every objective, which makes it up to 2^(<a class="reference internal" href="#objectives-options-desc"><span class="std std-ref">objectives</span></a> * <a class="reference internal" href="#max-local-grid-search-bits-options-desc"><span class="std std-ref">max_local_grid_search_bits</span></a>) new models per niche; this can get out of control pretty fast: with 8 niches, 3 objectives and 5 bits you might get up to 8*2^15=262144 models</p></li>
+<li><p>only unique runs are added to the updated niche to not oversaturate the algorithm</p></li>
+</ul>
+<div class="line-block">
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="max-local-grid-search-bits-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">max_local_grid_search_bits</span> – <em>positive int</em>: How many bits to flip.</div>
+<div class="line"><em>Default</em>: 5</div>
+</div>
+</li>
+</ul>
+<ul id="nmfe-path-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">nmfe_path</span> <sup>required</sup> – <em>string</em>:  The command line for executing NONMEM. Usually, it’s a full path to nmfe script.</div>
+<div class="line">Required if there are actual NONMEM model runs performed. It’s completely ignored until the first model run starts.</div>
+</div>
+</li>
+</ul>
+<ul id="model-run-timeout-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">model_run_timeout</span> – <em>positive real</em>: Time (seconds) after which the NONMEM execution will be terminated, and the crash value assigned.</div>
+<div class="line"><em>Default</em>: 1200</div>
+</div>
+</li>
+</ul>
+<ul id="model-run-priority-class-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">model_run_priority_class</span> <sup>Windows only</sup> – <code class="docutils literal notranslate"><span class="pre">&quot;normal&quot;</span></code> | <code class="docutils literal notranslate"><span class="pre">&quot;below_normal&quot;</span></code>: Priority class for child processes that build and run models as well as run R postprocess script. <code class="docutils literal notranslate"><span class="pre">below_normal</span></code> is recommended to maintain user interface responsiveness.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">&quot;below_normal&quot;</span></code></div>
+</div>
+</li>
+</ul>
+<ul class="simple" id="postprocess-options-desc">
+<li><p><span class="opt-name">postprocess</span> – <em>JSON</em>:</p></li>
+</ul>
+<blockquote id="use-r-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">use_r</span> – <em>boolean</em>: Whether user-supplied R code is to be run after NONMEM execution.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">rscript_path</span> <sup>deprecated</sup> – <em>string</em>: <em>Absolute path to Rscript.exe.</em></div>
+<div class="line">Use <a href="#id11"><span class="problematic" id="id12">:mono_ref:`rscript_path &lt;rscript_path_options_desc&gt;`</span></a> instead.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="post-run-r-code-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">post_run_r_code</span> <sup>required</sup> – <em>string</em>: Path to R file (.r extension) to be run after each NONMEM execution.</div>
+<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">use_r</span></code> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code>.</div>
+<div class="line">The script is run in the <a class="reference internal" href="api/darwin.html#model-run-dir"><span class="std std-ref">run directory</span></a>. It must return either a vector, containing a penalty value and a text (will be added to the output file), or, for <a class="reference internal" href="Algorithms.html#moga3-desc"><span class="std std-ref">MOGA3</span></a>, <a class="reference internal" href="#objectives-options-desc"><span class="std std-ref">2 vectors</span></a>.</div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="r-timeout-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">r_timeout</span> – <em>positive real</em>: Timeout (seconds) for R code execution.</div>
+<div class="line"><em>Default</em>: 90</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="use-python-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">use_python</span> – <em>boolean</em>: Whether user-supplied Python code is to be run after NONMEM execution.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="post-run-python-code-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">post_run_python_code</span> <sup>required</sup> – <em>string</em>: Path to python code file (.py extension) to be run after each NONMEM execution.</div>
+<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">use_python</span></code> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code>.</div>
+<div class="line">The script must contain either <code class="docutils literal notranslate"><span class="pre">post_process2</span></code> or <code class="docutils literal notranslate"><span class="pre">post_process</span></code> function (when it has both, <code class="docutils literal notranslate"><span class="pre">post_process2</span></code> is used). <code class="docutils literal notranslate"><span class="pre">post_process2</span></code> takes a <code class="docutils literal notranslate"><span class="pre">ModelRun</span></code> as an argument, <code class="docutils literal notranslate"><span class="pre">post_process</span></code> takes a run directory. Both of them must return a tuple containing either a penalty value and some text (will be added to the output file) or, for <a class="reference internal" href="Algorithms.html#moga3-desc"><span class="std std-ref">MOGA3</span></a>, <a class="reference internal" href="#objectives-options-desc"><span class="std std-ref">2 lists</span></a>.</div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Postprocessing is not used for MOGA.</p>
+</div>
+<ul id="use-saved-models-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">use_saved_models</span> – <em>boolean</em>: Whether to restore saved <span class="xref std std-ref">Model Cache</span> from file. The file is specified with <code class="docutils literal notranslate"><span class="pre">saved_models_file</span></code>.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="saved-models-file-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">saved_models_file</span> – <em>string</em>: The file from which to restore Model Cache.</div>
+<div class="line">Will only have an effect if <code class="docutils literal notranslate"><span class="pre">use_saved_models</span></code> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code>.</div>
+<div class="line">By default, the cache is saved in <code class="docutils literal notranslate"><span class="pre">{working_dir}/models.json</span></code> and cleared every time the search is started. To use saved runs, rename <code class="docutils literal notranslate"><span class="pre">models.json</span></code> or copy it to a different location.</div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>.</div>
+</div>
+</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Don’t set <code class="docutils literal notranslate"><span class="pre">saved_models_file</span></code> to <code class="docutils literal notranslate"><span class="pre">{working_dir}/models.json</span></code>.</p>
+</div>
+<ul id="saved-models-readonly-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">saved_models_readonly</span> – <em>boolean</em>: Do not overwrite the <code class="docutils literal notranslate"><span class="pre">saved_models_file</span></code> content.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="keep-key-models-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">keep_key_models</span> – <em>boolean</em>: Whether to save the best model from every generation. Models are copied to <a href="#id13"><span class="problematic" id="id14">:mono_ref:`key_models_dir &lt;key_models_dir_options_desc&gt;`</span></a>.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="keep-best-models-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">keep_best_models</span> – <em>boolean</em>: Save only key models that improve fitness value, i.e. the models better than previous overall best model. Unlike <code class="docutils literal notranslate"><span class="pre">keep_key_models</span></code> this option may skip some generations.</div>
+<div class="line">When set to <code class="docutils literal notranslate"><span class="pre">true</span></code> overrides <code class="docutils literal notranslate"><span class="pre">keep_key_models</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code> as well.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">true</span></code></div>
+</div>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Since <code class="docutils literal notranslate"><span class="pre">keep_best_models</span></code> is on by default you have to set it to <code class="docutils literal notranslate"><span class="pre">false</span></code> explisitly if you want key models to be saved.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">keep_key_models</span></code>/<code class="docutils literal notranslate"><span class="pre">keep_best_models</span></code> are not applicable to Exhaustive search.</p>
+</div>
+<ul id="rerun-key-models-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">rerun_key_models</span> – <em>boolean</em>: Sometimes saved key models don’t have any output:</div>
+</div>
+<blockquote>
+<div><ul class="simple">
+<li><p>when a model is restored from the cache file it has only fitness value</p></li>
+<li><p>when a model is not better than the overall best model to the moment its run folder is cleaned up after the run</p></li>
+</ul>
+</div></blockquote>
+<div class="line-block">
+<div class="line">In order to obtain desired output (e.g. tables) such models need to be re-run. To do so set <code class="docutils literal notranslate"><span class="pre">rerun_key_models</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>.</div>
+<div class="line">All the models that don’t have their output stored will be re-run after the entire search.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">rerun_key_models</span></code> doesn’t have effect if none of <code class="docutils literal notranslate"><span class="pre">keep_key_models</span></code>/<code class="docutils literal notranslate"><span class="pre">keep_best_models</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code>.</div>
+</div>
+</div>
+<ul id="rerun-front-models-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">rerun_front_models</span> – <em>boolean</em>: Same to <a class="reference internal" href="#rerun-key-models-options-desc"><span class="std std-ref">rerun_key_models</span></a>, but for non-dominated models.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">true</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="remove-run-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">remove_run_dir</span> – <em>boolean</em>: If <code class="docutils literal notranslate"><span class="pre">true</span></code>, will delete the entire model <a class="reference internal" href="api/darwin.html#model-run-dir"><span class="std std-ref">run directory</span></a>, otherwise - only unnecessary files inside it.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="remove-temp-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">remove_temp_dir</span> – <em>boolean</em>: Whether to delete entire <a href="#id15"><span class="problematic" id="id16">:mono_ref:`temp_dir &lt;temp_dir_options_desc&gt;`</span></a> after the search is finished or stopped. Doesn’t have any effect when search is <span class="xref std std-ref">run on a grid</span>.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="keep-files-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">keep_files</span> – <em>list of strings</em>: Keep files with exact names when cleaning up run directories.</div>
+</div>
+</li>
+</ul>
+<ul id="keep-extensions-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">keep_extensions</span> – <em>list of strings</em>: Keep <code class="docutils literal notranslate"><span class="pre">{run_name}.{ext}</span></code> when cleaning up run directories, where <code class="docutils literal notranslate"><span class="pre">{ext}</span></code> is one of the list items.</div>
+</div>
+</li>
+</ul>
+<ul id="use-system-options-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">use_system_options</span> – <em>boolean</em>: Whether to <a class="reference internal" href="#settings-override"><span class="std std-ref">override options</span></a> with environment-specific values.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">true</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="model-cache-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">model_cache</span> – <em>string</em>: ModelCache subclass to be used.</div>
+<div class="line">Currently there are only <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache" title="darwin.MemoryModelCache.MemoryModelCache"><code class="xref py py-data docutils literal notranslate"><span class="pre">darwin.MemoryModelCache</span></code></a>
+and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.AsyncMemoryModelCache" title="darwin.MemoryModelCache.AsyncMemoryModelCache"><code class="xref py py-data docutils literal notranslate"><span class="pre">darwin.AsyncMemoryModelCache</span></code></a>.</div>
+<div class="line">You can create your own and use it (e.g., a cache that stores model runs in a database. The name is quite arbitrary and doesn’t have any convention/constraints).</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">darwin.MemoryModelCache</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="model-run-man-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">model_run_man</span> – <em>string</em>: ModelRunManager subclass to be used.</div>
+<div class="line">Currently there are only <a class="reference internal" href="api/darwin.html#darwin.LocalRunManager.LocalRunManager" title="darwin.LocalRunManager.LocalRunManager"><code class="xref py py-data docutils literal notranslate"><span class="pre">darwin.LocalRunManager</span></code></a> and <a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridRunManager.GridRunManager" title="darwin.grid.GridRunManager.GridRunManager"><code class="xref py py-data docutils literal notranslate"><span class="pre">darwin.GridRunManager</span></code></a>.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">darwin.LocalRunManager</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="grid-adapter-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">grid_adapter</span> – <em>string</em>: GridAdapter subclass to be used.</div>
+<div class="line">Currently only <a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter" title="darwin.grid.GenericGridAdapter.GenericGridAdapter"><code class="xref py py-data docutils literal notranslate"><span class="pre">darwin.GenericGridAdapter</span></code></a> is available.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">darwin.GenericGridAdapter</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="engine-adapter-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">engine_adapter</span> – <em>string</em>: ModelEngineAdapter subclass to be used.</div>
+<div class="line">Currently <code class="docutils literal notranslate"><span class="pre">nonmem</span></code> and <code class="docutils literal notranslate"><span class="pre">nlme</span></code> are available.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">nonmem</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="skip-running-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">skip_running</span> – <em>boolean</em>: If set, no actual NM/NLME runs will be performed, pyDarwin will create a control file and proceed to postprocessing. OFV in this case will be a sum of R and Python postprocessing penalties.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
+</div>
+</li>
+</ul>
+<ul id="rscript-path-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">rscript_path</span> <sup>required</sup> – <em>string</em>: Absolute path to Rscript.exe.</div>
+<div class="line">Required if either of <a href="#id17"><span class="problematic" id="id18">:mono_ref:`use_r &lt;use_r_options_desc&gt;`</span></a> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
+</div>
+</li>
+</ul>
+<ul id="nlme-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">nlme_dir</span> <sup>required</sup> – <em>string</em>: Absolute path to NLME Engine installation.</div>
+<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
+</div>
+</li>
+</ul>
+<ul id="gcc-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">gcc_dir</span> <sup>required</sup> – <em>string</em>: Absolute path to GCC root directory.</div>
+<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
+</div>
+</li>
+</ul>
+<ul id="working-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">working_dir</span> – <em>string</em>: The project’s working directory, where all the necessary files and folders are created. Also, it’s a default location of output and temp folders.</div>
+<div class="line">By default, it is set to ‘<a href="#id19"><span class="problematic" id="id20">:mono_ref:`\&lt;pyDarwin home\&gt;&lt;pydarwin_home&gt;`</span></a>/<a href="#id21"><span class="problematic" id="id22">:mono_ref:`{project_stem} &lt;project_stem_alias&gt;`</span></a>’.</div>
+<div class="line">Aliased as <a href="#id23"><span class="problematic" id="id24">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+<div class="line">Available aliases are: <a href="#id25"><span class="problematic" id="id26">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="data-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">data_dir</span> – <em>string</em>: Directory where datasets are located. Must be available for individual model runs.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">{project_dir}</span></code></div>
+<div class="line">Aliased as <a href="#id27"><span class="problematic" id="id28">:mono_ref:`{data_dir}&lt;data_dir_alias&gt;`</span></a>.</div>
+<div class="line">Available aliases are: <a href="#id29"><span class="problematic" id="id30">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>, <a href="#id31"><span class="problematic" id="id32">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="output-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">output_dir</span> – <em>string</em>: Directory where pyDarwin output will be placed.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">{working_dir}/output</span></code></div>
+<div class="line">Aliased as <a href="#id33"><span class="problematic" id="id34">:mono_ref:`{output_dir}&lt;output_dir_alias&gt;`</span></a>.</div>
+<div class="line">Available aliases are: <a href="#id35"><span class="problematic" id="id36">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>, <a href="#id37"><span class="problematic" id="id38">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="temp-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">temp_dir</span> – <em>string</em>: Parent directory for all model runs’ run directories, i.e., where all folders for every iteration is located.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">{working_dir}/temp</span></code></div>
+<div class="line">Aliased as <a href="#id39"><span class="problematic" id="id40">:mono_ref:`{temp_dir}&lt;temp_dir_alias&gt;`</span></a>.</div>
+<div class="line">Available aliases are: <a href="#id41"><span class="problematic" id="id42">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>, <a href="#id43"><span class="problematic" id="id44">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="key-models-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">key_models_dir</span> – <em>string</em>: Directory where key/best models will be saved.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">{working_dir}/key_modlels</span></code></div>
+<div class="line">Available aliases are: <a href="#id45"><span class="problematic" id="id46">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>, <a href="#id47"><span class="problematic" id="id48">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="non-dominated-models-dir-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">non_dominated_models_dir</span> – <em>string</em>: Directory where non-dominated models will be saved.</div>
+<div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">{working_dir}/non_dominated_models</span></code></div>
+<div class="line">Available aliases are: <a href="#id49"><span class="problematic" id="id50">:mono_ref:`{project_dir}&lt;project_dir_alias&gt;`</span></a>, <a href="#id51"><span class="problematic" id="id52">:mono_ref:`{working_dir}&lt;working_dir_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<ul id="generic-grid-adapter-options-desc">
+<li><div class="line-block">
+<div class="line"><span class="opt-name">generic_grid_adapter</span> – <em>JSON</em>: These settings are necessary only when you use <code class="docutils literal notranslate"><span class="pre">darwin.GridRunManager</span></code> as <a href="#id53"><span class="problematic" id="id54">:mono_ref:`model_run_man &lt;model_run_man_options_desc&gt;`</span></a>.</div>
+<div class="line">Examples for different workload managers can be found <span class="xref std std-ref">here</span></div>
+<div class="line">For local runs this entire section is ignored.</div>
+</div>
+</li>
+</ul>
+<blockquote id="python-path-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">python_path</span> <sup>required</sup> – <em>string</em>: Path to your Python interpreter, preferably to the instance of the interpreter located in <a class="reference internal" href="Install.html#install-python-venv"><span class="std std-ref">virtual environment</span></a> where pyDarwin is deployed. The path must be available to all grid nodes that run jobs.</div>
+<div class="line">Alternatively it may be set to a <span class="xref std std-ref">custom script</span>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="submit-command-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">submit_command</span> <sup>required</sup> – <em>string</em>: A command that submits individual runs to the grid queue. The actual command submitted to the queue is <code class="docutils literal notranslate"><span class="pre">&lt;python_path&gt;</span> <span class="pre">-m</span> <span class="pre">darwin.run_model</span> <span class="pre">&lt;input</span> <span class="pre">file&gt;</span> <span class="pre">&lt;output</span> <span class="pre">file&gt;</span> <span class="pre">&lt;options</span> <span class="pre">file&gt;</span></code>, but you don’t put it in the <code class="docutils literal notranslate"><span class="pre">submit_command</span></code>.</div>
+<div class="line">Example: <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">-b</span> <span class="pre">y</span> <span class="pre">-o</span> <span class="pre">{results_dir}/{run_name}.out</span> <span class="pre">-e</span> <span class="pre">{results_dir}/{run_name}.err</span> <span class="pre">-N</span> <span class="pre">{job_name}</span></code></div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>, <a class="reference internal" href="#job-submit-aliases"><span class="std std-ref">job submit aliases</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="submit-search-command-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">submit_search_command</span> <sup>required</sup> – <em>string</em>: A command that submits search job to the grid queue. Similar to <code class="docutils literal notranslate"><span class="pre">submit_command</span></code>, but for entire search.</div>
+<div class="line">Example: <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">-b</span> <span class="pre">y</span> <span class="pre">-cwd</span> <span class="pre">-o</span> <span class="pre">{project_stem}_out.txt</span> <span class="pre">-e</span> <span class="pre">{project_stem}_err.txt</span> <span class="pre">-N</span> <span class="pre">'{project_name}'</span></code></div>
+<div class="line">Required only for <span class="xref std std-ref">grid search</span>.</div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>, <a class="reference internal" href="#darwin-cmd-alias"><span class="std std-ref">{darwin_cmd}</span></a>.</div>
+</div>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>No directories are created at the point of submitting the search job. So even if it’s possible to use <code class="docutils literal notranslate"><span class="pre">{working_dir}</span></code>, <code class="docutils literal notranslate"><span class="pre">{out_dir}</span></code>, and <code class="docutils literal notranslate"><span class="pre">{temp_dir}</span></code> in <code class="docutils literal notranslate"><span class="pre">submit_search_command</span></code>, it’s not recommended. There may be cases where the directories do exist (if you set those settings to existing folders or run the search locally before submitting it to the grid), which is why these aliases are not prohibited.</p>
+</div>
+</div></blockquote>
+<blockquote id="submit-job-id-re-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">submit_job_id_re</span> <sup>required</sup> – <em>string</em>: A regular expression to find a job id in <code class="docutils literal notranslate"><span class="pre">submit_command</span></code> output. Job id must be captured with first <a class="reference external" href="https://www.google.com/search?q=regular+expression+capturing+group">capturing group</a>.</div>
+<div class="line">May look like this: <code class="docutils literal notranslate"><span class="pre">Your</span> <span class="pre">job</span> <span class="pre">(\\w+)</span> <span class="pre">\\(\&quot;.+?\&quot;\\)</span> <span class="pre">has</span> <span class="pre">been</span> <span class="pre">submitted</span></code></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="poll-command-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">poll_command</span> <sup>required</sup> – <em>string</em>: A command that retrieves finished jobs from grid controller. If your controller/setup allows you to specify ids/patterns in polling commands, do it (see <code class="docutils literal notranslate"><span class="pre">delete_command</span></code>). If it doesn’t, you must poll ALL finished jobs: <code class="docutils literal notranslate"><span class="pre">qstat</span> <span class="pre">-s</span> <span class="pre">z</span></code></div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>, <a href="#id55"><span class="problematic" id="id56">:mono_ref:`{job_ids}&lt;job_ids_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="poll-job-id-re-options-desc">
+<div><ul class="simple">
+<li><p><span class="opt-name">poll_job_id_re</span> <sup>required</sup> – <em>string</em>: A regular expression to find a job id in every line of <code class="docutils literal notranslate"><span class="pre">poll_command</span></code> output. Similar to <code class="docutils literal notranslate"><span class="pre">submit_job_id_re</span></code>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="poll-interval-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">poll_interval</span> – <em>int</em>: How often to poll jobs (seconds).</div>
+<div class="line"><em>Default</em>: 10</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="delete-command-options-desc">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">delete_command</span> – <em>string</em>: A command that deletes all unfinished jobs related to the search when you stop it. It may delete all of them by id (<code class="docutils literal notranslate"><span class="pre">qdel</span> <span class="pre">{job_ids}</span></code>) or by mask (<code class="docutils literal notranslate"><span class="pre">qdel</span> <span class="pre">{project_stem}-*</span></code>).</div>
+<div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>, <a href="#id57"><span class="problematic" id="id58">:mono_ref:`{job_ids}&lt;job_ids_alias&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Be careful when using a mask: if your mask matches the search job name, it may kill your search prematurely, e.g., during saving the cache.</p>
+</div>
+</div></blockquote>
+</section>
+<section id="aliases">
+<h2>Aliases<a class="headerlink" href="#aliases" title="Link to this heading"></a></h2>
+<div class="line-block">
+<div class="line">An alias is essentially a substitute text for some keyword. Their main purpose is to unify and to simplify configuration of various projects through different environments.</div>
+</div>
+<div class="line-block">
+<div class="line">We encourage you to become familiar with them and to use them instead of explicit values, e.g., paths to your projects and their internals.</div>
+</div>
+<section id="common-aliases">
+<span id="id59"></span><h3>Common aliases<a class="headerlink" href="#common-aliases" title="Link to this heading"></a></h3>
+<div class="line-block">
+<div class="line">These aliases are applicable to several different options, so it’s easier to refer to them as a group.</div>
+<div class="line">They also can be used in <span class="xref std std-ref">templates</span>.</div>
+</div>
+<blockquote id="project-dir-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{project_dir}</span> – Project folder. Cannot be set directly. It’s set to either the folder argument of <code class="docutils literal notranslate"><span class="pre">run_search_in_folder</span></code> (function or module) or the parent folder of options file passed to <code class="docutils literal notranslate"><span class="pre">run_search</span></code> (function or module).</div>
+<div class="line">Can be used in: <a href="#id60"><span class="problematic" id="id61">:mono_ref:`data_dir &lt;data_dir_options_desc&gt;`</span></a>, <a href="#id62"><span class="problematic" id="id63">:mono_ref:`output_dir &lt;output_dir_options_desc&gt;`</span></a>, <a href="#id64"><span class="problematic" id="id65">:mono_ref:`temp_dir &lt;temp_dir_options_desc&gt;`</span></a>,
+<a href="#id66"><span class="problematic" id="id67">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id68"><span class="problematic" id="id69">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id70"><span class="problematic" id="id71">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id72"><span class="problematic" id="id73">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id74"><span class="problematic" id="id75">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="project-name-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{project_name}</span> – Alias for the <a href="#id76"><span class="problematic" id="id77">:mono_ref:`project_name&lt;project_name_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id78"><span class="problematic" id="id79">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id80"><span class="problematic" id="id81">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id82"><span class="problematic" id="id83">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id84"><span class="problematic" id="id85">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id86"><span class="problematic" id="id87">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="project-stem-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{project_stem}</span> – A file system friendly representation of the project name in a way that it will be easy to manage as a folder name where all non-letters and non-digits are replaced with underscores, i.e.,  <code class="docutils literal notranslate"><span class="pre">Some</span> <span class="pre">reasonable(ish)</span> <span class="pre">name</span></code> becomes <code class="docutils literal notranslate"><span class="pre">Some_reasonable_ish__name</span></code>. This cannot be set directly.</div>
+<div class="line">Can be used in: <a href="#id88"><span class="problematic" id="id89">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id90"><span class="problematic" id="id91">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id92"><span class="problematic" id="id93">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id94"><span class="problematic" id="id95">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id96"><span class="problematic" id="id97">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="working-dir-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{working_dir}</span> – Alias for the <a href="#id98"><span class="problematic" id="id99">:mono_ref:`working_dir&lt;working_dir_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id100"><span class="problematic" id="id101">:mono_ref:`data_dir &lt;data_dir_options_desc&gt;`</span></a>, <a href="#id102"><span class="problematic" id="id103">:mono_ref:`output_dir &lt;output_dir_options_desc&gt;`</span></a>, <a href="#id104"><span class="problematic" id="id105">:mono_ref:`temp_dir &lt;temp_dir_options_desc&gt;`</span></a>,
+<a href="#id106"><span class="problematic" id="id107">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id108"><span class="problematic" id="id109">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id110"><span class="problematic" id="id111">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id112"><span class="problematic" id="id113">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id114"><span class="problematic" id="id115">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="data-dir-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{data_dir}</span> – Alias for the <a href="#id116"><span class="problematic" id="id117">:mono_ref:`data_dir&lt;data_dir_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id118"><span class="problematic" id="id119">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id120"><span class="problematic" id="id121">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id122"><span class="problematic" id="id123">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id124"><span class="problematic" id="id125">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id126"><span class="problematic" id="id127">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="output-dir-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{output_dir}</span> – Alias for the <a href="#id128"><span class="problematic" id="id129">:mono_ref:`output_dir&lt;output_dir_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id130"><span class="problematic" id="id131">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id132"><span class="problematic" id="id133">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id134"><span class="problematic" id="id135">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id136"><span class="problematic" id="id137">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id138"><span class="problematic" id="id139">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="temp-dir-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{temp_dir}</span> – Alias for the <a href="#id140"><span class="problematic" id="id141">:mono_ref:`temp_dir&lt;temp_dir_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id142"><span class="problematic" id="id143">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id144"><span class="problematic" id="id145">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id146"><span class="problematic" id="id147">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id148"><span class="problematic" id="id149">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id150"><span class="problematic" id="id151">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="algorithm-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{algorithm}</span> – Alias for the <a href="#id152"><span class="problematic" id="id153">:mono_ref:`algorithm&lt;algorithm_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id154"><span class="problematic" id="id155">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id156"><span class="problematic" id="id157">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id158"><span class="problematic" id="id159">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id160"><span class="problematic" id="id161">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id162"><span class="problematic" id="id163">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<blockquote id="author-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{author}</span> – Alias for the <a href="#id164"><span class="problematic" id="id165">:mono_ref:`author&lt;author_options_desc&gt;`</span></a> setting.</div>
+<div class="line">Can be used in: <a href="#id166"><span class="problematic" id="id167">:mono_ref:`saved_models_file &lt;saved_models_file_options_desc&gt;`</span></a>, <a href="#id168"><span class="problematic" id="id169">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>,
+<a href="#id170"><span class="problematic" id="id171">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>, <a href="#id172"><span class="problematic" id="id173">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id174"><span class="problematic" id="id175">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+</section>
+<section id="grid-job-aliases">
+<h3>Grid job aliases<a class="headerlink" href="#grid-job-aliases" title="Link to this heading"></a></h3>
+<section id="job-submit-aliases">
+<span id="id176"></span><h4>Job submit aliases<a class="headerlink" href="#job-submit-aliases" title="Link to this heading"></a></h4>
+<p>These aliases are only applicable to <a href="#id177"><span class="problematic" id="id178">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>.</p>
+<blockquote id="results-dir-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{results_dir}</span> – Alias for the <code class="docutils literal notranslate"><span class="pre">{working_dir}/run_results</span></code>, where the results of individual runs are stored as ModelRun objects serialized to JSON files.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="job-name-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{job_name}</span> – Alias for the default job name, which is <code class="docutils literal notranslate"><span class="pre">{project_name}-{run_name}</span></code>. <em>Default</em> here doesn’t mean it will be assigned to a job automatically, it’s up to the user to decide whether to use it or generate their own using other available aliases, e.g., <code class="docutils literal notranslate"><span class="pre">{project_name}-{generation}-{run_number}</span></code>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="run-name-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{run_name}</span> – Alias for the <a href="#id179"><span class="problematic" id="id180">:mono_ref:`ModelRun.file_stem &lt;model_run_stem&gt;`</span></a>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="generation-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{generation}</span> – Alias for the <a href="#id181"><span class="problematic" id="id182">:mono_ref:`ModelRun.generation &lt;model_run_generation&gt;`</span></a>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="run-number-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{run_number}</span> – Alias for the <a href="#id183"><span class="problematic" id="id184">:mono_ref:`ModelRun.model_num &lt;model_run_num&gt;`</span></a>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="run-dir-alias">
+<div><ul class="simple">
+<li><p><span class="opt-name">{run_dir}</span> – Alias for the <a href="#id185"><span class="problematic" id="id186">:mono_ref:`ModelRun.run_dir &lt;model_run_dir&gt;`</span></a>.</p></li>
+</ul>
+</div></blockquote>
+<blockquote id="darwin-cmd-alias">
+<div><ul>
+<li><p><span class="opt-name">{darwin_cmd}</span> – Alias for the command sequence that runs a pyDarwin command. Depending on the context it can execute <code class="docutils literal notranslate"><span class="pre">run_search</span></code>, <code class="docutils literal notranslate"><span class="pre">run_search_in_folder</span></code>, or <code class="docutils literal notranslate"><span class="pre">run_model</span></code>. By default the sequence is added to the end of <a href="#id187"><span class="problematic" id="id188">:mono_ref:`submit_command &lt;submit_command_options_desc&gt;`</span></a>/<a href="#id189"><span class="problematic" id="id190">:mono_ref:`submit_search_command &lt;submit_search_command_options_desc&gt;`</span></a>. Using this alias you can put the sequence wherever you want in the command. For example Slurm requires the command being wrapped, so the settings may be like this:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="nt">"generic_grid_adapter"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"submit_search_command"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"sbatch -D {project_dir} --job-name '{project_name}' --output {project_stem}.out --error {project_stem}.err --wrap '{darwin_cmd}'"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"submit_command"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"sbatch --job-name '{job_name}' --output {results_dir}/{run_name}.out --error {results_dir}/{run_name}.err --wrap {darwin_cmd}"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"submit_job_id_re"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"Submitted batch job (\\d+)"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poll_command"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"squeue -t CD"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poll_job_id_re"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"^(\\d+)"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"poll_interval"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"delete_command"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"scancel {job_ids}"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Due to different mechanisms of calling the command <code class="docutils literal notranslate"><span class="pre">{darwin_cmd}</span></code> must be enclosed in single quotes for <code class="docutils literal notranslate"><span class="pre">submit_search_command</span></code> and not enclosed for <code class="docutils literal notranslate"><span class="pre">submit_command</span></code>.</p>
+</div>
+</section>
+<section id="job-delete-poll-aliases">
+<h4>Job delete/poll aliases<a class="headerlink" href="#job-delete-poll-aliases" title="Link to this heading"></a></h4>
+<blockquote id="job-ids-alias">
+<div><ul>
+<li><div class="line-block">
+<div class="line"><span class="opt-name">{job_ids}</span> – Alias for a whitespace delimited list of ids of all unfinished jobs that were submitted from the current population.</div>
+<div class="line">Can be used in: <a href="#id191"><span class="problematic" id="id192">:mono_ref:`poll_command &lt;poll_command_options_desc&gt;`</span></a>, <a href="#id193"><span class="problematic" id="id194">:mono_ref:`delete_command &lt;delete_command_options_desc&gt;`</span></a>.</div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+</section>
+<section id="environment-variables">
+<h2>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading"></a></h2>
+<p>There are a few environment variables that you may want to set in order to facilitate <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> ease of use.</p>
+<section id="pydarwin-home">
+<span id="pydarwin-home-env-var"></span><h3>PYDARWIN_HOME<a class="headerlink" href="#pydarwin-home" title="Link to this heading"></a></h3>
+<p>This environment variable allows you to change <a class="reference internal" href="Glossary.html#pydarwin-home"><span class="std std-ref">pyDarwin home</span></a> to an arbitrary <strong>existing</strong> directory.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>It’s not advised to put pyDarwin home inside temp folder for a variety of reasons.</p>
+</div>
+</section>
+<section id="pydarwin-options">
+<span id="pydarwin-options-env-var"></span><h3>PYDARWIN_OPTIONS<a class="headerlink" href="#pydarwin-options" title="Link to this heading"></a></h3>
+<p>This environment variable allows you to <a class="reference internal" href="#settings-override"><span class="std std-ref">override settings</span></a>.</p>
+</section>
+</section>
+<section id="settings-override">
+<span id="id195"></span><h2>Settings override<a class="headerlink" href="#settings-override" title="Link to this heading"></a></h2>
+<p>At some point you may start running your projects in different environments. It may become quite annoying to edit <code class="docutils literal notranslate"><span class="pre">nmfe_path</span></code> and <code class="docutils literal notranslate"><span class="pre">rscript_path</span></code> every time you copy the project back and forth between Windows and Linux.</p>
+<p>To avoid this, you can create a separate options file for every environment (even every user if you wish) and place all the environment-specific settings inside this file. Then, you can just set PYDARWIN_OPTIONS to the path of that file, and every setting from that file will override corresponding settings in any options.json of any project you run in that environment.
+Overriding can be switched off by <a href="#id196"><span class="problematic" id="id197">:mono_ref:`use_system_options &lt;use_system_options_options_desc&gt;`</span></a> set to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">use_system_options</span></code> in the project’s <code class="file docutils literal notranslate"><span class="pre">options.json</span></code>, not in the common one.</p>
+</div>
+<p>Good candidates to put into common options file are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">nmfe_path</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rscript_path</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">num_parallel</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">author</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random_seed</span></code></p></li>
+</ul>
+<p>Basically, any setting can be overridden. However, be cautious to not override the algorithm or penalties (unless this is intended).</p>
+<p>When you override nested settings, you don’t have to specify every single value in the section, only those you want to be changed.</p>
+<p>For example:</p>
+<p>In terms of options priority, <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> loads options.json, then system_options.json, then merges those two together so values from system_options overwrite the original ones. After that, all default values are applied, and resulting options values are used.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When running models on a grid, individual models are run on different nodes (in different environments). You must ensure that you either override settings on every node, or don’t override it at all.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

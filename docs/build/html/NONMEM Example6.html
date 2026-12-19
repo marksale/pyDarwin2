@@ -1,0 +1,216 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NONMEM Example 6: PK Model, DMAG by RF with post-run Python code &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">NONMEM Example 6: PK Model, DMAG by RF with post-run Python code</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/NONMEM Example6.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="nonmem-example-6-pk-model-dmag-by-rf-with-post-run-python-code">
+<span id="startpk6"></span><h1>NONMEM Example 6: PK Model, DMAG by RF with post-run Python code<a class="headerlink" href="#nonmem-example-6-pk-model-dmag-by-rf-with-post-run-python-code" title="Link to this heading"></a></h1>
+<p>NONMEM Example 6 is again the same data and search as Example 4 and 5, but using the <a class="reference internal" href="Algorithms.html#rf-desc"><span class="std std-ref">Random Forest</span></a> search algorithm and python code for
+post run PPC penalty calculation.</p>
+<p>The template file can be downloaded <code class="xref download docutils literal notranslate"><span class="pre">here</span></code> and the tokens file <code class="xref download docutils literal notranslate"><span class="pre">here</span></code>.</p>
+<p>As before, to run in the environment used for this example, the directories are set to:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"working_dir"</span><span class="p">:</span> <span class="s2">"u:/pyDarwin/example5/working"</span><span class="p">,</span>
+<span class="s2">"temp_dir"</span><span class="p">:</span> <span class="s2">"u:/pyDarwin/example5/rundir"</span><span class="p">,</span>
+<span class="s2">"output_dir"</span><span class="p">:</span> <span class="s2">"u:/pyDarwin/example5/output"</span><span class="p">,</span>
+</pre></div>
+</div>
+<p>It is recommended that the user set the directories to something appropriate for their environment. If directories are not set,
+the default is:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">user_dir</span><span class="p">}</span>\<span class="n">pydarwin</span>\<span class="p">{</span><span class="n">project_name</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>In either case, the folder names are given in the initial and final output to facilitate finding the files and debugging.</p>
+<p>The options file looks like:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Certara"</span><span class="p">,</span>
+<span class="s2">"algorithm"</span><span class="p">:</span> <span class="s2">"RF"</span><span class="p">,</span>
+<span class="s2">"num_opt_chains"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+
+<span class="s2">"random_seed"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span>
+<span class="s2">"population_size"</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span>
+<span class="s2">"num_parallel"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+<span class="s2">"num_generations"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+
+<span class="s2">"downhill_period"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+<span class="s2">"num_niches"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+<span class="s2">"niche_radius"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+<span class="s2">"local_2_bit_search"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span>
+<span class="s2">"final_downhill_search"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span>
+
+<span class="s2">"crash_value"</span><span class="p">:</span> <span class="mi">99999999</span><span class="p">,</span>
+
+<span class="s2">"penalty"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"theta"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s2">"omega"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s2">"sigma"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s2">"convergence"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"covariance"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"correlation"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"condition_number"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="s2">"non_influential_tokens"</span><span class="p">:</span> <span class="mf">0.00001</span>
+<span class="p">},</span>
+
+<span class="s2">"remove_run_dir"</span><span class="p">:</span> <span class="n">false</span><span class="p">,</span>
+
+<span class="s2">"nmfe_path"</span><span class="p">:</span> <span class="s2">"c:/nm744/util/nmfe74.bat"</span><span class="p">,</span>
+<span class="s2">"model_run_timeout"</span><span class="p">:</span> <span class="mi">1200</span><span class="p">,</span>
+
+<span class="s2">"postprocess"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">"use_python"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span>
+    <span class="s2">"post_run_python_code"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/CmaxPPC.py"</span>
+<span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>and can be downloaded <code class="xref download docutils literal notranslate"><span class="pre">here</span></code>.</p>
+<section id="execute-search">
+<h2>Execute Search<a class="headerlink" href="#execute-search" title="Link to this heading"></a></h2>
+<p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <span class="xref std std-ref">here</span>.</p>
+<p>See <a class="reference internal" href="Examples.html#examples-target"><span class="std std-ref">“Examples”</span></a> for additional details about accessing example files.</p>
+<p>Initialization output should look like:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Options</span> <span class="n">file</span> <span class="n">found</span> <span class="n">at</span> <span class="o">..</span>\<span class="n">examples</span>\<span class="n">user</span>\<span class="n">Example6</span>\<span class="n">options</span><span class="o">.</span><span class="n">json</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Preparing</span> <span class="n">project</span> <span class="n">working</span> <span class="n">folder</span><span class="o">...</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Preparing</span> <span class="n">project</span> <span class="n">output</span> <span class="n">folder</span><span class="o">...</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Preparing</span> <span class="n">project</span> <span class="n">temp</span> <span class="n">folder</span><span class="o">...</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Model</span> <span class="n">run</span> <span class="n">priority</span> <span class="ow">is</span> <span class="n">below_normal</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Using</span> <span class="n">darwin</span><span class="o">.</span><span class="n">MemoryModelCache</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Project</span> <span class="nb">dir</span><span class="p">:</span> <span class="n">C</span><span class="p">:</span>\<span class="n">fda</span>\<span class="n">pyDarwin</span>\<span class="n">examples</span>\<span class="n">user</span>\<span class="n">Example6</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Data</span> <span class="nb">dir</span><span class="p">:</span> <span class="n">C</span><span class="p">:</span>\<span class="n">fda</span>\<span class="n">pyDarwin</span>\<span class="n">examples</span>\<span class="n">user</span>\<span class="n">Example6</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Project</span> <span class="n">working</span> <span class="nb">dir</span><span class="p">:</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">working</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Project</span> <span class="n">temp</span> <span class="nb">dir</span><span class="p">:</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">rundir</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Project</span> <span class="n">output</span> <span class="nb">dir</span><span class="p">:</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">output</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Writing</span> <span class="n">intermediate</span> <span class="n">output</span> <span class="n">to</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">output</span>\<span class="n">results</span><span class="o">.</span><span class="n">csv</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Models</span> <span class="n">will</span> <span class="n">be</span> <span class="n">saved</span> <span class="ow">in</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">working</span>\<span class="n">models</span><span class="o">.</span><span class="n">json</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Template</span> <span class="n">file</span> <span class="n">found</span> <span class="n">at</span> <span class="o">..</span>\<span class="n">examples</span>\<span class="n">user</span>\<span class="n">Example6</span>\<span class="n">template</span><span class="o">.</span><span class="n">txt</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Tokens</span> <span class="n">file</span> <span class="n">found</span> <span class="n">at</span> <span class="o">..</span>\<span class="n">examples</span>\<span class="n">user</span>\<span class="n">Example6</span>\<span class="n">tokens</span><span class="o">.</span><span class="n">json</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Search</span> <span class="n">start</span> <span class="n">time</span> <span class="o">=</span> <span class="n">Tue</span> <span class="n">Aug</span>  <span class="mi">2</span> <span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span> <span class="mi">2022</span>
+<span class="p">[</span><span class="mi">06</span><span class="p">:</span><span class="mi">15</span><span class="p">:</span><span class="mi">40</span><span class="p">]</span> <span class="n">Algorithm</span> <span class="ow">is</span> <span class="n">RF</span>
+</pre></div>
+</div>
+<p>and the final output should look like:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">271</span><span class="p">,</span>   <span class="n">Duplicate</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mf">8477.831</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5D05_12</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">272</span><span class="p">,</span>           <span class="n">Done</span><span class="p">,</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mf">8534.422</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5D06_21</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">273</span><span class="p">,</span>           <span class="n">Done</span><span class="p">,</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mi">99999999</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5S070_273</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">274</span><span class="p">,</span>   <span class="n">Duplicate</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mf">8477.831</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5D05_12</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">275</span><span class="p">,</span>           <span class="n">Done</span><span class="p">,</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mf">10088.210</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5S070_275</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span> <span class="n">Iteration</span> <span class="o">=</span> <span class="n">FNS060</span><span class="p">,</span> <span class="n">Model</span>   <span class="mi">276</span><span class="p">,</span>   <span class="n">Duplicate</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>    <span class="n">fitness</span> <span class="o">=</span> <span class="mf">8477.831</span><span class="p">,</span>    <span class="n">message</span> <span class="o">=</span> <span class="n">From</span> <span class="n">NM_5D05_12</span><span class="p">:</span> <span class="n">No</span> <span class="n">important</span> <span class="n">warnings</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">No</span> <span class="n">change</span> <span class="ow">in</span> <span class="n">fitness</span> <span class="ow">in</span> <span class="mi">7</span> <span class="n">iterations</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">Final</span> <span class="n">output</span> <span class="kn">from</span><span class="w"> </span><span class="nn">best</span> <span class="n">model</span> <span class="ow">is</span> <span class="ow">in</span> <span class="n">u</span><span class="p">:</span><span class="o">/</span><span class="n">pyDarwin</span><span class="o">/</span><span class="n">example6</span><span class="o">/</span><span class="n">output</span>\<span class="n">FinalResultFile</span><span class="o">.</span><span class="n">lst</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">Number</span> <span class="n">of</span> <span class="n">unique</span> <span class="n">models</span> <span class="n">to</span> <span class="n">best</span> <span class="n">model</span> <span class="o">=</span> <span class="mi">536</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">Time</span> <span class="n">to</span> <span class="n">best</span> <span class="n">model</span> <span class="o">=</span> <span class="mf">283.0</span> <span class="n">minutes</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">Best</span> <span class="n">overall</span> <span class="n">fitness</span> <span class="o">=</span> <span class="mf">8477.831400</span><span class="p">,</span> <span class="n">iteration</span> <span class="mi">5</span><span class="n">D05</span><span class="p">,</span> <span class="n">model</span> <span class="mi">12</span>
+<span class="p">[</span><span class="mi">15</span><span class="p">:</span><span class="mi">14</span><span class="p">:</span><span class="mi">36</span><span class="p">]</span> <span class="n">Elapsed</span> <span class="n">time</span> <span class="o">=</span> <span class="mf">538.9</span> <span class="n">minutes</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

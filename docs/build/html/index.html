@@ -45,8 +45,19 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a></li>
 </ul>
 
         </div>
@@ -89,25 +100,573 @@
 <li class="toctree-l2"><a class="reference internal" href="Algorithms.html#multi-objective-optimization">Multi-Objective Optimization</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="Releases.html#pydarwin-3-2-0">pyDarwin 3.2.0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Releases.html#pydarwin-0-1-0">pyDarwin 0.1.0</a></li>
 </ul>
 </li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Install.html#system-requirements">System Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Install.html#windows">Windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Install.html#linux">Linux</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Install.html#hardware-requirements">Hardware Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Install.html#grid-computing-requirements">Grid Computing Requirements</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Install.html#software-requirements">Software Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Install.html#install-pydarwin">Install pyDarwin</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Usage.html#running-a-search">Running a Search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Usage.html#python-api">Python API</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Options.html#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Options.html#aliases">Aliases</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Options.html#common-aliases">Common aliases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Options.html#grid-job-aliases">Grid job aliases</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="Options.html#job-submit-aliases">Job submit aliases</a></li>
+<li class="toctree-l4"><a class="reference internal" href="Options.html#job-delete-poll-aliases">Job delete/poll aliases</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Options.html#environment-variables">Environment variables</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="Options.html#pydarwin-home">PYDARWIN_HOME</a></li>
+<li class="toctree-l3"><a class="reference internal" href="Options.html#pydarwin-options">PYDARWIN_OPTIONS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Options.html#settings-override">Settings override</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/modules.html">darwin</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/darwin.html">darwin package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#subpackages">Subpackages</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.algorithms.html">darwin.algorithms package</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#submodules">Submodules</a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.DeapToolbox">darwin.algorithms.DeapToolbox module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.DeapToolbox.DeapToolbox"><code class="docutils literal notranslate"><span class="pre">DeapToolbox</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.DeapToolbox.DeapToolbox.get_offspring"><code class="docutils literal notranslate"><span class="pre">DeapToolbox.get_offspring()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.DeapToolbox.DeapToolbox.new_population"><code class="docutils literal notranslate"><span class="pre">DeapToolbox.new_population()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.DeapToolbox.model_run_to_deap_ind"><code class="docutils literal notranslate"><span class="pre">model_run_to_deap_ind()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.GA">darwin.algorithms.GA module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.GA.run_ga"><code class="docutils literal notranslate"><span class="pre">run_ga()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.MOGA">darwin.algorithms.MOGA module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.MogaProblem"><code class="docutils literal notranslate"><span class="pre">MogaProblem</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.MogaProblem.n_constr"><code class="docutils literal notranslate"><span class="pre">MogaProblem.n_constr</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.MogaProblem.n_obj"><code class="docutils literal notranslate"><span class="pre">MogaProblem.n_obj</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.MogaProblem.n_var"><code class="docutils literal notranslate"><span class="pre">MogaProblem.n_var</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.WeightedRandomSampling"><code class="docutils literal notranslate"><span class="pre">WeightedRandomSampling</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.MOGA.run_moga"><code class="docutils literal notranslate"><span class="pre">run_moga()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.OPT">darwin.algorithms.OPT module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.OPT.run_skopt"><code class="docutils literal notranslate"><span class="pre">run_skopt()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.PSO">darwin.algorithms.PSO module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.PSO.f"><code class="docutils literal notranslate"><span class="pre">f()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.PSO.run_pso"><code class="docutils literal notranslate"><span class="pre">run_pso()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.effect_limit">darwin.algorithms.effect_limit module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.effect_limit.WeightedSampler"><code class="docutils literal notranslate"><span class="pre">WeightedSampler</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.effect_limit.WeightedSampler.create_individual"><code class="docutils literal notranslate"><span class="pre">WeightedSampler.create_individual()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.effect_limit.get_pop_num_effects"><code class="docutils literal notranslate"><span class="pre">get_pop_num_effects()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.effect_limit.trim_population"><code class="docutils literal notranslate"><span class="pre">trim_population()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.exhaustive">darwin.algorithms.exhaustive module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.exhaustive.exhaustive_batch_generator"><code class="docutils literal notranslate"><span class="pre">exhaustive_batch_generator()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.exhaustive.get_search_space"><code class="docutils literal notranslate"><span class="pre">get_search_space()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.exhaustive.int_code_generator"><code class="docutils literal notranslate"><span class="pre">int_code_generator()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.exhaustive.run_exhaustive"><code class="docutils literal notranslate"><span class="pre">run_exhaustive()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.exhaustive.unique_code_generator"><code class="docutils literal notranslate"><span class="pre">unique_code_generator()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms.run_downhill">darwin.algorithms.run_downhill module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.run_downhill.do_moga_downhill_step"><code class="docutils literal notranslate"><span class="pre">do_moga_downhill_step()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.algorithms.html#darwin.algorithms.run_downhill.run_downhill"><code class="docutils literal notranslate"><span class="pre">run_downhill()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.algorithms.html#module-darwin.algorithms">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.grid.html">darwin.grid package</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#submodules">Submodules</a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid.GenericGridAdapter">darwin.grid.GenericGridAdapter module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter"><code class="docutils literal notranslate"><span class="pre">GenericGridAdapter</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter.add_model_run"><code class="docutils literal notranslate"><span class="pre">GenericGridAdapter.add_model_run()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter.poll_model_runs"><code class="docutils literal notranslate"><span class="pre">GenericGridAdapter.poll_model_runs()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter.remove_all"><code class="docutils literal notranslate"><span class="pre">GenericGridAdapter.remove_all()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GenericGridAdapter.submit"><code class="docutils literal notranslate"><span class="pre">GenericGridAdapter.submit()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.GridJob"><code class="docutils literal notranslate"><span class="pre">GridJob</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GenericGridAdapter.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid.GridAdapter">darwin.grid.GridAdapter module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.GridAdapter"><code class="docutils literal notranslate"><span class="pre">GridAdapter</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.GridAdapter.add_model_run"><code class="docutils literal notranslate"><span class="pre">GridAdapter.add_model_run()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.GridAdapter.poll_model_runs"><code class="docutils literal notranslate"><span class="pre">GridAdapter.poll_model_runs()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.GridAdapter.remove_all"><code class="docutils literal notranslate"><span class="pre">GridAdapter.remove_all()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.create_grid_adapter"><code class="docutils literal notranslate"><span class="pre">create_grid_adapter()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridAdapter.register_grid_adapter"><code class="docutils literal notranslate"><span class="pre">register_grid_adapter()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid.GridRunManager">darwin.grid.GridRunManager module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridRunManager.GridRunManager"><code class="docutils literal notranslate"><span class="pre">GridRunManager</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.GridRunManager.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid.run_search">darwin.grid.run_search module</a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid.run_search_in_folder">darwin.grid.run_search_in_folder module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.grid.html#darwin.grid.run_search_in_folder.run_grid_search_in_folder"><code class="docutils literal notranslate"><span class="pre">run_grid_search_in_folder()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.grid.html#module-darwin.grid">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.nlmxr.html">darwin.nlmxr package</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nlmxr.html#submodules">Submodules</a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nlmxr.html#module-darwin.nlmxr.NLMXREngineAdapter">darwin.nlmxr.NLMXREngineAdapter module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.add_comment"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.add_comment()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.can_omega_search"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.can_omega_search()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.cleanup"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.cleanup()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_engine_name"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_engine_name()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_error_messages"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_error_messages()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_error_messages_nlmxr"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_error_messages_nlmxr()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_file_names"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_file_names()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_final_file_names"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_final_file_names()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_max_search_block"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_max_search_block()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_model_run_commands"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_model_run_commands()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_nlxr_error_messages_list"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_nlxr_error_messages_list()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_omega_search_pattern"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_omega_search_pattern()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.get_stem"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.get_stem()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.init_engine"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.init_engine()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.init_template"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.init_template()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.path_to_R"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.path_to_R()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_data_file_name"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.read_data_file_name()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_model"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.read_model()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.read_results"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.read_results()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.NLMXREngineAdapter.remove_comments"><code class="docutils literal notranslate"><span class="pre">NLMXREngineAdapter.remove_comments()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.get_variable_block"><code class="docutils literal notranslate"><span class="pre">get_variable_block()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.NLMXREngineAdapter.set_omega_bands"><code class="docutils literal notranslate"><span class="pre">set_omega_bands()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nlmxr.html#module-darwin.nlmxr.utils">darwin.nlmxr.utils module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.utils.get_omega_block"><code class="docutils literal notranslate"><span class="pre">get_omega_block()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.utils.match_vars"><code class="docutils literal notranslate"><span class="pre">match_vars()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nlmxr.html#darwin.nlmxr.utils.remove_comments"><code class="docutils literal notranslate"><span class="pre">remove_comments()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nlmxr.html#module-darwin.nlmxr">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.nonmem.html">darwin.nonmem package</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nonmem.html#submodules">Submodules</a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nonmem.html#module-darwin.nonmem.NMEngineAdapter">darwin.nonmem.NMEngineAdapter module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter</span></code></a><ul>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.add_comment"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.add_comment()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.can_omega_search"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.can_omega_search()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.cleanup"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.cleanup()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_engine_name"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_engine_name()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_error_messages"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_error_messages()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_file_names"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_file_names()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_final_file_names"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_final_file_names()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_max_search_block"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_max_search_block()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_model_run_commands"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_model_run_commands()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_omega_search_pattern"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_omega_search_pattern()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.get_stem"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.get_stem()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.init_engine"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.init_engine()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.init_template"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.init_template()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_data_file_name"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.read_data_file_name()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_model"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.read_model()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.read_results"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.read_results()</span></code></a></li>
+<li class="toctree-l8"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.NMEngineAdapter.remove_comments"><code class="docutils literal notranslate"><span class="pre">NMEngineAdapter.remove_comments()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.get_variable_block"><code class="docutils literal notranslate"><span class="pre">get_variable_block()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.NMEngineAdapter.set_omega_bands"><code class="docutils literal notranslate"><span class="pre">set_omega_bands()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nonmem.html#module-darwin.nonmem.utils">darwin.nonmem.utils module</a><ul>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.utils.get_omega_block"><code class="docutils literal notranslate"><span class="pre">get_omega_block()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.utils.match_vars"><code class="docutils literal notranslate"><span class="pre">match_vars()</span></code></a></li>
+<li class="toctree-l7"><a class="reference internal" href="api/darwin.nonmem.html#darwin.nonmem.utils.remove_comments"><code class="docutils literal notranslate"><span class="pre">remove_comments()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.nonmem.html#module-darwin.nonmem">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.DarwinApp">darwin.DarwinApp module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.DarwinApp.DarwinApp"><code class="docutils literal notranslate"><span class="pre">DarwinApp</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.DarwinApp.DarwinApp.run_template"><code class="docutils literal notranslate"><span class="pre">DarwinApp.run_template()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.DarwinApp.go_to_folder"><code class="docutils literal notranslate"><span class="pre">go_to_folder()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.DarwinApp.init_search"><code class="docutils literal notranslate"><span class="pre">init_search()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.DarwinError">darwin.DarwinError module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.DarwinError.DarwinError"><code class="docutils literal notranslate"><span class="pre">DarwinError</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ExecutionManager">darwin.ExecutionManager module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager"><code class="docutils literal notranslate"><span class="pre">ExecutionManager</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.dont_even_start"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.dont_even_start()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.interrupted"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.interrupted()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.keep_going"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.keep_going()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.start"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.start()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.stop"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.stop()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.ExecutionManager.wait_for_subprocesses"><code class="docutils literal notranslate"><span class="pre">ExecutionManager.wait_for_subprocesses()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.dont_even_start"><code class="docutils literal notranslate"><span class="pre">dont_even_start()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.interrupted"><code class="docutils literal notranslate"><span class="pre">interrupted()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.keep_going"><code class="docutils literal notranslate"><span class="pre">keep_going()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ExecutionManager.wait_for_subprocesses"><code class="docutils literal notranslate"><span class="pre">wait_for_subprocesses()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.GlobalVars">darwin.GlobalVars module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.LocalRunManager">darwin.LocalRunManager module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.LocalRunManager.LocalRunManager"><code class="docutils literal notranslate"><span class="pre">LocalRunManager</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.LocalRunManager.LocalRunManager.cleanup_folders"><code class="docutils literal notranslate"><span class="pre">LocalRunManager.cleanup_folders()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.LocalRunManager.LocalRunManager.init_folders"><code class="docutils literal notranslate"><span class="pre">LocalRunManager.init_folders()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.LocalRunManager.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.Log">darwin.Log module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Log.Log"><code class="docutils literal notranslate"><span class="pre">Log</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Log.Log.debug"><code class="docutils literal notranslate"><span class="pre">Log.debug()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Log.Log.error"><code class="docutils literal notranslate"><span class="pre">Log.error()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Log.Log.initialize"><code class="docutils literal notranslate"><span class="pre">Log.initialize()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Log.Log.message"><code class="docutils literal notranslate"><span class="pre">Log.message()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Log.Log.warn"><code class="docutils literal notranslate"><span class="pre">Log.warn()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.MemoryModelCache">darwin.MemoryModelCache module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.AsyncMemoryModelCache"><code class="docutils literal notranslate"><span class="pre">AsyncMemoryModelCache</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.AsyncMemoryModelCache.dump"><code class="docutils literal notranslate"><span class="pre">AsyncMemoryModelCache.dump()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.AsyncMemoryModelCache.finalize"><code class="docutils literal notranslate"><span class="pre">AsyncMemoryModelCache.finalize()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache.dump"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache.dump()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache.find_model_run"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache.find_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache.load"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache.load()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache.store_model_run"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache.store_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.MemoryModelCache.warm_up"><code class="docutils literal notranslate"><span class="pre">MemoryModelCache.warm_up()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.Model">darwin.Model module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Model.Model"><code class="docutils literal notranslate"><span class="pre">Model</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Model.Model.from_dict"><code class="docutils literal notranslate"><span class="pre">Model.from_dict()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Model.Model.genotype"><code class="docutils literal notranslate"><span class="pre">Model.genotype()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Model.Model.to_dict"><code class="docutils literal notranslate"><span class="pre">Model.to_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelCache">darwin.ModelCache module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache"><code class="docutils literal notranslate"><span class="pre">ModelCache</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache.dump"><code class="docutils literal notranslate"><span class="pre">ModelCache.dump()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache.finalize"><code class="docutils literal notranslate"><span class="pre">ModelCache.finalize()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache.find_model_run"><code class="docutils literal notranslate"><span class="pre">ModelCache.find_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache.store_model_run"><code class="docutils literal notranslate"><span class="pre">ModelCache.store_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.ModelCache.warm_up"><code class="docutils literal notranslate"><span class="pre">ModelCache.warm_up()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.create_model_cache"><code class="docutils literal notranslate"><span class="pre">create_model_cache()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.get_model_cache"><code class="docutils literal notranslate"><span class="pre">get_model_cache()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.register_model_cache"><code class="docutils literal notranslate"><span class="pre">register_model_cache()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCache.set_model_cache"><code class="docutils literal notranslate"><span class="pre">set_model_cache()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelCode">darwin.ModelCode module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode"><code class="docutils literal notranslate"><span class="pre">ModelCode</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode.from_dict"><code class="docutils literal notranslate"><span class="pre">ModelCode.from_dict()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode.from_full_binary"><code class="docutils literal notranslate"><span class="pre">ModelCode.from_full_binary()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode.from_int"><code class="docutils literal notranslate"><span class="pre">ModelCode.from_int()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode.from_min_binary"><code class="docutils literal notranslate"><span class="pre">ModelCode.from_min_binary()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelCode.ModelCode.to_dict"><code class="docutils literal notranslate"><span class="pre">ModelCode.to_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelEngineAdapter">darwin.ModelEngineAdapter module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.add_comment"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.add_comment()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.can_omega_search"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.can_omega_search()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.cleanup"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.cleanup()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.create_new_model"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.create_new_model()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_engine_name"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_engine_name()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_error_messages"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_error_messages()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_file_names"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_file_names()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_final_file_names"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_final_file_names()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_max_search_block"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_max_search_block()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_model_run_commands"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_model_run_commands()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_omega_search_pattern"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_omega_search_pattern()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.get_stem"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.get_stem()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.init_engine"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.init_engine()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.init_template"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.init_template()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.make_control"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.make_control()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_data_file_name"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.read_data_file_name()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_model"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.read_model()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.read_results"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.read_results()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.ModelEngineAdapter.remove_comments"><code class="docutils literal notranslate"><span class="pre">ModelEngineAdapter.remove_comments()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.get_engine_adapter"><code class="docutils literal notranslate"><span class="pre">get_engine_adapter()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.get_model_phenotype"><code class="docutils literal notranslate"><span class="pre">get_model_phenotype()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelEngineAdapter.register_engine_adapter"><code class="docutils literal notranslate"><span class="pre">register_engine_adapter()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelResults">darwin.ModelResults module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults"><code class="docutils literal notranslate"><span class="pre">BaseModelResults</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.JSON_ATTRIBUTES"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.JSON_ATTRIBUTES</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.calc_fitness"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.calc_fitness()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.can_postprocess"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.can_postprocess()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.decode_r_stdout"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.decode_r_stdout()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.from_dict"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.from_dict()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.get_message_text"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.get_message_text()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.get_results_str"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.get_results_str()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.handle_python_pp_result"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.handle_python_pp_result()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.BaseModelResults.to_dict"><code class="docutils literal notranslate"><span class="pre">BaseModelResults.to_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.JSON_ATTRIBUTES"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.JSON_ATTRIBUTES</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.decode_r_stdout"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.decode_r_stdout()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.get_results_str"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.get_results_str()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.handle_python_pp_result"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.handle_python_pp_result()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.n_obj"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.n_obj</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGA3ModelResults.to_str"><code class="docutils literal notranslate"><span class="pre">MOGA3ModelResults.to_str()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGAModelResults"><code class="docutils literal notranslate"><span class="pre">MOGAModelResults</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGAModelResults.can_postprocess"><code class="docutils literal notranslate"><span class="pre">MOGAModelResults.can_postprocess()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGAModelResults.get_results_str"><code class="docutils literal notranslate"><span class="pre">MOGAModelResults.get_results_str()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.MOGAModelResults.to_str"><code class="docutils literal notranslate"><span class="pre">MOGAModelResults.to_str()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults"><code class="docutils literal notranslate"><span class="pre">ModelResults</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.JSON_ATTRIBUTES"><code class="docutils literal notranslate"><span class="pre">ModelResults.JSON_ATTRIBUTES</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.calc_fitness"><code class="docutils literal notranslate"><span class="pre">ModelResults.calc_fitness()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.decode_r_stdout"><code class="docutils literal notranslate"><span class="pre">ModelResults.decode_r_stdout()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.get_results_str"><code class="docutils literal notranslate"><span class="pre">ModelResults.get_results_str()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.handle_python_pp_result"><code class="docutils literal notranslate"><span class="pre">ModelResults.handle_python_pp_result()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelResults.ModelResults.to_str"><code class="docutils literal notranslate"><span class="pre">ModelResults.to_str()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelRun">darwin.ModelRun module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun"><code class="docutils literal notranslate"><span class="pre">ModelRun</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.check_files_present_impl"><code class="docutils literal notranslate"><span class="pre">ModelRun.check_files_present_impl()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.cleanup"><code class="docutils literal notranslate"><span class="pre">ModelRun.cleanup()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.finish"><code class="docutils literal notranslate"><span class="pre">ModelRun.finish()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.from_dict"><code class="docutils literal notranslate"><span class="pre">ModelRun.from_dict()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.get_model_results_class"><code class="docutils literal notranslate"><span class="pre">ModelRun.get_model_results_class()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.init_stem"><code class="docutils literal notranslate"><span class="pre">ModelRun.init_stem()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.is_duplicate"><code class="docutils literal notranslate"><span class="pre">ModelRun.is_duplicate()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.is_unique"><code class="docutils literal notranslate"><span class="pre">ModelRun.is_unique()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.keep"><code class="docutils literal notranslate"><span class="pre">ModelRun.keep()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.make_control_file"><code class="docutils literal notranslate"><span class="pre">ModelRun.make_control_file()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.model_result_class"><code class="docutils literal notranslate"><span class="pre">ModelRun.model_result_class</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.output_results"><code class="docutils literal notranslate"><span class="pre">ModelRun.output_results()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.run_command"><code class="docutils literal notranslate"><span class="pre">ModelRun.run_command()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.run_model"><code class="docutils literal notranslate"><span class="pre">ModelRun.run_model()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.set_status"><code class="docutils literal notranslate"><span class="pre">ModelRun.set_status()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.started"><code class="docutils literal notranslate"><span class="pre">ModelRun.started()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.ModelRun.to_dict"><code class="docutils literal notranslate"><span class="pre">ModelRun.to_dict()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.json_to_run"><code class="docutils literal notranslate"><span class="pre">json_to_run()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.log_run"><code class="docutils literal notranslate"><span class="pre">log_run()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.run_to_json"><code class="docutils literal notranslate"><span class="pre">run_to_json()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRun.write_best_model_files"><code class="docutils literal notranslate"><span class="pre">write_best_model_files()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.ModelRunManager">darwin.ModelRunManager module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.ModelRunManager"><code class="docutils literal notranslate"><span class="pre">ModelRunManager</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.ModelRunManager.cleanup_folders"><code class="docutils literal notranslate"><span class="pre">ModelRunManager.cleanup_folders()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.ModelRunManager.init_folders"><code class="docutils literal notranslate"><span class="pre">ModelRunManager.init_folders()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.ModelRunManager.run_all"><code class="docutils literal notranslate"><span class="pre">ModelRunManager.run_all()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.create_model_run_man"><code class="docutils literal notranslate"><span class="pre">create_model_run_man()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.get_run_manager"><code class="docutils literal notranslate"><span class="pre">get_run_manager()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.register_model_run_man"><code class="docutils literal notranslate"><span class="pre">register_model_run_man()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.rerun_models"><code class="docutils literal notranslate"><span class="pre">rerun_models()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.ModelRunManager.set_run_manager"><code class="docutils literal notranslate"><span class="pre">set_run_manager()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.PipelineRunManager">darwin.PipelineRunManager module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.PipelineRunManager.PipelineRunManager"><code class="docutils literal notranslate"><span class="pre">PipelineRunManager</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.Population">darwin.Population module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Population.Population"><code class="docutils literal notranslate"><span class="pre">Population</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Population.Population.add_model_run"><code class="docutils literal notranslate"><span class="pre">Population.add_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Population.Population.from_codes"><code class="docutils literal notranslate"><span class="pre">Population.from_codes()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Population.Population.get_best_run"><code class="docutils literal notranslate"><span class="pre">Population.get_best_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Population.Population.get_best_runs"><code class="docutils literal notranslate"><span class="pre">Population.get_best_runs()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Population.Population.run"><code class="docutils literal notranslate"><span class="pre">Population.run()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Population.get_remaining_model_num"><code class="docutils literal notranslate"><span class="pre">get_remaining_model_num()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Population.init_pop_nums"><code class="docutils literal notranslate"><span class="pre">init_pop_nums()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.SQLiteModelCache">darwin.SQLiteModelCache module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.finalize"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache.finalize()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.find_model_run"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache.find_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.start_session"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache.start_session()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.store_model_run"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache.store_model_run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.SQLiteModelCache.warm_up"><code class="docutils literal notranslate"><span class="pre">SQLiteModelCache.warm_up()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.create_database"><code class="docutils literal notranslate"><span class="pre">create_database()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.SQLiteModelCache.register"><code class="docutils literal notranslate"><span class="pre">register()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.Template">darwin.Template module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.Template.Template"><code class="docutils literal notranslate"><span class="pre">Template</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Template.Template.get_search_space_coordinates"><code class="docutils literal notranslate"><span class="pre">Template.get_search_space_coordinates()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.Template.Template.get_search_space_size"><code class="docutils literal notranslate"><span class="pre">Template.get_search_space_size()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.omega_search">darwin.omega_search module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.apply_omega_bands"><code class="docutils literal notranslate"><span class="pre">apply_omega_bands()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.extract_omega_search_blocks"><code class="docutils literal notranslate"><span class="pre">extract_omega_search_blocks()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.find_band"><code class="docutils literal notranslate"><span class="pre">find_band()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.get_bands"><code class="docutils literal notranslate"><span class="pre">get_bands()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.get_max_search_block"><code class="docutils literal notranslate"><span class="pre">get_max_search_block()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.omega_search.get_omega_block_masks"><code class="docutils literal notranslate"><span class="pre">get_omega_block_masks()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.options">darwin.options module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.options.Options"><code class="docutils literal notranslate"><span class="pre">Options</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.options.Options.apply_aliases"><code class="docutils literal notranslate"><span class="pre">Options.apply_aliases()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.options.Options.get"><code class="docutils literal notranslate"><span class="pre">Options.get()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.options.Options.initialize"><code class="docutils literal notranslate"><span class="pre">Options.initialize()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.run_model">darwin.run_model module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.run_search">darwin.run_search module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.run_search.run_search"><code class="docutils literal notranslate"><span class="pre">run_search()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.run_search_in_folder">darwin.run_search_in_folder module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.run_search_in_folder.run_search_in_folder"><code class="docutils literal notranslate"><span class="pre">run_search_in_folder()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.search_info">darwin.search_info module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.search_info.get_search_info"><code class="docutils literal notranslate"><span class="pre">get_search_info()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.stop_search">darwin.stop_search module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin.utils">darwin.utils module</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.AtomicFlag"><code class="docutils literal notranslate"><span class="pre">AtomicFlag</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.AtomicFlag.get"><code class="docutils literal notranslate"><span class="pre">AtomicFlag.get()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.AtomicFlag.set"><code class="docutils literal notranslate"><span class="pre">AtomicFlag.set()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline"><code class="docutils literal notranslate"><span class="pre">Pipeline</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline.join"><code class="docutils literal notranslate"><span class="pre">Pipeline.join()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline.link"><code class="docutils literal notranslate"><span class="pre">Pipeline.link()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline.put"><code class="docutils literal notranslate"><span class="pre">Pipeline.put()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline.results"><code class="docutils literal notranslate"><span class="pre">Pipeline.results()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.Pipeline.start"><code class="docutils literal notranslate"><span class="pre">Pipeline.start()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep"><code class="docutils literal notranslate"><span class="pre">PipelineStep</span></code></a><ul>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.close"><code class="docutils literal notranslate"><span class="pre">PipelineStep.close()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.join"><code class="docutils literal notranslate"><span class="pre">PipelineStep.join()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.link"><code class="docutils literal notranslate"><span class="pre">PipelineStep.link()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.put"><code class="docutils literal notranslate"><span class="pre">PipelineStep.put()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.results"><code class="docutils literal notranslate"><span class="pre">PipelineStep.results()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.run"><code class="docutils literal notranslate"><span class="pre">PipelineStep.run()</span></code></a></li>
+<li class="toctree-l6"><a class="reference internal" href="api/darwin.html#darwin.utils.PipelineStep.running"><code class="docutils literal notranslate"><span class="pre">PipelineStep.running()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.TankStep"><code class="docutils literal notranslate"><span class="pre">TankStep</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.apply_aliases"><code class="docutils literal notranslate"><span class="pre">apply_aliases()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.convert_full_bin_int"><code class="docutils literal notranslate"><span class="pre">convert_full_bin_int()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.format_time"><code class="docutils literal notranslate"><span class="pre">format_time()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.get_n_best_index"><code class="docutils literal notranslate"><span class="pre">get_n_best_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.get_n_worst_index"><code class="docutils literal notranslate"><span class="pre">get_n_worst_index()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.get_token_parts"><code class="docutils literal notranslate"><span class="pre">get_token_parts()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.remove_dir"><code class="docutils literal notranslate"><span class="pre">remove_dir()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.remove_file"><code class="docutils literal notranslate"><span class="pre">remove_file()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.replace_tokens"><code class="docutils literal notranslate"><span class="pre">replace_tokens()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.terminate_process"><code class="docutils literal notranslate"><span class="pre">terminate_process()</span></code></a></li>
+<li class="toctree-l5"><a class="reference internal" href="api/darwin.html#darwin.utils.terminate_processes"><code class="docutils literal notranslate"><span class="pre">terminate_processes()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="api/darwin.html#module-darwin">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="Troubleshooting.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Troubleshooting.html#error-messages">Error Messages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Troubleshooting.html#post-run-code">Post Run Code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Troubleshooting.html#grid-execution">Grid Execution</a></li>
+</ul>
+</li>
+</ul>
 </div>
-<dl class="simple">
-<dt>test test</dt><dd><p>Install
-Usage
-Examples
-Options
-API
-Glossary
-Troubleshooting</p>
-</dd>
-</dl>
 </section>
 <section id="indices-and-tables">
 <h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h1>

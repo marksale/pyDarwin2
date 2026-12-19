@@ -12,12 +12,14 @@
 
    Overview
    Algorithms
+   Examples
    Support
    Releases
 
 .. toctree::
    :caption: User Guide:
-test test
+
+   test test test
    Install
    Usage
    Examples

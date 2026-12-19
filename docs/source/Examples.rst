@@ -22,25 +22,29 @@ organized into folders with all required files available for execution.
    Example9
    Example10
 
-* :ref:`Example 1: PK Model, Trivial Exhaustive Search <startpk1>`
+* :ref:`NONMEM Example 1: PK Model, Trivial Exhaustive Search <NONMEMExample1>`
 
-* :ref:`Example 2: PK Model 2, Simulation model by GP with Python code <startpk2>`
+* :ref:`NONMEM Example 2: PK Model 2, Simulation model by GP with Python code <NONMEMExample2>`
 
-* :ref:`Example 3: PK Model, ODE model <startpk3>`
+* :ref:`NONMEM Example 3: PK Model, ODE model <NONMEMExample3>`
 
-* :ref:`Example 4: PK Model, DMAG by GA with post-run R code <startpk4>`
+* :ref:`NONMEM Example 4: PK Model, DMAG by GA with post-run R code <NONMEMExample4>`
 
-* :ref:`Example 5: PK Model, DMAG by GP <startpk5>`
+* :ref:`NONMEM Example 5: PK Model, DMAG by GP <NONMEMExample5>`
 
-* :ref:`Example 6: PK Model, DMAG by RF with post-run Python code <startpk6>`
+* :ref:`NONMEM Example 6: PK Model, DMAG by RF with post-run Python code <startpk6>`
 
-* :ref:`Example 7: PK Model, Exhaustive Omega Search <startpk7>`
+* :ref:`NONMEM Example 7: PK Model, Exhaustive Omega Search <startpk7>`
 
-* :ref:`Example 8: Emax Model, PSO <startpd8>`
+* :ref:`NONMEM Example 8: Emax Model, PSO <startpd8>`
  
-* :ref:`Example 9: MOGA <startmoga9>`
+* :ref:`NONMEM Example 9: MOGA <startmoga9>`
 
-* :ref:`Example 10: MOGA3 <startmoga10>`
+* :ref:`NONMEM Example 10: MOGA3 <startmoga10>`
+
+* :ref:`nlmixr Example 1: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
+
+* :ref:`nlmixr Example 2: Peripheral compartment and Initial Estimates <nlmixr_ex_1_2Cmt_Inits>`
 
 .. _examples_target:
 

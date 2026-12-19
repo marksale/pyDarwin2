@@ -1,0 +1,329 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Troubleshooting &mdash; pyDarwin2 Documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=01f34227"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pyDarwin2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Installation.html">Installation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pyDarwin2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Troubleshooting</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/Troubleshooting.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="troubleshooting">
+<h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h1>
+<section id="installation">
+<span id="installation-troubleshooting"></span><h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<p><strong>SSL: CERTIFICATE_VERIFY_FAILED</strong></p>
+<p>The likely cause of this error is you are installing behind a company/corporate firewall. The solution is
+to add <cite>–trusted-host</cite> params into the installation command.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">pyDarwin</span><span class="o">-</span><span class="n">Certara</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">certara</span><span class="o">.</span><span class="n">jfrog</span><span class="o">.</span><span class="n">io</span><span class="o">/</span><span class="n">artifactory</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">pypi</span><span class="o">/</span><span class="n">certara</span><span class="o">-</span><span class="n">pypi</span><span class="o">-</span><span class="n">release</span><span class="o">-</span><span class="n">public</span><span class="o">/</span><span class="n">simple</span> <span class="o">--</span><span class="n">extra</span><span class="o">-</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">pypi</span><span class="o">.</span><span class="n">python</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">pypi</span><span class="o">.</span><span class="n">python</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">files</span><span class="o">.</span><span class="n">pythonhosted</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">certara</span><span class="o">.</span><span class="n">jfrog</span><span class="o">.</span><span class="n">io</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">jfrog</span><span class="o">-</span><span class="n">prod</span><span class="o">-</span><span class="n">use1</span><span class="o">-</span><span class="n">shared</span><span class="o">-</span><span class="n">virginia</span><span class="o">-</span><span class="n">main</span><span class="o">.</span><span class="n">s3</span><span class="o">.</span><span class="n">amazonaws</span><span class="o">.</span><span class="n">com</span>
+</pre></div>
+</div>
+<p><strong>Cannot install updated version</strong></p>
+<p>If you are attempting to update pyDarwin-Certara and do not see that the latest version has been installed, please specify the additional <cite>–upgrade</cite> argument to the installation command.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">pyDarwin</span><span class="o">-</span><span class="n">Certara</span> <span class="o">--</span><span class="n">upgrade</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">certara</span><span class="o">.</span><span class="n">jfrog</span><span class="o">.</span><span class="n">io</span><span class="o">/</span><span class="n">artifactory</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">pypi</span><span class="o">/</span><span class="n">certara</span><span class="o">-</span><span class="n">pypi</span><span class="o">-</span><span class="n">release</span><span class="o">-</span><span class="n">public</span><span class="o">/</span><span class="n">simple</span> <span class="o">--</span><span class="n">extra</span><span class="o">-</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">pypi</span><span class="o">.</span><span class="n">python</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">pypi</span><span class="o">.</span><span class="n">python</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">files</span><span class="o">.</span><span class="n">pythonhosted</span><span class="o">.</span><span class="n">org</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">certara</span><span class="o">.</span><span class="n">jfrog</span><span class="o">.</span><span class="n">io</span> <span class="o">--</span><span class="n">trusted</span><span class="o">-</span><span class="n">host</span><span class="o">=</span><span class="n">jfrog</span><span class="o">-</span><span class="n">prod</span><span class="o">-</span><span class="n">use1</span><span class="o">-</span><span class="n">shared</span><span class="o">-</span><span class="n">virginia</span><span class="o">-</span><span class="n">main</span><span class="o">.</span><span class="n">s3</span><span class="o">.</span><span class="n">amazonaws</span><span class="o">.</span><span class="n">com</span>
+</pre></div>
+</div>
+</section>
+<section id="error-messages">
+<h2>Error Messages<a class="headerlink" href="#error-messages" title="Link to this heading"></a></h2>
+<p id="non-integer-index-to-theta-omega-sigma"><strong>Non integer index to THETA/OMEGA/SIGMA</strong></p>
+<p>The error from NONMEM (nmtran) will look something like:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">AN</span> <span class="n">ERROR</span> <span class="n">WAS</span> <span class="n">FOUND</span> <span class="n">ON</span> <span class="n">LINE</span> <span class="mi">11</span> <span class="n">AT</span> <span class="n">THE</span> <span class="n">APPROXIMATE</span> <span class="n">POSITION</span> <span class="n">NOTED</span><span class="p">:</span>
+<span class="n">TVV2</span><span class="o">=</span><span class="n">THETA</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span><span class="n">EXP</span><span class="p">(</span><span class="n">GENDER</span><span class="o">*</span><span class="n">THETA</span><span class="p">(</span><span class="n">V</span><span class="o">~</span><span class="n">GENDER</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>To parse the text in the initial estimates blocks (THETA, OMEGA, and SIGMA), the user MUST include token stem text as a comment (i.e., after “;”) in the tokens file. There is
+no other way to identify which initial estimates are to be associated with which THETA.</p>
+<p>For example, if a token stem has two THETAs and the text in the $PK block is:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Effect</span> <span class="o">=</span> <span class="n">THETA</span><span class="p">(</span><span class="n">EMAX</span><span class="p">)</span> <span class="o">*</span> <span class="n">CONC</span><span class="o">/</span><span class="p">(</span><span class="n">THETA</span><span class="p">(</span><span class="n">EC50</span><span class="p">)</span> <span class="o">+</span> <span class="n">CONC</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>the required $THETA block for initial estimates for this feature will be:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"  (0,100) </span><span class="se">\\</span><span class="s2">t; THETA(EMAX) "</span>
+<span class="s2">"  (0,1000) </span><span class="se">\\</span><span class="s2">t; THETA(EC50) "</span>
+</pre></div>
+</div>
+<p>Without the THETA(EMAX) and THETA(EC50) as comments, there would be no way to identify which initial estimate is to be associated with which
+THETA. Note that NONMEM assigns THETAs by sequence of appearance in $THETA. Given that the actual indices for THETA cannot be determined until the control file
+is created, this approach would lead to ambiguity, or at least confusion, about which initial estimate was associated with which THETA index.
+Each initial estimate must be on a new line and include the THETA (or ETA or EPS) + parameter identifier as a comment.</p>
+<p>Failing to do so will result in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> not finding an appropriate initial estimate for that parameter and then being unable to calculate the appropriate index.</p>
+<p id="can-t-delete-temp-dir"><strong>can’t delete temp_dir</strong></p>
+<p>To ensure valid results, all folders that <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> uses (output dir, temp dir, and working dir) are removed prior to start. If one of those folders,
+or a file in a folder is open, <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> will be unable to remove it.</p>
+<p id="can-t-open-r"><strong>can’t open results.csv</strong></p>
+<p>pyDarwin opens and closes the <code class="file docutils literal notranslate"><span class="pre">results.csv</span></code> file with each model completed.
+If it is opened in an application that “locks” it, e.g., Excel, an exception will occur. The workaround is to
+copy the file to another file (e.g., <code class="docutils literal notranslate"><span class="pre">cp</span> <span class="pre">results.csv</span> <span class="pre">results1.csv</span></code>), then open the copied file.</p>
+</section>
+<section id="post-run-code">
+<h2>Post Run Code<a class="headerlink" href="#post-run-code" title="Link to this heading"></a></h2>
+<p><strong>FCON overwritten when using post run R code</strong></p>
+<p>pyDarwin reads the FCON file to obtain the OMEGA structure and number of estimated OMEGAs. If you do another run in
+the same folder, the FCON file will be overwritten. If using post run R code, it is suggested to add something similar
+to the following:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">dir</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"simFolder"</span><span class="p">)</span>
+<span class="n">setwd</span><span class="p">(</span><span class="s2">"simFolder"</span><span class="p">)</span>
+<span class="n">writelines</span><span class="p">(</span><span class="s2">"myNewControl.mod"</span><span class="p">,</span> <span class="n">mymyNewControl</span><span class="p">)</span>
+<span class="n">shell</span><span class="p">(</span><span class="s2">"nmfe75 myNewControl.mod myNewControl.lst"</span><span class="p">)</span>
+<span class="n">setwd</span><span class="p">(</span><span class="s2">".."</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="grid-execution">
+<span id="troubleshooting-grid-search"></span><h2>Grid Execution<a class="headerlink" href="#grid-execution" title="Link to this heading"></a></h2>
+<p><strong>No such file or directory: ‘run_results/NM_1_01.json’</strong></p>
+<p>When you see something like below in either console output (local search, grid model runs) or the search job output file it usually indicates some misconfiguration:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+  <span class="n">File</span> <span class="s2">"/home/user01/darwin/venv/lib/python3.10/site-packages/darwin/utils.py"</span><span class="p">,</span> <span class="n">line</span> <span class="mi">324</span><span class="p">,</span> <span class="ow">in</span> <span class="n">_pump</span>
+    <span class="n">pumped</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fn</span><span class="p">(</span><span class="n">tank</span><span class="p">)</span>
+  <span class="n">File</span> <span class="s2">"/home/user01/darwin/venv/lib/python3.10/site-packages/darwin/grid/GridRunManager.py"</span><span class="p">,</span> <span class="n">line</span> <span class="mi">60</span><span class="p">,</span> <span class="ow">in</span> <span class="n">_gather_results</span>
+    <span class="n">finished</span><span class="p">,</span> <span class="n">remaining</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid_adapter</span><span class="o">.</span><span class="n">poll_model_runs</span><span class="p">(</span><span class="n">submitted</span><span class="p">)</span>
+  <span class="n">File</span> <span class="s2">"/home/user01/darwin/venv/lib/python3.10/site-packages/darwin/grid/GenericGridAdapter.py"</span><span class="p">,</span> <span class="n">line</span> <span class="mi">116</span><span class="p">,</span> <span class="ow">in</span> <span class="n">poll_model_runs</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="n">json_to_run</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">output_path</span><span class="p">)</span>
+  <span class="n">File</span> <span class="s2">"/home/user01/darwin/venv/lib/python3.10/site-packages/darwin/ModelRun.py"</span><span class="p">,</span> <span class="n">line</span> <span class="mi">614</span><span class="p">,</span> <span class="ow">in</span> <span class="n">json_to_run</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="ne">FileNotFoundError</span><span class="p">:</span> <span class="p">[</span><span class="n">Errno</span> <span class="mi">2</span><span class="p">]</span> <span class="n">No</span> <span class="n">such</span> <span class="n">file</span> <span class="ow">or</span> <span class="n">directory</span><span class="p">:</span> <span class="s1">'/home/user01/pydarwin/example/run_results/NM_1_01.json'</span>
+</pre></div>
+</div>
+<div class="line-block">
+<div class="line">Check corresponding err- and out-files.</div>
+<div class="line">If it managed to run pyDarwin, then there will be some output in the out-file:</div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>less /home/user01/pydarwin/example/run_results/NM_1_01.out
+
+[05:57:54] Options file found at /home/user01/darwin/example/options.json
+[05:57:54] !!! NMFE path '/opt/nm751/util/nmfe75' seems to be missing
+/home/user01/pydarwin/example/run_results/NM_1_01.out (END)
+</pre></div>
+</div>
+<p>Otherwise see the err-file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">less</span> <span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">pydarwin</span><span class="o">/</span><span class="n">example</span><span class="o">/</span><span class="n">run_results</span><span class="o">/</span><span class="n">NM_1_01</span><span class="o">.</span><span class="n">err</span>
+
+<span class="o">/</span><span class="n">var</span><span class="o">/</span><span class="n">spool</span><span class="o">/</span><span class="n">slurmd</span><span class="o">/</span><span class="n">job51925</span><span class="o">/</span><span class="n">slurm_script</span><span class="p">:</span> <span class="n">line</span> <span class="mi">4</span><span class="p">:</span> <span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">darwin</span><span class="o">/</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">python</span><span class="p">:</span> <span class="n">No</span> <span class="n">such</span> <span class="n">file</span> <span class="ow">or</span> <span class="n">directory</span>
+<span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">pydarwin</span><span class="o">/</span><span class="n">example</span><span class="o">/</span><span class="n">run_results</span><span class="o">/</span><span class="n">NM_1_01</span><span class="o">.</span><span class="n">err</span> <span class="p">(</span><span class="n">END</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">less</span> <span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">pydarwin</span><span class="o">/</span><span class="n">example</span><span class="o">/</span><span class="n">run_results</span><span class="o">/</span><span class="n">NM_1_01</span><span class="o">.</span><span class="n">err</span>
+
+<span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">darwin</span><span class="o">/</span><span class="n">venv</span><span class="o">/</span><span class="nb">bin</span><span class="o">/</span><span class="n">python</span><span class="p">:</span> <span class="n">Error</span> <span class="k">while</span> <span class="n">finding</span> <span class="n">module</span> <span class="n">specification</span> <span class="k">for</span> <span class="s1">'darwin.run_model'</span> <span class="p">(</span><span class="ne">ModuleNotFoundError</span><span class="p">:</span> <span class="n">No</span> <span class="n">module</span> <span class="n">named</span> <span class="s1">'darwin'</span><span class="p">)</span>
+<span class="o">/</span><span class="n">home</span><span class="o">/</span><span class="n">user01</span><span class="o">/</span><span class="n">pydarwin</span><span class="o">/</span><span class="n">example</span><span class="o">/</span><span class="n">run_results</span><span class="o">/</span><span class="n">NM_1_01</span><span class="o">.</span><span class="n">err</span> <span class="p">(</span><span class="n">END</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The latter means you either picked the wrong venv, didn’t install pyDarwin, or didn’t <span class="xref std std-ref">switch to the appropriate module</span>.</p>
+<p><strong>Failed search job – SGE</strong></p>
+<p>The search job can fail due to different reasons. Here we address two most common kinds: the job wasn’t enqueued and the job failed after it was run.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@sge-grid darwin]$ python -m darwin.grid.run_search example
+[15:29:28] Options file found at options.json
+Your job 463046 ("example") has been submitted
+
+(venv) [user01@sge-grid darwin]$ qstat
+job-ID  prior   name       user         state submit/start at     queue                          slots ja-task-ID
+-----------------------------------------------------------------------------------------------------------------
+ 463046 0.55500 example    user01       Eqw   07/07/2025 15:29:28                                    1
+
+(venv) [user01@sge-grid darwin]$ qstat -j 463046
+==============================================================
+job_number:                 463046
+exec_file:                  job_scripts/463046
+submission_time:            Mon Jul  7 15:29:28 2025
+owner:                      user01
+uid:                        51162
+group:                      pmx
+gid:                        1520
+sge_o_home:                 /home/user01
+sge_o_log_name:             user01
+sge_o_shell:                /bin/bash
+sge_o_workdir:              /home/user01/darwin/example
+sge_o_host:                 sge-grid
+account:                    sge
+cwd:                        example
+stderr_path_list:           NONE:NONE:example.err
+notify:                     FALSE
+job_name:                   example
+stdout_path_list:           NONE:NONE:example.out
+jobshare:                   0
+env_list:                   TERM=NONE
+job_args:                   -m,darwin.run_search_in_folder,example
+script_file:                /home/user01/darwin/venv2/bin/python
+binding:                    NONE
+job_type:                   binary
+error reason          1:      07/07/2025 15:29:36 [51162:2714234]: error: can't chdir to example: No such file or directory
+scheduling info:            (Collecting of scheduler job information is turned off)
+</pre></div>
+</div>
+<p>Here you can see the job wasn’t enqueued due to an invalid working directory.
+When a job is stuck in this state, you can examine it with <code class="docutils literal notranslate"><span class="pre">qstat</span> <span class="pre">-j</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This particular issue (passing relative path to the search directory) was fixed in pyDarwin 3.1.0, but there may be other issues leading to the same outcome.</p>
+</div>
+<p>If the job was successfully enqueued but failed to run, it will transit to the finished state.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@sge-grid darwin]$ qstat -s z
+job-ID  prior   name       user         state submit/start at     queue                          slots ja-task-ID
+-----------------------------------------------------------------------------------------------------------------
+ 463047 0.00000 example    user01       z     07/07/2025 15:40:12                                    1
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">qstat</span> <span class="pre">-j</span></code> won’t find this job, but you can peek into <code class="docutils literal notranslate"><span class="pre">example.err</span></code> and <code class="docutils literal notranslate"><span class="pre">example.out</span></code>.</p>
+<p><strong>Failed search job – Slurm</strong></p>
+<p>Similar to SGE.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@slurm-grid darwin]$ python -m darwin.grid.run_search_in_folder example
+[06:09:56] Options file found at options.json
+Submitted batch job 51967
+
+(venv) [user01@slurm-grid darwin]$ python -m darwin.grid.run_search_in_folder /home/user01/darwin/example
+[06:14:55] Options file found at options.json
+Submitted batch job 51968
+
+(venv) [user01@slurm-grid darwin]$ squeue -t F
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+             51967    slgrid  example   user01  F       0:00      1 (JobLaunchFailure)
+             51968    slgrid  example   user01  F       0:00      1 (NonZeroExitCode)
+</pre></div>
+</div>
+<p>Note the (REASON).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@slurm-grid darwin]$ scontrol show job 51967
+JobId=51967 JobName=example
+   &lt;...&gt;
+   WorkDir=/home/user01/darwin/example
+   StdErr=/home/user01/darwin/example/example/example.err
+   StdIn=/dev/null
+   StdOut=/home/user01/darwin/example/example/example.out
+   Power=
+
+(venv) [user01@slurm-grid darwin]$ less /home/user01/darwin/example/example/example.err
+/home/user01/darwin/example/example/example.err: No such file or directory
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This particular issue (passing relative path to the search directory) was fixed in pyDarwin 3.1.0, but there may be other issues leading to the same outcome.</p>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@slurm-grid darwin]$ scontrol show job 51968
+JobId=51968 JobName=example
+   &lt;...&gt;
+   WorkDir=/home/user01/darwin/example
+   StdErr=/home/user01/darwin/example/example.err
+   StdIn=/dev/null
+   StdOut=/home/user01/darwin/example/example.out
+   Power=
+
+(venv) [user01@slurm-grid darwin]$ less /home/user01/darwin/example/example.err
+/var/spool/slurmd/job51968/slurm_script: line 4: /home/user01/darwin/venv/bin/python: No such file or directory
+/home/user01/darwin/example/example.err (END)
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>(venv) [user01@slurm-grid darwin]$ less /home/user01/darwin/example/example.err
+/home/user01/darwin/venv/bin/python: Error while finding module specification for 'darwin.run_search_in_folder' (ModuleNotFoundError: No module named 'darwin')
+/home/user01/darwin/example/example.err (END)
+</pre></div>
+</div>
+<p>The latter means you either picked the wrong venv, didn’t install pyDarwin, or didn’t <span class="xref std std-ref">switch to the appropriate module</span>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Mark Sale.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
