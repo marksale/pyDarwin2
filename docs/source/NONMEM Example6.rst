@@ -1,6 +1,6 @@
 :orphan:
 
-.. _startpk6:
+.. _NONMEMExample6:
 
 ################################################################
 NONMEM Example 6: PK Model, DMAG by RF with post-run Python code

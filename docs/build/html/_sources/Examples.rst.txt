@@ -32,7 +32,7 @@ organized into folders with all required files available for execution.
 
 * :ref:`NONMEM Example 5: PK Model, DMAG by GP <NONMEMExample5>`
 
-* :ref:`NONMEM Example 6: PK Model, DMAG by RF with post-run Python code <startpk6>`
+* :ref:`NONMEM Example 6: PK Model, DMAG by RF with post-run Python code <NONMEMExample6>`
 
 * :ref:`NONMEM Example 7: PK Model, Exhaustive Omega Search <startpk7>`
 
