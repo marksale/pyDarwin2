@@ -203,7 +203,7 @@ The final template file for Example 1 is given below.
 
 
 
-Example 1 nlmixr template file: :download:`text <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
+Example 1 nlmixr: :download:`template file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
 
 .. _tokens File:
 
