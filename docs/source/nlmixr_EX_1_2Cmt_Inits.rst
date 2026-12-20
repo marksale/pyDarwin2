@@ -9,8 +9,9 @@ nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search i
 This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
-As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we have a "correct" dataset and a list of
-hypotheses to be tested. However, we'll assume that we don't have good initial estimates for Ka and Cl. The dataset for this example is ``data.csv`` and can be found, along with the other required files in the examples/nlmxr/user/closed_form/Ex_1_2Cmt_inits folder. See :ref:`"Examples" <examples_target>` for more details.
+As is the usual practice in pop-PK model selection, the first step would typically be exploratory data analysis. This serves at least two purposes: to validate the dataset and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we
+have a "correct" dataset and from exploratory data analysis and understanding of the biology, a list of
+hypotheses to be tested. However, we'll assume that we don't have good initial estimates for Ka and Cl. The dataset for this example is ``data.csv`` and can be found, along with the other required files in :download:`data.csv <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`"Examples" <examples_target>` for more details.
 
 The next step for constructing the template is to get a simple model running. The control file for this simple model is given below:
 
