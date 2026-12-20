@@ -11,12 +11,12 @@ organized into folders with all required files available for execution.
 .. toctree::
    :hidden:
 
-   Example1
-   Example2
-   Example3
-   Example4
-   Example5
-   Example6
+   NONMEMExample1
+   NONMEM Example2
+   NONMEMExample3
+   NONMEMExample4
+   NONMEMExample5
+   NONMEMExample6
    Example7
    Example8
    Example9
@@ -42,9 +42,9 @@ organized into folders with all required files available for execution.
 
 * :ref:`NONMEM Example 10: MOGA3 <startmoga10>`
 
-* :ref:`nlmixr Example 1: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
+* :ref:`nlmixr Example 1: Peripheral compartment and Initial Estimates <nlmixr_ex_1_2Cmt_Inits>`
 
-* :ref:`nlmixr Example 2: Peripheral compartment and Initial Estimates <nlmixr_ex_1_2Cmt_Inits>`
+* :ref:`nlmixr Example 2: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
 
 .. _examples_target:
 
@@ -56,9 +56,13 @@ you can simply specify the path to the one of the Example[n] folders in the comm
 
 .. code-block:: ps1
 
-    python -m darwin.run_search_in_folder ./Example1
+    python -m darwin.run_search_in_folder ./NLMXR/user/closed_form/EX_1_2Cmt_Covs
 
-.. note::
+.. notes::
 
     You may need to edit the path to NONMEM executable e.g., :ref:`nmfe_path <nmfe_path_options_desc>` in the
+    :ref:`options.json <Options>` file inside each of the example folders to point to the correct location on your machine.
+
+
+    Similarly, for nlmixr, you may need to edit the path to Rscript.exe e.g., :ref:`rscript_path <rscript_path_options_desc>` in the
     :ref:`options.json <Options>` file inside each of the example folders to point to the correct location on your machine.

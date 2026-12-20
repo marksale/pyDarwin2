@@ -3,7 +3,7 @@
 .. _nlmixr_ex_1_2Cmt_Covs1:
 
 ########################################################################
-nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariates
+nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariate
 ########################################################################
 
 This search is quite simple, the search space consists of 3 dimensions, 2 for covariate effects (V~WT and Cl~WT), and one for adding a peripheral comptment). Each token set has 2 options. Thus, the total number of candidate models is 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.

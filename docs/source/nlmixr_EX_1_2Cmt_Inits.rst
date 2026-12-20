@@ -9,92 +9,66 @@ nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
 This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
-As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset 
-and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we have a "correct" dataset and a list of 
-hypotheses to be tested. The dataset for this example is ``dataExample1.csv``. See :ref:`"Examples" <examples_target>` for more details.
+As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we have a "correct" dataset and a list of
+hypotheses to be tested. However, we'll assume that we don't have good initial estimates for Ka and Cl. The dataset for this example is ``data.csv`` and can be found, along with the other required files in the examples/nlmxr/user/closed_form/Ex_1_2Cmt_inits folder. See :ref:`"Examples" <examples_target>` for more details.
 
 The next step for constructing the template is to get a simple model running. The control file for this simple model is given below:
 
 ::
 
-    $PROBLEM    2 compartment fitting
-    $INPUT       ID TIME AMT DV WTKG GENDER AGE DROP
-    $DATA      dataExample1.csv IGNORE=@
-            
-    $SUBROUTINE ADVAN2
-    $ABBR DERIV2=NO
-    $PK      
-    CWTKG = WTKG/70  ;; CENTERED ON ONE 
-    CAGE = AGE/40 
-    TVV2=THETA(2) 
-    V2=TVV2*EXP(ETA(2)) 
-    TVCL= THETA(1)  
-    CL=TVCL*EXP(ETA(1)) 
-    K=CL/V2  
-    TVKA=THETA(3) 
-    KA=TVKA   
-    S2 	= V2/1000  
-    $ERROR     
-    REP = IREP      
-    IPRED =F  
-    IOBS = F*EXP(EPS(1))+EPS(2)
-    Y=IOBS
-    $THETA  ;; must be one THETA per line.
-    (0.001,100)	; THETA(1) CL UNITS =  L/HR
-    (0.001,500) 	; THETA(2) V  UNITS = L
-    (0.001,2) 	; THETA(3) KA UNITS = 1/HR  
-    
-    
-    $OMEGA   	; must be one ETA/line
-    0.2  		; ETA(1) CLEARANCE 
-    0.2  		; ETA(2) VOLUME 
-    
-    $SIGMA   
-    (0.1)
-    (1)
+    library(nlmixr2)
+    dataFile  <- "data.csv"
+    estOptions <- "focei"
 
-    $EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 
-    $COV UNCOND PRINT=E
-    
+    model <- function() {
+      ini({
+        ## You may label each parameter with a comment
+        tka <- log(c(0, 0.45,5)) # Log Ka
+        tcl <- log(c(0, 2.7, 100)) # Log Cl
+        ## This works with interactive models
+        ## You may also label the preceding line with label("label text")
+        tv <- log(c(0, 3.45,100)); label("log V")
+        ## the label("Label name") works with all models
+        eta.ka ~ 0.6
+        eta.cl ~ 0.3
+        eta.v ~ 0.1
+        add.sd <- 1
+        prop.sd <- 0.1
+      })
+      model({
+        ka <- exp(tka + eta.ka)
+        cl <- exp(tcl + eta.cl)
+        v <- exp(tv + eta.v)
+        linCmt() ~ prop(prop.sd)  + add(add.sd)
+      })
+    }
+    data <-   read.csv(dataFile)
+    fit <- nlmixr(model, data,estOptions)
 
 
 This text will serve as the starting point for developing the template file. 
 Note that for the template file, the data file can either be specified as a full
 path or starting with :ref:`{data_dir}<Data Directory>`).
 
-
-.. warning::
-    In all cases, the resulting path to the data file must be less than or equal to 80 characters, including
-    after the path is expanded with {data_dir}.
-
-.. _template file: 
+.. _template file:
 
 ********************
 The Template file
 ********************
 
-The initial simple model can then be edited by adding tokens. This first example will include covariates, residual error, and one structural feature. 
-Each token group is identified by a :ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the 
+The initial simple model can then be edited by adding tokens. This first example will include only a search for a peripheral compartment and for initial estimates for V and Cl.  Each token group is identified by a :ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the
 relationship between weight and a volume of distribution. Each token group includes 
 2 or more :ref:`token sets <token set>`, one for each option in the dimension.
 
 These dimensions and the associated :ref:`token stem<token stem>` are:
 
-1. Effect of Weight on Volume ("V2~WT") - None or a power model.
-2. Effect of Sex (Gender) on Volume ("V2~GENDER") - None or a power model
-3. Effect of Weight on Clearance ("CL~WT") - None or a power model
-4. Presence of between subject variability (BSV) on Ka ("KAETA") - None or exponential model
-5. Presence of an absorption lag time - ALAG1 ("ALAG") - Present or not
-6. Residual error model ("RESERR") - additive or combined additive and proportional
+1. Initial Estimate for Ka
+2. Initial Estimate for Cl
+3. Presence/absense of a periheral compartment
 
-Covariate effects
+Initial effects
 ====================
 
-For the effect of Weight on Volume, we've chosen the :ref:`token stem<token stem>` of "V2~WT". Two tokens will be required for this :ref:`token set<token set>`. The first will
-add the relationship to the definition of TVV2 in the $PK block and the 2nd will provide an initial estimate in the $THETA block for the estimated 
-THETA. Note that the index for THETA for this feature cannot be defined until the model is constructed. Only then can the number and sequence of the added THETAs be 
-determined. In the token set, THETAs will be indexed with text, e.g., THETA(V2~WT). As there will be two tokens in the token set, the first will have an index of 1
-and the 2nd an index of 2:
 
 ::
 
@@ -175,8 +149,8 @@ The resulting $THETA block for this initial feature will be:
 
 ::
 
- "  (0,100) \t; THETA(EMAX) "
- "  (0,1000) \t; THETA(EC50) "
+     "  (0,100) \t; THETA(EMAX) "
+     "  (0,1000) \t; THETA(EC50) "
 
 Where \\t is a tab. Without this THETA(EMAX) and THETA(EC50) as a comment, there wouldn't be any way to identify which initial estimate is to be associated with which 
 THETA. Note that NONMEM assigns THETAs by sequence of appearance in $THETA. Given that the actual indices for THETA cannot be determined until the control file 
@@ -184,15 +158,6 @@ is created, this approach would lead to ambiguity. Each initial estimate must be
 
 Other covariate effects are coded similarly. 
 
-
-Variance terms
-====================
-
-Between subject variability is handled similarly, with the "{}" text. Typically, the first tokens in the token sets will be in the $PK, $DES, or $ERROR block and the  
-2nd in $OMEGA, with the *required* ETA(IndexText) after a NONMEM comment (the same as for THETA initial estimates). ERR and EPS are handled similarly, either syntax is permitted.
-
-Example 1 template file: :download:`template file <../examples/NONMEM/user/Example1/template.txt>`
-Example 1 searches a 6 dimensional space. The dimensions correspond to :ref:`token group <token group>`. 
 
 Data file path
 ====================
@@ -213,51 +178,34 @@ The final template file for Example 1 is given below.
 
 ::
 
-    $PROBLEM    2 compartment fitting
-    $INPUT       ID TIME AMT DV WTKG GENDER AGE DROP
-    $DATA      {data_dir}/dataExample1.csv IGNORE=@
-            
-    $SUBROUTINE ADVAN2
-    $ABBR DERIV2=NO
-    $PK      
-    CWTKG = WTKG/70  ;; CENTERED ON ONE 
-    CAGE = AGE/40 
-    TVV2=THETA(2){V2~WT[1]} {V2~GENDER[1]}
-    V2=TVV2*EXP(ETA(2)) 
-    TVCL= THETA(1) {CL~WT[1]}  
-    CL=TVCL*EXP(ETA(1)) 
-    K=CL/V2  
-    TVKA=THETA(3) 
-    KA=TVKA  {KAETA[1]}  
-    S2 	= V2/1000 
-    {ALAG[1]}
-    $ERROR     
-    REP = IREP      
-    IPRED =F  
-    IOBS = F {RESERR[1]}
-    Y=IOBS
-    $THETA  ;; must be one THETA per line.
-    (0.001,100)	; THETA(1) CL UNITS =  L/HR
-    (0.001,500) 	; THETA(2) V  UNITS = L
-    (0.001,2) 	; THETA(3) KA UNITS = 1/HR  
-    
-    {V2~WT[2]}    
-    {V2~GENDER[2]}     
-    {CL~WT[2]}  
-    {ALAG[2]}
-    
-    $OMEGA   ;; must be one ETA/line
-    0.2  		; ETA(1) CLEARANCE
-    ;; test for comments in blocks
-    0.2  	; ETA(2) VOLUME
-    ;; optional $OMEGA blocks
-    {KAETA[2]}   
-    
-    $SIGMA   
+    library(nlmixr2)
+    dataFile  <- "{data_dir}/data.csv"
+    estOptions <- "focei"
 
-    {RESERR[2]} 
-    $EST METHOD=COND INTER MAX = 9999 MSFO=MSF1 
-    $COV UNCOND PRINT=E
+    model <- function() {
+      ini({
+        ## You may label each parameter with a comment
+        tka <- log({Ka_Init[1]}) # Log Ka
+        tcl <- log({Cl_Init[1]}) # Log Cl
+        {CMT[1]}
+        ## This works with interactive models
+        ## You may also label the preceding line with label("label text")
+        tv <- 3.45; label("log V")
+        ## the label("Label name") works with all models
+        eta.ka ~ 0.6
+        eta.cl ~ 0.3
+        eta.v ~ 0.1
+        add.sd <- 1
+        prop.sd <- 0.1
+      })
+      model({
+        ka <- exp(tka + eta.ka)
+        cl <- exp(tcl + eta.cl)
+        v <- exp(tv + eta.v)
+        {CMT[2]}
+        linCmt() ~ prop(prop.sd)  + add(add.sd)
+      })
+    }
     
 .. _tokens File:
 
@@ -265,11 +213,10 @@ The final template file for Example 1 is given below.
 The Tokens file
 ******************
 
-Example 1 tokens file: :download:`json tokens file <../examples/NONMEM/user/Example1/tokens.json>`
+Example 1 tokens file: :download:`json tokens file <../examples/nlmxr/user/closed_form/EX_1_2Cmt_Inits/tokens.json>`
 
 The :ref:`tokens file <tokens_file_target>` provides the :ref:`token key-text pairs<token key-text pair>` that 
-are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format. 
-Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that 
+are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
 each :ref:`token set <token set>` within a :ref:`token group <token group>` must have the same number of :ref:`tokens <token>` 
 and new lines must be coded using the escape syntax ("\\n"), not just a new line in the file (which will be ignored in JSON). Any number of levels of 
 nested tokens (tokens within tokens) is permitted. This can be useful, when one might want to search for covariates 
@@ -280,65 +227,41 @@ The tokens file for Example 1 is given below.
 ::
 
     {
-    
-        "V2~WT": [
-            ["",
+        "Cl_Init": [
+          "0.5",
+          "1.1"
+        ],
+        "Ka_Init": [
+            "0.5",
+            "1.1"
+        ],
+        "CMT": [
+          [
+            "",
             ""
+          ],
+          [
+            [
+               "tq  <- log(2)     # Log intercompartmental clearance",
+               "tvp <- log(40)    # Log peripheral volume"
             ],
-            ["*CWTKG**THETA(V2~WT)",
-                "  (-4,0.8,4) \t; THETA(V2~WT) POWER volume~WT "
+            [
+               "q  <- exp(tq)",
+               "vp <- exp(tvp)"
             ]
-        ],
-        "V2~GENDER": [
-            ["",
-                ""
-            ],
-            ["*EXP(GENDER*THETA(V2~GENDER))",
-                "  (-4,0.1,4) \t; THETA(V2~GENDER) exponential volume~GENDER "
-            ]
-        ],
-        "CL~WT": [
-            ["",
-                ""
-            ],
-            ["*CWTKG**THETA(CL~WT)",
-                "  (-4,.7,4) \t; THETA(CL~WT) POWER clearance~WT "
-            ] 
-        ],
-        "KAETA": [
-            ["",
-            ""
-            ],
-            ["*EXP(ETA(KAETA)) ",
-                "$OMEGA ;; 2nd??OMEGA block \n  0.1\t\t; ETA(KAETA) ETA ON KA"
-            ]
-        ],
-        "ALAG": [
-            ["",
-                "" 
-            ],
-            ["ALAG1 = THETA(ALAG)",
-                "  (0, 0.1,3) \t; THETA(ALAG) ALAG1 "
-            ]
-        ] ,
-        "RESERR": [
-            ["*EXP(EPS(RESERRA))+EPS(RESERRB)",
-                "  0.3 \t; EPS(RESERRA) proportional error\n  0.3 \t; EPS(RESERRB) additive error"
-            ],
-            ["+EPS(RESERRA)",
-                "  3000 \t; EPS(RESERRA) additive error"
-            ]
+          ]
         ]
     }
+
 
 Note again, the **required** parameter identifier as a comment in all initial estimates, e.g., 
 
 ::
 
-  "  (-4,0.8,4) \t; THETA(V2~WT) POWER volume ~WT "
-  "  (-4,0.1,4) \t; THETA(V2~GENDER) POWER volume ~SEX "
-  "  0.1\t\t; ETA(KAETA) ETA ON KA"
-  "  0.3 \t; EPS(RESERRA) proportional error\n  0.3 \t; EPS(RESERRB) additive error"
+      "  (-4,0.8,4) \t; THETA(V2~WT) POWER volume ~WT "
+      "  (-4,0.1,4) \t; THETA(V2~GENDER) POWER volume ~SEX "
+      "  0.1\t\t; ETA(KAETA) ETA ON KA"
+      "  0.3 \t; EPS(RESERRA) proportional error\n  0.3 \t; EPS(RESERRB) additive error"
 
 
 .. _The Options File:
@@ -357,13 +280,11 @@ Note that, to run in the environment used for this example, the directories are 
 
 ::
 
-	
-    "working_dir": "u:/pyDarwin/example1/working",
-    "temp_dir": "u:/pyDarwin/example1/rundir",
-    "output_dir": "u:/pyDarwin/example1/output",
+    "working_dir": "{project_dir}/working",
+    "output_dir": "{project_dir}/output",
+    "temp_dir": "{project_dir}/run",
 
-It is recommended that the user set the directories to something appropriate for their environment. If directories are not set, 
-the default is:
+It is recommended that the user set the directories to something appropriate for their environment. If directories are not set, the default is:
 
 ::
 
@@ -375,31 +296,38 @@ In either case, the folder names are given in the initial and final output to fa
 ::
 
     {
-        {
-    "author": "Certara",
-    "algorithm": "EX",
-    "exhaustive_batch_size": 100,
- 
-    "num_parallel": 4,
-    "crash_value": 99999999,
+        "author": "Mark Sale",
+        "algorithm": "EX",
 
-    "penalty": {
-        "theta": 10,
-        "omega": 10,
-        "sigma": 10,
-        "convergence": 100,
-        "covariance": 100,
-        "correlation": 100,
-        "condition_number": 100,
-        "non_influential_tokens": 0.00001
-    },
+        "engine_adapter": "nlmxr",
+        "random_seed": 11,
+        "num_parallel": 2,
 
-    "remove_run_dir": false,
+        "crash_value": 99999999,
 
-    "nmfe_path": "c:/nm744/util/nmfe74.bat",
-    "model_run_timeout": 1200
+        "penalty": {
+            "theta": 10,
+            "omega": 10,
+            "sigma": 10,
+            "convergence": 100,
+            "covariance": 100,
+            "correlation": 100,
+            "condition_number": 100,
+            "non_influential_tokens": 0.00001
+        },
+
+        "keep_files": ["err1"],
+        "remove_run_dir": false,
+
+        "rscript_path": "C:/Program Files/R/R-4.6.1/bin/Rscript.exe",
+
+        "working_dir": "{project_dir}/working",
+        "output_dir": "{project_dir}/output",
+        "temp_dir": "{project_dir}/run",
+
+        "model_run_timeout": 1200
     }
-    }
+
 
 Penalties
 ====================
@@ -430,28 +358,37 @@ Initialization of the run should generate output similar to this:
 
 ::
 
-    [10:50:33] Options file found at ..\examples\user\Example1\options.json
-    [10:50:33] Preparing project working folder...
-    [10:50:33] Preparing project output folder...
-    [10:50:33] Preparing project temp folder...
-    [10:50:41] Model run priority is below_normal
-    [10:50:41] Using darwin.MemoryModelCache
-    [10:50:41] Project dir: c:\fda\pyDarwin\examples\user\Example1
-    [10:50:41] Data dir: c:\fda\pyDarwin\examples\user\Example1
-    [10:50:41] Project working dir: u:/pyDarwin/example1/working
-    [10:50:41] Project temp dir: u:/pyDarwin/example1/rundir
-    [10:50:41] Project output dir: u:/pyDarwin/example1/output
-    [10:50:41] Writing intermediate output to u:/pyDarwin/example1/output\results.csv
-    [10:50:41] Models will be saved in u:/pyDarwin/example1/working\models.json
-    [10:50:41] Template file found at ..\examples\user\Example1\template.txt
-    [10:50:41] Tokens file found at ..\examples\user\Example1\tokens.json
-    [10:50:41] Search start time = Sun Jul 31 10:50:41 2022
-    [10:50:41] Total of 64 to be run in exhaustive search
-    [10:50:41] NMFE found: c:/nm744/util/nmfe74.bat
-    [10:50:42] Not using Post Run R code
-    [10:50:42] Not using Post Run Python code
-    [10:50:42] Checking files in u:\pyDarwin\example1\rundir\0\01
-    [10:50:42] Data set # 1 was found: c:\fda\pyDarwin\examples\user\Example1/dataExample1.csv
+     [08:14:35] Running pyDarwin2 v0.1.0
+    [08:14:35] Changing directory to C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits
+    [08:14:35] Options file found at options.json
+    [08:14:36] Preparing project working folder...
+    [08:14:36] Preparing project output folder...
+    [08:14:36] Preparing project temp folder...
+    [08:14:36] Model run priority is below_normal
+    [08:14:36] Using darwin.MemoryModelCache
+    [08:14:36] Writing intermediate output to C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/output\results.csv
+    [08:14:36] Models will be saved in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/working\models.json
+    [08:14:36] Template file found at template.txt
+    [08:14:36] Tokens file found at tokens.json
+    [08:14:36] Algorithm: EX
+    [08:14:36] Engine: NLMXR
+    [08:14:36] random_seed: 11
+    [08:14:36] use_effect_limit: False
+    [08:14:36] Project dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits
+    [08:14:36] Data dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits
+    [08:14:36] Project working dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/working
+    [08:14:36] Project temp dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/run
+    [08:14:36] Project output dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/output
+    [08:14:36] Key models dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/working\key_models
+    [08:14:36] Search space size: 8
+    [08:14:36] nlmixr2 is installed
+    [08:14:36] Search start time: Sun Dec 20 08:14:36 2026
+    [08:14:36] Not using Post Run R code
+    [08:14:36] Not using Post Run Python code
+    [08:14:36] Checking files in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits\run\0\2
+    [08:14:36] Data set # 1 was found: C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Inits/data.csv
+    [08:14:53] Iteration =     0, Model     1,           Done,    fitness =    65.692,  message = No important warnings, error = last objective function was not at minim
+    [08:14:53] Iteration =     0, Model     2,           Done,    fitness =    77.563,  message = No important warnings, error = last objective function was not at minim
 
 It is important to notice that the temp directory (temp_dir) is listed and since:
     
@@ -459,20 +396,20 @@ It is important to notice that the temp directory (temp_dir) is listed and since
 
         "remove_temp_dir": false,
 
-is set to false in the options file, all key NONMEM outputs are saved. This temp directory is where you should look for the output after the
-inevitable errors.
-During the search, the current, interim best model files can be found in the working dir, along with the messages (same content as output 
+is set to false in the options file, the nlmixr2 files are saved here, along with an .RData to reproduce the model. During the search, the current, interim best model files can be found in the working dir, along with the messages (same content as output
 to console) and a models.json file that can be used to restart searches that are interrupted. 
 The final outputs will be found in the Project output dir. 
 At the end of the run, the output should look like:
 
 ::
         
-    [11:16:28] Current Best fitness = 4818.765528670225
-    [11:16:28] Final output from best model is in u:/pyDarwin/example1/output\FinalResultFile.lst
-    [11:16:28] Number of unique models to best model = 51
-    [11:16:28] Time to best model = 9.7 minutes
-    [11:16:28] Best overall fitness = 4818.765529, iteration 0, model 47
-    [11:16:28] Elapsed time = 12.8 minutes
+    [08:15:36] Current Best fitness = -25.149600000000007
+    [08:15:36] Final output from best model is in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Inits/output\FinalResultFile.out
+    [08:15:36] Number of considered models: 8
+    [08:15:36] Number of models that were run during the search: 8
+    [08:15:36] Number of unique models to best model: 3
+    [08:15:36] Time to best model: 0.5 minutes
+    [08:15:36] Best overall fitness: -25.149600, iteration 0, model 4
+    [08:15:36] Elapsed time: 1.0 minutes
 
 The final best model files and a list of all runs (results.csv) can be found in the output folder. 

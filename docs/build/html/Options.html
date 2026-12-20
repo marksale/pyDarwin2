@@ -19,7 +19,9 @@
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" /> 
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="API Reference" href="API.html" />
+    <link rel="prev" title="Usage" href="Usage.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,23 +43,41 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="Introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
-<ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Options List</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#description">Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#aliases">Aliases</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#common-aliases">Common aliases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#grid-job-aliases">Grid job aliases</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#job-submit-aliases">Job submit aliases</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#job-delete-poll-aliases">Job delete/poll aliases</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
-<ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#environment-variables">Environment variables</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pydarwin-home">PYDARWIN_HOME</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydarwin-options">PYDARWIN_OPTIONS</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#settings-override">Settings override</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a></li>
 </ul>
 
         </div>
@@ -129,7 +149,7 @@ applicable given algorithm selection and execution environment e.g., GA and grid
         <a class="reference internal" href="#break-on-no-change-options-desc"><span class="std std-ref">&quot;break_on_no_change&quot;</span></a>: 5
     },
 
-    <a class="reference internal" href="#search-omega-blocks-options-desc"><span class="std std-ref">&quot;search_omega_blocks&quot;</span></a>: false,
+    <span class="xref std std-ref">&quot;search_omega_blocks&quot;</span>: false,
     <a class="reference internal" href="#search-omega-bands-options-desc"><span class="std std-ref">&quot;search_omega_bands&quot;</span></a>: false,
     <a class="reference internal" href="#max-omega-band-width-options-desc"><span class="std std-ref">&quot;max_omega_band_width&quot;</span></a>: 0,
     <a class="reference internal" href="#search-omega-sub-matrix-options-desc"><span class="std std-ref">&quot;search_omega_sub_matrix&quot;</span></a>: false,
@@ -208,8 +228,7 @@ applicable given algorithm selection and execution environment e.g., GA and grid
     <a class="reference internal" href="#skip-running-options-desc"><span class="std std-ref">&quot;skip_running&quot;</span></a>: false,
 
     <a class="reference internal" href="#rscript-path-options-desc"><span class="std std-ref">&quot;rscript_path&quot;</span></a>: &quot;C:/Program Files/R/R-4.3.1/bin/Rscript.exe&quot;,
-    <a class="reference internal" href="#nlme-dir-options-desc"><span class="std std-ref">&quot;nlme_dir&quot;</span></a>: &quot;C:/Program Files/Certara/NLME_Engine&quot;,
-    <a class="reference internal" href="#gcc-dir-options-desc"><span class="std std-ref">&quot;gcc_dir&quot;</span></a>: &quot;C:/Program Files/Certara/mingw64&quot;,
+    <span class="xref std std-ref">&quot;gcc_dir&quot;</span>: &quot;C:/Program Files/Certara/mingw64&quot;,
 
     <a class="reference internal" href="#working-dir-options-desc"><span class="std std-ref">&quot;working_dir&quot;</span></a>: &quot;~/darwin/Ex1&quot;,
     <a class="reference internal" href="#data-dir-options-desc"><span class="std std-ref">&quot;data_dir&quot;</span></a>: &quot;{project_dir}/data&quot;,
@@ -465,13 +484,6 @@ similar to other models in the current generation.</div>
 </li>
 </ul>
 </div></blockquote>
-<ul id="search-omega-blocks-options-desc">
-<li><div class="line-block">
-<div class="line"><span class="opt-name">search_omega_blocks</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega blocks. (Similar to <code class="docutils literal notranslate"><span class="pre">search_omega_bands</span></code>, but for NLME)</div>
-<div class="line"><em>Default</em>: false</div>
-</div>
-</li>
-</ul>
 <ul id="search-omega-bands-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">search_omega_bands</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega bands.</div>
@@ -969,14 +981,14 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <ul id="engine-adapter-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">engine_adapter</span> – <em>string</em>: ModelEngineAdapter subclass to be used.</div>
-<div class="line">Currently <code class="docutils literal notranslate"><span class="pre">nonmem</span></code> and <code class="docutils literal notranslate"><span class="pre">nlme</span></code> are available.</div>
+<div class="line">Currently <code class="docutils literal notranslate"><span class="pre">nonmem</span></code> and <code class="docutils literal notranslate"><span class="pre">nlmxr</span></code> are available.</div>
 <div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">nonmem</span></code></div>
 </div>
 </li>
 </ul>
 <ul id="skip-running-options-desc">
 <li><div class="line-block">
-<div class="line"><span class="opt-name">skip_running</span> – <em>boolean</em>: If set, no actual NM/NLME runs will be performed, pyDarwin will create a control file and proceed to postprocessing. OFV in this case will be a sum of R and Python postprocessing penalties.</div>
+<div class="line"><span class="opt-name">skip_running</span> – <em>boolean</em>: If set, no actual NM/nlmixr runs will be performed, pyDarwin will create a control file and proceed to postprocessing. OFV in this case will be a sum of R and Python postprocessing penalties.</div>
 <div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
 </div>
 </li>
@@ -984,21 +996,7 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <ul id="rscript-path-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">rscript_path</span> <sup>required</sup> – <em>string</em>: Absolute path to Rscript.exe.</div>
-<div class="line">Required if either of <a href="#id17"><span class="problematic" id="id18">:mono_ref:`use_r &lt;use_r_options_desc&gt;`</span></a> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
-</div>
-</li>
-</ul>
-<ul id="nlme-dir-options-desc">
-<li><div class="line-block">
-<div class="line"><span class="opt-name">nlme_dir</span> <sup>required</sup> – <em>string</em>: Absolute path to NLME Engine installation.</div>
-<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
-</div>
-</li>
-</ul>
-<ul id="gcc-dir-options-desc">
-<li><div class="line-block">
-<div class="line"><span class="opt-name">gcc_dir</span> <sup>required</sup> – <em>string</em>: Absolute path to GCC root directory.</div>
-<div class="line">Required if <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlme</span></code>.</div>
+<div class="line">Required if either of <a href="#id17"><span class="problematic" id="id18">:mono_ref:`use_r &lt;use_r_options_desc&gt;`</span></a> is set to <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">engine_adapter</span></code> is set to <code class="docutils literal notranslate"><span class="pre">nlmxr</span></code>.</div>
 </div>
 </li>
 </ul>
@@ -1367,7 +1365,10 @@ Overriding can be switched off by <a href="#id196"><span class="problematic" id=
 
            </div>
           </div>
-          <footer>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="Usage.html" class="btn btn-neutral float-left" title="Usage" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="API.html" class="btn btn-neutral float-right" title="API Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
 
   <hr/>
 

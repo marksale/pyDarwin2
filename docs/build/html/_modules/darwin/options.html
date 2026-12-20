@@ -39,23 +39,23 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../Introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../Installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Releases.html">Releases</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
-<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../Troubleshooting.html">Troubleshooting</a></li>
 </ul>
 
         </div>
@@ -353,7 +353,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">model_run_priority</span> <span class="o">=</span> <span class="n">_get_priority_class</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model_run_timeout</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'model_run_timeout'</span><span class="p">,</span> <span class="mi">1200</span><span class="p">))</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_adapter</span> <span class="o">==</span> <span class="s1">'nlme'</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_adapter</span> <span class="o">==</span> <span class="s1">'nlmxr'</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_adapter</span> <span class="o">==</span> <span class="s1">'nlmxr'</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">rscript_path</span> <span class="o">=</span> <span class="n">_get_mandatory_option</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span> <span class="s1">'rscript_path'</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">rscript_path</span> <span class="o">=</span> <span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'rscript_path'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>

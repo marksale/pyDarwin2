@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariates &mdash; pyDarwin2 Documentation</title>
+  <title>nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariate &mdash; pyDarwin2 Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
@@ -73,7 +73,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariates</li>
+      <li class="breadcrumb-item active">nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariate</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/nlmixr_EX_1_2Cmt_covs.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -83,8 +83,8 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="nlmixr-example-exhaustive-search-1-and-2-compartments-and-1-covariates">
-<span id="nlmixr-ex-1-2cmt-covs1"></span><h1>nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariates<a class="headerlink" href="#nlmixr-example-exhaustive-search-1-and-2-compartments-and-1-covariates" title="Link to this heading"></a></h1>
+  <section id="nlmixr-example-exhaustive-search-1-and-2-compartments-and-1-covariate">
+<span id="nlmixr-ex-1-2cmt-covs1"></span><h1>nlmixr Example : Exhaustive Search 1 and 2 compartments and 1 covariate<a class="headerlink" href="#nlmixr-example-exhaustive-search-1-and-2-compartments-and-1-covariate" title="Link to this heading"></a></h1>
 <p>This search is quite simple, the search space consists of 3 dimensions, 2 for covariate effects (V~WT and Cl~WT), and one for adding a peripheral comptment). Each token set has 2 options. Thus, the total number of candidate models is 2^3 = 8 models. As the search space is very small, we’ll perform an exhaustive search. See <a class="reference internal" href="Algorithms.html#the-algorithms"><span class="std std-ref">details</span></a> on algorithm selection.</p>
 <p>The next step for machine learning model selection is to get a simple model running. In this case, it will be runin RStudio, a simple 1 compartment, no covariates. The control file for this simple model is given below:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">library</span><span class="p">(</span><span class="n">nlmixr2</span><span class="p">)</span>

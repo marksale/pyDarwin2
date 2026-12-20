@@ -280,7 +280,7 @@ This also requires 2 bits, one for the ADVAN token group, one for the K23~WT tok
 groups. While more than one level of nested tokens is permitted, the logic of constructing them quickly becomes very complicated.   
 
 
-The full example is given in :ref:`example 4<startpk4>`.
+The full example is given in :ref:`NONMEM example 4<NONMEMExample4>`.
 
 .. _nmfe_path:
 

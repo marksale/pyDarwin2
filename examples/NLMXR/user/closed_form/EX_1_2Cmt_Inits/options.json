@@ -2,30 +2,9 @@
     "author": "Mark Sale",
     "algorithm": "EX",
 
-    "GA": {
-        "crossover_rate": 0.95,
-        "elitist_num": 4,
-        "mutation_rate": 0.95,
-        "attribute_mutation_probability": 0.1,
-        "mutate": "flipBit",
-        "niche_penalty": 20,
-        "selection": "tournament",
-        "selection_size": 2,
-        "sharing_alpha": 0.1,
-        "crossover_operator": "cxOnePoint"
-    },
-
     "engine_adapter": "nlmxr",
-    "random_seed": 11,
-    "population_size": 80,
-    "num_parallel": 1,
-    "num_generations": 7,
-
-    "downhill_period": 5,
-    "num_niches": 2,
-    "niche_radius": 2,
-    "local_2_bit_search": true,
-    "final_downhill_search": true,
+    "random_seed": 11, 
+    "num_parallel": 2, 
 
     "crash_value": 99999999,
 

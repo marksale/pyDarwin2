@@ -1,6 +1,6 @@
 :orphan:
 
-.. _sNONMEMExample4:
+.. _NONMEMExample4:
 
 ###########################################################
 NONMEM Example 4: PK Model, DMAG by GA with post-run R code

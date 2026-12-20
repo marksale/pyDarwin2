@@ -131,7 +131,6 @@ applicable given algorithm selection and execution environment e.g., GA and grid
         :ref:`"skip_running" <skip_running_options_desc>`: false,
 
         :ref:`"rscript_path" <rscript_path_options_desc>`: "C:/Program Files/R/R-4.3.1/bin/Rscript.exe",
-        :ref:`"nlme_dir" <nlme_dir_options_desc>`: "C:/Program Files/Certara/NLME_Engine",
         :ref:`"gcc_dir" <gcc_dir_options_desc>`: "C:/Program Files/Certara/mingw64",
 
         :ref:`"working_dir" <working_dir_options_desc>`: "~/darwin/Ex1",
@@ -306,11 +305,6 @@ Here is the list of all available options. Note that many of the options have de
 
     * | :opt_name:`break_on_no_change` -- *positive int*: Number of iterations used to determine whether the optimization has converged.
       | *Default*: 5
-
-.. _search_omega_blocks_options_desc:
-
-* | :opt_name:`search_omega_blocks` -- *boolean*: Set to ``true`` to search omega blocks. (Similar to ``search_omega_bands``, but for NLME)
-  | *Default*: false
 
 .. _search_omega_bands_options_desc:
 
@@ -666,28 +660,18 @@ Here is the list of all available options. Note that many of the options have de
 .. _engine_adapter_options_desc:
 
 * | :opt_name:`engine_adapter` -- *string*: ModelEngineAdapter subclass to be used.
-  | Currently ``nonmem`` and ``nlme`` are available.
+  | Currently ``nonmem`` and ``nlmxr`` are available.
   | *Default*: ``nonmem``
 
 .. _skip_running_options_desc:
 
-* | :opt_name:`skip_running` -- *boolean*: If set, no actual NM/NLME runs will be performed, pyDarwin will create a control file and proceed to postprocessing. OFV in this case will be a sum of R and Python postprocessing penalties.
+* | :opt_name:`skip_running` -- *boolean*: If set, no actual NM/nlmixr runs will be performed, pyDarwin will create a control file and proceed to postprocessing. OFV in this case will be a sum of R and Python postprocessing penalties.
   | *Default*: ``false``
 
 .. _rscript_path_options_desc:
 
 * | :opt_name:`rscript_path` :sup:`required` -- *string*: Absolute path to Rscript.exe.
-  | Required if either of :mono_ref:`use_r <use_r_options_desc>` is set to ``true`` or ``engine_adapter`` is set to ``nlme``.
-
-.. _nlme_dir_options_desc:
-
-* | :opt_name:`nlme_dir` :sup:`required` -- *string*: Absolute path to NLME Engine installation.
-  | Required if ``engine_adapter`` is set to ``nlme``.
-
-.. _gcc_dir_options_desc:
-
-* | :opt_name:`gcc_dir` :sup:`required` -- *string*: Absolute path to GCC root directory.
-  | Required if ``engine_adapter`` is set to ``nlme``.
+  | Required if either of :mono_ref:`use_r <use_r_options_desc>` is set to ``true`` or ``engine_adapter`` is set to ``nlmxr``.
 
 .. _working_dir_options_desc:
 

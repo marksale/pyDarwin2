@@ -1,12 +1,12 @@
 library(nlmixr2) 
-dataFile  <- "c:/pydarwin/examples/nlmxr/user/1_2CMT_Inits/data.csv"
+dataFile  <- "{data_dir}/data.csv"
 estOptions <- "focei"
 
 model <- function() {
   ini({
     ## You may label each parameter with a comment
-    tka <- 0.45 # Log Ka
-    tcl <- log(c(0, 2.7, 100)) # Log Cl
+    tka <- log({Ka_Init[1]}) # Log Ka
+    tcl <- log({Cl_Init[1]}) # Log Cl
     {CMT[1]}
     ## This works with interactive models
     ## You may also label the preceding line with label("label text")
