@@ -45,7 +45,6 @@
 <li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Examples.html#id2">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
 </ul>
@@ -54,7 +53,6 @@
 <li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Examples.html#id2">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
@@ -133,15 +131,14 @@ peripheral compartment and for initial estimates for Ka and Cl.  Each token grou
 relationship between weight and a volume of distribution. Each token group includes
 2 or more <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token sets</span></a>, one for each option in the dimension.</p>
 <p>These dimensions and the associated <a class="reference internal" href="Glossary.html#token-stem"><span class="std std-ref">token stem</span></a> are:</p>
-<ol class="arabic simple">
-<li><p>Initial Estimate for Ka</p></li>
-<li><p>Initial Estimate for Cl</p></li>
-<li><p>Presence/absense of a peripheral compartment</p></li>
-</ol>
-<p>These are specified as the tokens seen in the template file:</p>
+<p>1. Initial Estimate for Ka
+1. Initial Estimate for Ka
+2. Initial Estimate for Cl
+3. Presence/absence of a peripheral compartment
+These are specified as the tokens seen in the template file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">Ka_Init</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
 <span class="p">{</span><span class="n">Cl_Init</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
-<span class="ow">and</span>
+   <span class="ow">and</span>
 <span class="p">{</span><span class="n">CMT</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
 </pre></div>
 </div>
@@ -251,7 +248,8 @@ The final template file for Example 1 is given below.</p>
 <p>The <span class="xref std std-ref">tokens file</span> provides the <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a> that
 are substituted into the template file. This file uses a <a class="reference external" href="https://www.json.org/json-en.html">JSON</a> file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
 each <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token set</span></a> within a <a class="reference internal" href="Glossary.html#token-group"><span class="std std-ref">token group</span></a> must have the same number of <a class="reference internal" href="Glossary.html#token"><span class="std std-ref">tokens</span></a>
-and new lines must be coded using the escape syntax (”\n”), not just a new line in the file (which will be ignored in JSON). Any number of levels of
+and new lines can be coded using the escape syntax (”\n”), not just a new line in the file (which will be ignored in JSON). An alternative to including “\n” for
+a new line is to use a multiline value, Any number of levels of
 nested tokens (tokens within tokens) is permitted. This can be useful, when one might want to search for covariates
 on a search parameter, as in searching for an effect of FED vs FASTED state on ALAG1, when ALAG1 is also searched (see
 <a class="reference internal" href="NONMEM%20Example2.html#example2-nested-tokens"><span class="std std-ref">PK example 2</span></a>). Additional levels of nested tokens are permitted, but the logic of correctly coding them can become quickly daunting.
@@ -287,9 +285,9 @@ The tokens file for Example 1 is given below.</p>
 </section>
 <section id="the-options-file">
 <span id="id1"></span><h2>The Options file<a class="headerlink" href="#the-options-file" title="Link to this heading"></a></h2>
-<p>Example 1 <a class="reference internal" href="Glossary.html#options-file"><span class="std std-ref">Options file</span></a>  <code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">options</span> <span class="pre">file</span></code>
-The options file will likely need to be edited, as the path to nmfe??.bat (Windows) or nmfe?? (Linux) must be provided</p>
-<p>The user should provide an appropriate path for <a class="reference internal" href="Options.html#nmfe-path-options-desc"><span class="std std-ref">“nmfe_path”</span></a>. NONMEM version 7.4 and 7.5 are supported.</p>
+<p>Example 1 <a class="reference internal" href="Glossary.html#options-file"><span class="std std-ref">Options file</span></a>  <a class="reference download external" download="" href="https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/options.json"><code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">options</span> <span class="pre">file`</span></code></a>
+The options file will likely need to be edited, as the path to <a class="reference internal" href="Options.html#rscript-path-options-desc"><span class="std std-ref">“rscript.exe”</span></a> must
+be provided for the local system.</p>
 <p>Note that, to run in the environment used for this example, the directories are set to:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"working_dir"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/working"</span><span class="p">,</span>
 <span class="s2">"output_dir"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/output"</span><span class="p">,</span>

@@ -65,16 +65,16 @@ relationship between weight and a volume of distribution. Each token group inclu
 These dimensions and the associated :ref:`token stem<token stem>` are:
 
 1. Initial Estimate for Ka
+1. Initial Estimate for Ka
 2. Initial Estimate for Cl
-3. Presence/absense of a peripheral compartment
-
+3. Presence/absence of a peripheral compartment
 These are specified as the tokens seen in the template file:
 
 ::
 
      {Ka_Init[1]}
      {Cl_Init[1]}
-     and
+        and
      {CMT[1]}
     
 
@@ -205,8 +205,7 @@ The final template file for Example 1 is given below.
 
 Example 1 nlmixr: :download:`template file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
 
-
-Example 1 nlmixr: :download:`template file <../examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
+ 
 
 
 .. _tokens File:
@@ -220,7 +219,8 @@ Example 1 tokens file: :download:`json tokens file <../examples/nlmxr/user/close
 The :ref:`tokens file <tokens_file_target>` provides the :ref:`token key-text pairs<token key-text pair>` that 
 are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
 each :ref:`token set <token set>` within a :ref:`token group <token group>` must have the same number of :ref:`tokens <token>` 
-and new lines must be coded using the escape syntax ("\\n"), not just a new line in the file (which will be ignored in JSON). Any number of levels of 
+and new lines can be coded using the escape syntax ("\\n"), not just a new line in the file (which will be ignored in JSON). An alternative to including "\\n" for
+a new line is to use a multiline value, Any number of levels of
 nested tokens (tokens within tokens) is permitted. This can be useful, when one might want to search for covariates 
 on a search parameter, as in searching for an effect of FED vs FASTED state on ALAG1, when ALAG1 is also searched (see
 :ref:`PK example 2 <Example2_nested_tokens>`). Additional levels of nested tokens are permitted, but the logic of correctly coding them can become quickly daunting. 
@@ -263,10 +263,9 @@ The tokens file for Example 1 is given below.
 The Options file
 *****************
 
-Example 1 :ref:`Options file <options file>`  :download:`json options file <../examples/NONMEM/user/Example1/options.json>`
-The options file will likely need to be edited, as the path to nmfe??.bat (Windows) or nmfe?? (Linux) must be provided
-
-The user should provide an appropriate path for :ref:`"nmfe_path"<nmfe_path_options_desc>`. NONMEM version 7.4 and 7.5 are supported. 
+Example 1 :ref:`Options file <options file>`  :download:`json options file`<https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/options.json>`
+The options file will likely need to be edited, as the path to :ref:`"rscript.exe" <rscript_path_options_desc>` must
+be provided for the local system.
 
 
 Note that, to run in the environment used for this example, the directories are set to:
