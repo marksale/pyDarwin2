@@ -204,6 +204,8 @@ The final template file for Example 1 is given below.
 
 
 Example 1 nlmixr: :example:`template file <NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
+:example:`Hello World! <NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
+
 
 .. _tokens File:
 
