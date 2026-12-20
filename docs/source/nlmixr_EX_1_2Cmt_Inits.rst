@@ -129,7 +129,7 @@ and for a peripheral compartment:
         "vp <- exp(tvp)"
     ]
 
-note that values for the key-value pairs can be multiple lines simply by including the square braces and including each
+Note that values for the key-value pairs can be multiple lines simply by including the square braces and including each
 line in double quotes, separated by a comma. Related, you can include tabs as "\\t" or new lines as "\\n".
 
 Token sets for each feature to be searched will be defined as these :ref:`token key-text pairs<token key-text pair>` (analogous to key-value pairs 
@@ -200,7 +200,11 @@ The final template file for Example 1 is given below.
         linCmt() ~ prop(prop.sd)  + add(add.sd)
       })
     }
-    
+
+
+
+Example 1 nlmixr template file: :download:`text <./NLMXR/user/closed_form/EX_1_2Cmt_Inits/template.txt>`
+
 .. _tokens File:
 
 ******************
@@ -410,7 +414,7 @@ Execute Search
 Usage details for starting a search in ``pyDarwin`` can be found :ref:`here<Execution>`.
 
 See :ref:`"Examples"<examples_target>` for additional details about accessing example files.
-The executable and be identified in the Task Manager as rscript.exe with the argument "NLMXR_Gen_Model.R", e.g.,
+The executable can be identified in the Task Manager as rscript.exe with the argument "NLMXR_Gen_Model.R", e.g.,
 for generation 1, model 1 in windows:
 
 
