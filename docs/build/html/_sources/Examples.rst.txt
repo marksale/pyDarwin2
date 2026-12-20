@@ -22,6 +22,10 @@ organized into folders with all required files available for execution.
    Example9
    Example10
 
+* :ref:`nlmixr Example 1: Peripheral compartment and Initial Estimates <nlmixr_ex_1_2Cmt_Inits>`
+
+* :ref:`nlmixr Example 2: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
+
 * :ref:`NONMEM Example 1: PK Model, Trivial Exhaustive Search <NONMEMExample1>`
 
 * :ref:`NONMEM Example 2: PK Model 2, Simulation model by GP with Python code <NONMEMExample2>`
@@ -42,13 +46,64 @@ organized into folders with all required files available for execution.
 
 * :ref:`NONMEM Example 10: MOGA3 <startmoga10>`
 
+
+
+.. _examples_target:
+.. _startExamples:
+
+################################################################
+Examples
+################################################################
+
+The following examples are provided in |ReleaseVersion| to help you get started.
+`Examples <https://github.com/certara/pyDarwin/tree/master/examples/user>`_ are
+organized into folders with all required files available for execution.
+
+.. toctree::
+   :hidden:
+
+   NONMEMExample1
+   NONMEM Example2
+   NONMEMExample3
+   NONMEMExample4
+   NONMEMExample5
+   NONMEMExample6
+   Example7
+   Example8
+   Example9
+   Example10
+
 * :ref:`nlmixr Example 1: Peripheral compartment and Initial Estimates <nlmixr_ex_1_2Cmt_Inits>`
 
 * :ref:`nlmixr Example 2: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
 
+* :ref:`NONMEM Example 1: PK Model, Trivial Exhaustive Search <NONMEMExample1>`
+
+* :ref:`NONMEM Example 2: PK Model 2, Simulation model by GP with Python code <NONMEMExample2>`
+
+* :ref:`NONMEM Example 3: PK Model, ODE model <NONMEMExample3>`
+
+* :ref:`NONMEM Example 4: PK Model, DMAG by GA with post-run R code <NONMEMExample4>`
+
+* :ref:`NONMEM Example 5: PK Model, DMAG by GP <NONMEMExample5>`
+
+* :ref:`NONMEM Example 6: PK Model, DMAG by RF with post-run Python code <NONMEMExample6>`
+
+* :ref:`NONMEM Example 7: PK Model, Exhaustive Omega Search <startpk7>`
+
+* :ref:`NONMEM Example 8: Emax Model, PSO <startpd8>`
+
+* :ref:`NONMEM Example 9: MOGA <startmoga9>`
+
+* :ref:`NONMEM Example 10: MOGA3 <startmoga10>`
+
+
+
 .. _examples_target:
 
-To get started, download and unzip the `Examples <https://github.com/certara/pyDarwin/tree/master/examples/user>`_
+To get started with nlmixr2, download and unzip the `Examples <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user>`_ 
+
+To get started with NONMEM, download and unzip the `Examples <https://github.com/certara/pyDarwin/tree/master/examples/user>`_
 folders from the following `link <https://certara-training.s3.amazonaws.com/Certara+Darwin+Project/pyDarwin_1_1_Examples.zip>`_.
 
 After setting up your :ref:`Python virtual environment <install_python_venv>` and :ref:`installing pyDarwin <install_pyDarwin>`,

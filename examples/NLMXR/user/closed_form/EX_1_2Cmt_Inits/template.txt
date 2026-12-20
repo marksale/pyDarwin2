@@ -6,8 +6,7 @@ model <- function() {
   ini({
     ## You may label each parameter with a comment
     tka <- log({Ka_Init[1]}) # Log Ka
-    tcl <- log({Cl_Init[1]}) # Log Cl
-    ## This works with interactive models
+    tcl <- log({Cl_Init[1]}) # Log Cl 
     ## You may also label the preceding line with label("label text")
     tv <- 3.45; label("log V")
 	{CMT[1]}

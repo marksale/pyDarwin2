@@ -10,7 +10,7 @@ This first NONMEM model is quite simple, the search space consists of 6 dimensio
 
 As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset 
 and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we have a "correct" dataset and a list of 
-hypotheses to be tested. The dataset for this example is ``dataExample1.csv``. See :ref:`"Examples" <examples_target>` for more details.
+hypotheses to be tested. The dataset for this example is ``dataExample1.csv``.
 
 The next step for machine learning model selection is to get a simple model running. The control file for this simple model is given below:
 

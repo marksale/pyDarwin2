@@ -2,9 +2,9 @@
 
 .. _nlmixr_ex_1_2Cmt_Inits:
 
-######################################################################
-nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
-######################################################################
+########################################################################################
+nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
+########################################################################################
 
 This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
@@ -56,7 +56,9 @@ path or starting with :ref:`{data_dir}<Data Directory>`).
 The Template file
 ********************
 
-The initial simple model can then be edited by adding tokens. This first example will include only a search for a peripheral compartment and for initial estimates for V and Cl.  Each token group is identified by a :ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the
+The initial simple model can then be edited by adding tokens. This first example will include only a search for a
+peripheral compartment and for initial estimates for Ka and Cl.  Each token group is identified by a
+:ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the
 relationship between weight and a volume of distribution. Each token group includes 
 2 or more :ref:`token sets <token set>`, one for each option in the dimension.
 
@@ -64,111 +66,104 @@ These dimensions and the associated :ref:`token stem<token stem>` are:
 
 1. Initial Estimate for Ka
 2. Initial Estimate for Cl
-3. Presence/absense of a periheral compartment
+3. Presence/absense of a peripheral compartment
 
-Initial effects
-====================
-
+These are specified as the tokens seen in the template file:
 
 ::
 
-     {V2~WT[1]}
+     {Ka_Init[1]}
+     {Cl_Init[1]}
      and
-     {V2~WT[2]} 
+     {CMT[1]}
     
 
-Note the curly braces, these are required for tokens in the template file. The record in the $PK will have the token appended to it, resulting in this text:
-
-::
-
-    TVV2=THETA(2){V2~WT[1]}
+Note the curly braces, these are required for tokens in the template file.
     
-Two options for the text to be substituted for {V2~WT[1]} will 
-be defined:
+Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:
 
-1. ""
-2. "\*CWTKG**THETA(V2~WT)"
-
-The first will have no text in that record, resulting in:
 
 ::
 
-    TVV2=THETA(2)
+    "Ka_Init": [
+		"0.5",
+		"1.1"
+    ]
 
 
-and the 2nd text being substituted will result in:
 
-::
-
-    TVV2=THETA(2)*CWTKG**THETA(V2~WT)
-
-
-The 2nd token for the initial estimate for THETA(V2~WT) will be similar. The token text options will be:
-
-1. ""
-2. "  (-4,0.8,4) \\t; THETA(V2~WT) POWER volume ~WT "
+The first setting the initial estimate to 0.5,and the 2nd to 1.1. (Note that, as you are taking the log of the value,
+a value of 1.0 will result in an initial estimate of 0, which is not permitted). This will results in these two options
+in the search space:
 
 ::
 
-    $THETA  ;; must be one THETA per line.
-    (0.001,100) ; THETA(1) CL UNITS =  L/HR
-    (0.001,500) ; THETA(2) V  UNITS = L
-    (0.001,2)   ; THETA(3) KA UNITS = 1/HR
+    tka <- log(0.5) # Log Ka
+        or
+    tka <- log(1.1) # Log Ka
 
-    {V2~WT[2]}    
 
-Note the use of the escape syntax, "\\t" for a tab. Newlines will be coded similarly as "\\n" (actual CRLFs are not permitted in JSON, and \\n must be used). 
-NONMEM comments (text after ";") are permitted. However, the user must be aware of the impact that comments in token text may have on any code that follows. This $THETA block has 3 fixed THETA initial estimates - THETA(1), 
-THETA(2), and THETA(3). These will appear in all control files in the search. These fixed initial estimates are then followed by searched initial estimates. Searched 
-initial estimates may or may not appear, depending on the model specification (:ref:`phenotype<phenotype>`). Searched initial estimates must be placed after all 
-fixed initial estimates. Each initial estimate must be on a separate line and must be surrounded by parentheses. The standard combinations of (lower, initial, upper) 
-are all supported. 
+This will then define one dimension of the search space, with two possible values.
+Note that two text substitutions are needed to specify a peripheral compartment, one in the ini function for the
+initial estimates, with the token {CMT[1]} and on in the model function ({CMT[2]}) to define the parameters. The
+corresponding values in the tokens.json file are:
+for no peripheral compartment:
+
+::
+
+    ""
+    and
+    ""
+
+and for a peripheral compartment:
+
+::
+
+    [
+        "tq  <- log(2)     # Log intercompartmental clearance",
+        "tvp <- log(40)    # Log peripheral volume"
+    ]
+    and
+    [
+        "q  <- exp(tq)",
+        "vp <- exp(tvp)"
+    ]
+
+note that values for the key-value pairs can be multiple lines simply by including the square braces and including each
+line in double quotes, separated by a comma. Related, you can include tabs as "\\t" or new lines as "\\n".
 
 Token sets for each feature to be searched will be defined as these :ref:`token key-text pairs<token key-text pair>` (analogous to key-value pairs 
 in JSON, but only text values are permitted).
 
-Each of these dimensions has two options. Therefore, the total number of candidate models 
-in the search space is the number of permutations: 2^6 = 64. 
+Each of the 3 dimensions in this search has two options. Therefore, the total number of candidate models
+in the search space is the number of permutations: 2^3 = 8.
 
-In the :download:`template text <../examples/NONMEM/user/Example1/template.txt>`, note the
-special text in curly brace ({}). These are :ref:`tokens<token>`. Tokens come in sets, as typically 
-multiple text substitutions must be made to result in a syntactically correct NMTRAN control file. For 
-example, if ALAG1 is to be used in the $PK block, a corresponding initial estimate for 
-this parameter must be provided in the $THETA block. These tokens (collectively called a token set) 
-are then replaced by the corresponding text value in the :ref:`token key-text pair <token key-text pair>`. 
-
-
-**Note !!!**
-In order to parse the text in the initial estimates blocks (THETA, OMEGA, and SIGMA), the user MUST include token stem text as a comment (i.e., after ";"). There is 
-no other way to identify which initial estimates are to be associated with which THETA. 
-For example, if a token stem has two THETAs and the text in the $PK block is:
-
-Effect = THETA(EMAX) * CONC/(THETA(EC50) + CONC)
-
-The resulting $THETA block for this initial feature will be:
-
-::
-
-     "  (0,100) \t; THETA(EMAX) "
-     "  (0,1000) \t; THETA(EC50) "
-
-Where \\t is a tab. Without this THETA(EMAX) and THETA(EC50) as a comment, there wouldn't be any way to identify which initial estimate is to be associated with which 
-THETA. Note that NONMEM assigns THETAs by sequence of appearance in $THETA. Given that the actual indices for THETA cannot be determined until the control file 
-is created, this approach would lead to ambiguity. Each initial estimate must be on a new line and include the THETA (or ETA or EPS) + parameter identifier.
-
-Other covariate effects are coded similarly. 
 
 
 Data file path
 ====================
-Typically, the NMTRAN data file will be in the :ref:`working directory<working directory>`. As the models are run in a directory two levels down 
-(home directory/generation/model). The path to the dataset can be given as:
+Typically, the data file will be in the :ref:`working directory<working directory>`. As the models are run in a directory
+two levels down (home directory/generation/model). By convention, for the nlmixr2 implementation, the data set **MUST** be
+defined with the name dataFile, e.g.,
 
 ::
 
-    $DATA {data_dir}/data.csv
+    dataFile  <- "{data_dir}/data.csv"
 
-Alternatively (and possibly preferred), the full path can be given.
+Alternatively (and possibly preferred), the full path can be given, e.g.,
+
+::
+
+    dataFile  <- "c:/myProject/data/data.csv"
+
+Estimation options
+====================
+
+The estimation options, similar to the data file name, **MUST** be provided be called estOptions, e.g.,
+
+::
+
+    estOptions <- "focei"
 
 
 Final template file
@@ -188,7 +183,6 @@ The final template file for Example 1 is given below.
         tka <- log({Ka_Init[1]}) # Log Ka
         tcl <- log({Cl_Init[1]}) # Log Cl
         {CMT[1]}
-        ## This works with interactive models
         ## You may also label the preceding line with label("label text")
         tv <- 3.45; label("log V")
         ## the label("Label name") works with all models
@@ -253,15 +247,6 @@ The tokens file for Example 1 is given below.
         ]
     }
 
-
-Note again, the **required** parameter identifier as a comment in all initial estimates, e.g., 
-
-::
-
-      "  (-4,0.8,4) \t; THETA(V2~WT) POWER volume ~WT "
-      "  (-4,0.1,4) \t; THETA(V2~GENDER) POWER volume ~SEX "
-      "  0.1\t\t; ETA(KAETA) ETA ON KA"
-      "  0.3 \t; EPS(RESERRA) proportional error\n  0.3 \t; EPS(RESERRB) additive error"
 
 
 .. _The Options File:
@@ -332,19 +317,91 @@ In either case, the folder names are given in the initial and final output to fa
 Penalties
 ====================
 
-The base value for the "fitness" (for GA) or "reward/cost" for other algorithms is the -2LL value from the NONMEM output. Typically, penalties for increased complexity are added to this. If one 
-parameter is added, and the models are nested, a value of 3.84 points per parameter corresponds to p< 0.05. We'll use 10 points for each estimated parameter. Generally, a model that converges 
-and has a successful covariance step is viewed as "better" than a model that doesn't. Therefore, to capture this, we'll add 100 points for failing to converge, failing a covariance step, 
-and failing the correlation test. Note that if the covariance step is not requested, the failed covariance penalty is added, as is the failed correlation test and the failed condition number test. 
-Similarly, if the PRINT=E option is not included in the $COV record, the eigenvalues will not be printed and this will be regarded as a failed condition number test. 
-The non_influential_tokens penalty is added if any tokens selected for this model do not influence the final control file, as may be the case for nested tokens. This number should be small, as 
-it is only intended to break ties between otherwise identical models.
+The base value for the "fitness" (for GA) or "reward/cost" for other algorithms is the -2LL value from the nlmixr2 output.
+Typically, penalties for increased complexity are added to this. If one parameter is added, and the models are nested,
+a value of 3.84 points per parameter corresponds to p< 0.05. We'll use 10 points for each estimated parameter. Generally,
+a model that converges and has a successful covariance step is viewed as "better" than a model that doesn't. Therefore,
+to capture this, we'll add 100 points for failing to converge, failing a covariance step, and failing the correlation test.
+The non_influential_tokens penalty is added if any tokens selected for this model do not influence the final control file,
+as may be the case for nested tokens. This number should be small, as it is only intended to break ties between otherwise identical models.
 
 The data file
 ====================
 
-Example 1 data file: :download:`dataExample1.csv <../examples/NONMEM/user/Example1/dataExample1.csv>`
+Example 1 data file: :download:`data.csv <../examples/nlmxr/user/close_form/EX_1_2Cmt_Inits.csv>`
   
+
+The data file MUST be called datafile, as pyDarwin appends R code to the generated model file and assumes the data
+set will read from the file defined as datafile. Below is an example of the full R code including both the
+model code generated from the template and tokens files (including the expanded path to the data file)
+and the R code appended by pyDarwin:
+
+::
+
+    library(nlmixr2)
+    dataFile = "C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Inits/data.csv"
+    estOptions <- "focei"
+
+    model <- function() {
+      ini({
+        ## You may label each parameter with a comment
+        tka <- log(0.5) # Log Ka
+        tcl <- log(0.5) # Log Cl
+        ## You may also label the preceding line with label("label text")
+        tv <- 3.45; label("log V")
+
+        ## the label("Label name") works with all models
+        eta.ka ~ 0.6
+        eta.cl ~ 0.3
+        eta.v ~ 0.1
+        prop.sd <- 0.1
+      })
+      model({
+        ka <- exp(tka + eta.ka)
+        cl <- exp(tcl + eta.cl)
+        v <- exp(tv + eta.v)
+
+        linCmt() ~ prop(prop.sd)
+      })
+    }
+
+    data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
+    # as dataFile = path_to_data (literal)
+    fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model
+    library(jsonlite)
+    library(stringr)
+    ui <- nlmixr(model)
+    nsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))
+    nomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))
+    ntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))
+
+    corr <- fit$cor
+    diag(corr) <- 0
+    corr <- abs(corr)
+    condNum <- fit$conditionNumberCor
+    messages <- fit$runInfo
+    messages <- str_remove_all(messages, fixed('"'))
+    json <- list(GOF = fit$objDf,
+                 ntheta = ntheta,
+                 nomega = nomega,
+                 nsigma = nsigma,
+                 maxCorr = max(corr),
+                 condNum = condNum,
+                 messages = messages)
+    clean_path <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+    path <- unlist(strsplit(clean_path, "/"))
+    outFileName <- paste0("NLMXR_",paste0( tail(path,2),collapse = "_"),".JSON")
+    EnvFileName <- paste0("NLMXR_",paste0( tail(path,2),collapse = "_"),".Rdata")
+    Out <- jsonlite::toJSON(json)
+    writeLines(Out, con = outFileName)
+    save.image(file = EnvFileName)
+    # Phenotype: ([('Cl_Init', 0), ('Ka_Init', 0), ('CMT', 0)])
+    # Genotype: [0, 0, 0]
+    # Num non-influential tokens: 0
+
+This final generated file is saved in the temp folder with the name "NLMXR_Gen_Model.R" where Gen is the generation and
+Model is the model number. The model results needed for pyDarwin are written to the file "NLMXR_Gen_Model.JSON" and the
+model is saved to "NLMXR_Gen_Model.Rdata".
 
 ******************
 Execute Search
@@ -353,6 +410,15 @@ Execute Search
 Usage details for starting a search in ``pyDarwin`` can be found :ref:`here<Execution>`.
 
 See :ref:`"Examples"<examples_target>` for additional details about accessing example files.
+The executable and be identified in the Task Manager as rscript.exe with the argument "NLMXR_Gen_Model.R", e.g.,
+for generation 1, model 1 in windows:
+
+
+::
+
+   "C:\PROGRA~1\R\bin\rscript.exe NLMXR_1_1.R"
+
+
 
 Initialization of the run should generate output similar to this:
 
