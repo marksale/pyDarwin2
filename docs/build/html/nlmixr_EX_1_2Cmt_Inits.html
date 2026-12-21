@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr &mdash; pyDarwin2 Documentation</title>
+  <title>nlmixr2 Example 1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr &mdash; pyDarwin2 Documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
@@ -52,7 +52,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
@@ -73,7 +72,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr</li>
+      <li class="breadcrumb-item active">nlmixr2 Example 1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/nlmixr_EX_1_2Cmt_Inits.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -83,13 +82,14 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="nlmixr2-example1-nlmixr2-ex-1-2cmt-inits-pk-model-trivial-exhaustive-search-in-nlmixr">
-<span id="nlmixr-ex-1-2cmt-inits"></span><h1>nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr<a class="headerlink" href="#nlmixr2-example1-nlmixr2-ex-1-2cmt-inits-pk-model-trivial-exhaustive-search-in-nlmixr" title="Link to this heading"></a></h1>
+  <section id="nlmixr2-example-1-nlmixr2-ex-1-2cmt-inits-pk-model-trivial-exhaustive-search-in-nlmixr">
+<span id="nlmixr-ex-1-2cmt-inits"></span><h1>nlmixr2 Example 1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr<a class="headerlink" href="#nlmixr2-example-1-nlmixr2-ex-1-2cmt-inits-pk-model-trivial-exhaustive-search-in-nlmixr" title="Link to this heading"></a></h1>
 <p>This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we’ll perform an exhaustive search. See <a class="reference internal" href="Algorithms.html#the-algorithms"><span class="std std-ref">details</span></a> on algorithm selection.</p>
-<p>As is the usual practice in pop-PK model selection, the first step will be exploratory data analysis. This serves at least two purposes: to validate the dataset and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we have a “correct” dataset and a list of
-hypotheses to be tested. However, we’ll assume that we don’t have good initial estimates for Ka and Cl. The dataset for this example is <code class="docutils literal notranslate"><span class="pre">data.csv</span></code> and can be found, along with the other required files in the examples/nlmxr/user/closed_form/Ex_1_2Cmt_inits folder. See <span class="xref std std-ref">“Examples”</span> for more details.</p>
-<p>The next step for constructing the template is to get a simple model running. The control file for this simple model is given below:</p>
+<p>As is customary in population PK model development, the first step would typically be exploratory data analysis (EDA). This serves at least two purposes: validating the dataset and generating initial hypotheses for model development. For simplicity, we will skip this step in this tutorial and assume that the dataset is appropriate and that EDA, together with an understanding of the underlying biology, has generated a set of hypotheses to be tested. However, we will assume that reliable initial estimates for Ka and Cl are not available. The dataset for this example is <code class="docutils literal notranslate"><span class="pre">data.csv</span></code> and can be found, along with the other required
+files in <a class="reference download external" download="" href="https://github .com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv"><code class="xref download docutils literal notranslate"><span class="pre">data.csv</span></code></a>. See <a class="reference internal" href="Examples.html#startexamples"><span class="std std-ref">Examples</span></a> for more details.</p>
+<p>The next step is to develop and run a simple model that will serve as the starting point for constructing the template file.
+The control file for this simple model (one compartment, no covariates) is given below:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">library</span><span class="p">(</span><span class="n">nlmixr2</span><span class="p">)</span>
 <span class="n">dataFile</span>  <span class="o">&lt;-</span> <span class="s2">"data.csv"</span>
 <span class="n">estOptions</span> <span class="o">&lt;-</span> <span class="s2">"focei"</span>
@@ -97,9 +97,8 @@ hypotheses to be tested. However, we’ll assume that we don’t have good initi
 <span class="n">model</span> <span class="o">&lt;-</span> <span class="n">function</span><span class="p">()</span> <span class="p">{</span>
   <span class="n">ini</span><span class="p">({</span>
     <span class="c1">## You may label each parameter with a comment</span>
-    <span class="n">tka</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="n">c</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span> <span class="c1"># Log Ka</span>
+    <span class="n">tka</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="n">c</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span> <span class="c1"># Log Ka</span>
     <span class="n">tcl</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="n">c</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">2.7</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span> <span class="c1"># Log Cl</span>
-    <span class="c1">## This works with interactive models</span>
     <span class="c1">## You may also label the preceding line with label("label text")</span>
     <span class="n">tv</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="n">c</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">3.45</span><span class="p">,</span><span class="mi">100</span><span class="p">));</span> <span class="n">label</span><span class="p">(</span><span class="s2">"log V"</span><span class="p">)</span>
     <span class="c1">## the label("Label name") works with all models</span>
@@ -113,11 +112,11 @@ hypotheses to be tested. However, we’ll assume that we don’t have good initi
     <span class="n">ka</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tka</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">ka</span><span class="p">)</span>
     <span class="n">cl</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tcl</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">cl</span><span class="p">)</span>
     <span class="n">v</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tv</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">v</span><span class="p">)</span>
-    <span class="n">linCmt</span><span class="p">()</span> <span class="o">~</span> <span class="n">prop</span><span class="p">(</span><span class="n">prop</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span>  <span class="o">+</span> <span class="n">add</span><span class="p">(</span><span class="n">add</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span>
+    <span class="n">linCmt</span><span class="p">()</span> <span class="o">~</span> <span class="n">prop</span><span class="p">(</span><span class="n">prop</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span> <span class="o">+</span> <span class="n">add</span><span class="p">(</span><span class="n">add</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span>
   <span class="p">})</span>
 <span class="p">}</span>
 <span class="n">data</span> <span class="o">&lt;-</span>   <span class="n">read</span><span class="o">.</span><span class="n">csv</span><span class="p">(</span><span class="n">dataFile</span><span class="p">)</span>
-<span class="n">fit</span> <span class="o">&lt;-</span> <span class="n">nlmixr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span><span class="n">estOptions</span><span class="p">)</span>
+<span class="n">fit</span> <span class="o">&lt;-</span> <span class="n">nlmixr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">estOptions</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>This text will serve as the starting point for developing the template file.
@@ -125,46 +124,56 @@ Note that for the template file, the data file can either be specified as a full
 path or starting with <a class="reference internal" href="Glossary.html#data-directory"><span class="std std-ref">{data_dir}</span></a>).</p>
 <section id="the-template-file">
 <span id="template-file"></span><h2>The Template file<a class="headerlink" href="#the-template-file" title="Link to this heading"></a></h2>
-<p>The initial simple model can then be edited by adding tokens. This first example will include only a search for a
-peripheral compartment and for initial estimates for Ka and Cl.  Each token group is identified by a
-<a class="reference internal" href="Glossary.html#token-stem"><span class="std std-ref">token stem</span></a>, e.g., “V2~WT” for the dimension of the
-relationship between weight and a volume of distribution. Each token group includes
-2 or more <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token sets</span></a>, one for each option in the dimension.</p>
-<p>These dimensions and the associated <a class="reference internal" href="Glossary.html#token-stem"><span class="std std-ref">token stem</span></a> are:</p>
-<p>1. Initial Estimate for Ka
-1. Initial Estimate for Ka
-2. Initial Estimate for Cl
-3. Presence/absence of a peripheral compartment
-These are specified as the tokens seen in the template file:</p>
+<p>The initial model is then modified to create a template file by introducing tokens. In this example, we will search
+three model dimensions:
+- The initial estimate for Ka.
+- The initial estimate for Cl.
+- The presence or absence of a peripheral compartment.</p>
+<p>Each token group is identified by a
+<a class="reference internal" href="Glossary.html#token-stem"><span class="std std-ref">token stem</span></a>, e.g., “V2~WT” for the dimension of the relationship between weight and a volume of
+distribution. The token stem acts as the key in a key:value pair of a JSON data set. Each token group includes 2
+or more <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token sets</span></a>, one set of tokens for each option in the dimension. The group of token sets
+(a “token group”) defines the available options in one dimension of the search space. Exactly one token set will be selected
+from each token group and incorporated into that candidate model.</p>
+<p>These dimensions and the associated <a class="reference internal" href="Glossary.html#token-stem"><span class="std std-ref">token stems</span></a> are:</p>
+<ol class="arabic simple">
+<li><p>Initial Estimate for Ka (Ka_init)</p></li>
+<li><p>Initial Estimate for Cl (Cl_Init)</p></li>
+<li><p>Presence/absence of a peripheral compartment (CMT)</p></li>
+</ol>
+<p>These dimensions are implemented using the following tokens in the template file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">Ka_Init</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
 <span class="p">{</span><span class="n">Cl_Init</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
    <span class="ow">and</span>
 <span class="p">{</span><span class="n">CMT</span><span class="p">[</span><span class="mi">1</span><span class="p">]}</span>
 </pre></div>
 </div>
-<p>Note the curly braces, these are required for tokens in the template file.</p>
-<p>Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:</p>
+<p>Note the curly braces, these are required for tokens in the template file. Also note that each token has an index,
+e.g. Ka_Init**[1]**. Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"Ka_Init"</span><span class="p">:</span> <span class="p">[</span>
             <span class="s2">"0.5"</span><span class="p">,</span>
             <span class="s2">"1.1"</span>
 <span class="p">]</span>
 </pre></div>
 </div>
-<p>The first setting the initial estimate to 0.5,and the 2nd to 1.1. (Note that, as you are taking the log of the value,
-a value of 1.0 will result in an initial estimate of 0, which is not permitted). This will results in these two options
+<p>The first option sets the initial estimate to 0.5, and the second sets it to 1.1. (Note that, as you are taking the log of the value,
+a value of 1.0 will result in an initial estimate of 0, which is not permitted). This results in two possible options
 in the search space:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tka</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span> <span class="c1"># Log Ka</span>
     <span class="ow">or</span>
 <span class="n">tka</span> <span class="o">&lt;-</span> <span class="n">log</span><span class="p">(</span><span class="mf">1.1</span><span class="p">)</span> <span class="c1"># Log Ka</span>
 </pre></div>
 </div>
-<p>This will then define one dimension of the search space, with two possible values.
-Note that two text substitutions are needed to specify a peripheral compartment, one in the ini function for the
-initial estimates, with the token {CMT[1]} and on in the model function ({CMT[2]}) to define the parameters. The
-corresponding values in the tokens.json file are:
-for no peripheral compartment:</p>
+<p>This will then define one dimension of the search space, with two possible values. For Ka_init, only one key:value
+pair is needed, as there is only 1 index to Ka_Init. We’ll see that most tokens require more than one index, and
+therefore more than one key:value pair. For example, defining a peripheral compartment requires two separate
+substitutions in the template file. The first token, {CMT[1]}, inserts the initial estimates for the intercompartmental
+clearance (Q) and peripheral volume (Vp) into the ini block. The second token, {CMT[2]}, inserts the corresponding
+parameter definitions into the model block. Both substitutions are necessary to add the peripheral compartment to the
+model. The corresponding values CMT[1] and CMT[2] in the tokens.json file are:</p>
+<p>for no peripheral compartment:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">""</span>
-<span class="ow">and</span>
+    <span class="ow">and</span>
 <span class="s2">""</span>
 </pre></div>
 </div>
@@ -173,24 +182,24 @@ for no peripheral compartment:</p>
     <span class="s2">"tq  &lt;- log(2)     # Log intercompartmental clearance"</span><span class="p">,</span>
     <span class="s2">"tvp &lt;- log(40)    # Log peripheral volume"</span>
 <span class="p">]</span>
-<span class="ow">and</span>
+    <span class="ow">and</span>
 <span class="p">[</span>
     <span class="s2">"q  &lt;- exp(tq)"</span><span class="p">,</span>
     <span class="s2">"vp &lt;- exp(tvp)"</span>
 <span class="p">]</span>
 </pre></div>
 </div>
-<p>Note that values for the key-value pairs can be multiple lines simply by including the square braces and including each
+<p>Note that values for the key:value pairs can be multiple lines simply by including the square brackets and including each
 line in double quotes, separated by a comma. Related, you can include tabs as “\t” or new lines as “\n”.</p>
-<p>Token sets for each feature to be searched will be defined as these <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a> (analogous to key-value pairs
-in JSON, but only text values are permitted).</p>
-<p>Each of the 3 dimensions in this search has two options. Therefore, the total number of candidate models
+<p>Token sets for each feature to be searched will be defined as these <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a>
+(analogous to key-value pairs in JSON, but only text values are permitted).</p>
+<p>Each of the 3 dimensions/token groups in this search has two options. Therefore, the total number of candidate models
 in the search space is the number of permutations: 2^3 = 8.</p>
 <section id="data-file-path">
 <h3>Data file path<a class="headerlink" href="#data-file-path" title="Link to this heading"></a></h3>
-<p>Typically, the data file will be in the <a class="reference internal" href="Glossary.html#working-directory"><span class="std std-ref">working directory</span></a>. As the models are run in a directory
-two levels down (home directory/generation/model). By convention, for the nlmixr2 implementation, the data set <strong>MUST</strong> be
-defined with the name dataFile, e.g.,</p>
+<p>Typically, the data file is located in the project working directory. Individual models are executed in subdirectories
+organized by generation and model number(home directory/generation/model). By convention, for the nlmixr2
+implementation, the data set <strong>MUST</strong> be defined with the name dataFile (case sensitive), e.g.,</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dataFile</span>  <span class="o">&lt;-</span> <span class="s2">"</span><span class="si">{data_dir}</span><span class="s2">/data.csv"</span>
 </pre></div>
 </div>
@@ -198,10 +207,12 @@ defined with the name dataFile, e.g.,</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dataFile</span>  <span class="o">&lt;-</span> <span class="s2">"c:/myProject/data/data.csv"</span>
 </pre></div>
 </div>
+<p>In addition, any other of the folders defined in the options.json file (e.g., {project_dir}) can be used to provide the
+path to the data set.</p>
 </section>
 <section id="estimation-options">
 <h3>Estimation options<a class="headerlink" href="#estimation-options" title="Link to this heading"></a></h3>
-<p>The estimation options, similar to the data file name, <strong>MUST</strong> be provided be called estOptions, e.g.,</p>
+<p>Similar to the data file name, the estimation options must be specified using the variable estOptions. For example:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">estOptions</span> <span class="o">&lt;-</span> <span class="s2">"focei"</span>
 </pre></div>
 </div>
@@ -244,13 +255,16 @@ The final template file for Example 1 is given below.</p>
 </section>
 <section id="the-tokens-file">
 <span id="tokens-file"></span><h2>The Tokens file<a class="headerlink" href="#the-tokens-file" title="Link to this heading"></a></h2>
-<p>Example 1 tokens file: <code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">tokens</span> <span class="pre">file</span></code></p>
+<p>Example 1 tokens file: <a class="reference download external" download="" href="https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/tokens.json"><code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">tokens</span> <span class="pre">file</span></code></a></p>
 <p>The <span class="xref std std-ref">tokens file</span> provides the <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a> that
-are substituted into the template file. This file uses a <a class="reference external" href="https://www.json.org/json-en.html">JSON</a> file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
-each <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token set</span></a> within a <a class="reference internal" href="Glossary.html#token-group"><span class="std std-ref">token group</span></a> must have the same number of <a class="reference internal" href="Glossary.html#token"><span class="std std-ref">tokens</span></a>
-and new lines can be coded using the escape syntax (”\n”), not just a new line in the file (which will be ignored in JSON). An alternative to including “\n” for
-a new line is to use a multiline value, Any number of levels of
-nested tokens (tokens within tokens) is permitted. This can be useful, when one might want to search for covariates
+are substituted into the template file. This file uses a <a class="reference external" href="https://www.json.org/json-en.html">JSON</a> file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation.</p>
+<p>Requirements are that each <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token set</span></a> within a <a class="reference internal" href="Glossary.html#token-group"><span class="std std-ref">token group</span></a>  must have the same
+number of tokens and new lines can be coded using the escape syntax (”n”), not just a new line in the file
+(which will be ignored in JSON) not just a new line in the file (which will be ignored in JSON). Alternatively,
+multiline values can be specified using JSON arrays rather than embedding \n escape sequences.
+Tokens can also be nested to multiple levels (tokens within tokens). This is useful when searching combinations of
+model features that depend on other search dimensions. Any number of levels of nested tokens (tokens within tokens)
+is permitted. This can be useful, when one might want to search for covariates
 on a search parameter, as in searching for an effect of FED vs FASTED state on ALAG1, when ALAG1 is also searched (see
 <a class="reference internal" href="NONMEM%20Example2.html#example2-nested-tokens"><span class="std std-ref">PK example 2</span></a>). Additional levels of nested tokens are permitted, but the logic of correctly coding them can become quickly daunting.
 The tokens file for Example 1 is given below.</p>
@@ -286,19 +300,20 @@ The tokens file for Example 1 is given below.</p>
 <section id="the-options-file">
 <span id="id1"></span><h2>The Options file<a class="headerlink" href="#the-options-file" title="Link to this heading"></a></h2>
 <p>Example 1 <a class="reference internal" href="Glossary.html#options-file"><span class="std std-ref">Options file</span></a>  <a class="reference download external" download="" href="https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/options.json"><code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">options</span> <span class="pre">file`</span></code></a>
-The options file will likely need to be edited, as the path to <a class="reference internal" href="Options.html#rscript-path-options-desc"><span class="std std-ref">“rscript.exe”</span></a> must
-be provided for the local system.</p>
+The options file will generally need to be modified to specify the location of <a class="reference internal" href="Options.html#rscript-path-options-desc"><span class="std std-ref">“Rscript.exe”</span></a>
+on the local system.</p>
 <p>Note that, to run in the environment used for this example, the directories are set to:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"working_dir"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/working"</span><span class="p">,</span>
 <span class="s2">"output_dir"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/output"</span><span class="p">,</span>
 <span class="s2">"temp_dir"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{project_dir}</span><span class="s2">/run"</span><span class="p">,</span>
 </pre></div>
 </div>
-<p>It is recommended that the user set the directories to something appropriate for their environment. If directories are not set, the default is:</p>
+<p>These directories should be configured to match the user’s local environment. If directories are not set, the default is:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="n">user_dir</span><span class="p">}</span>\<span class="n">pydarwin</span>\<span class="p">{</span><span class="n">project_name</span><span class="p">}</span>
 </pre></div>
 </div>
-<p>In either case, the folder names are given in the initial and final output to facilitate finding the files and debugging.</p>
+<p>where {user_dir}, on a windows system is typically c:\users\user_name. The resolved directory paths are displayed
+in the initial and final console output, making it easier to locate files and troubleshoot problems.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
     <span class="s2">"author"</span><span class="p">:</span> <span class="s2">"Mark Sale"</span><span class="p">,</span>
     <span class="s2">"algorithm"</span><span class="p">:</span> <span class="s2">"EX"</span><span class="p">,</span>
@@ -335,19 +350,26 @@ be provided for the local system.</p>
 </div>
 <section id="penalties">
 <h3>Penalties<a class="headerlink" href="#penalties" title="Link to this heading"></a></h3>
-<p>The base value for the “fitness” (for GA) or “reward/cost” for other algorithms is the -2LL value from the nlmixr2 output.
-Typically, penalties for increased complexity are added to this. If one parameter is added, and the models are nested,
-a value of 3.84 points per parameter corresponds to p&lt; 0.05. We’ll use 10 points for each estimated parameter. Generally,
-a model that converges and has a successful covariance step is viewed as “better” than a model that doesn’t. Therefore,
-to capture this, we’ll add 100 points for failing to converge, failing a covariance step, and failing the correlation test.
-The non_influential_tokens penalty is added if any tokens selected for this model do not influence the final control file,
-as may be the case for nested tokens. This number should be small, as it is only intended to break ties between otherwise identical models.</p>
+<p>The base value for the “fitness” (for GA) or “reward/cost” for other algorithms to evaluate candidate models is
+based on the -2 log-likelihood (-2LL) reported by nlmixr2. Additional penalties can be applied to address other model
+results typically indicative of a “good” model. These include:
+1. Parsimony
+2. Successful and numerically stable model convergence
+3. Identifiable parameter estimates</p>
+<p>For model parsimony, based on a likelihood ratio test, a null hypothesis can be tested at a p &lt; 0.05 level
+by a reduction in the -2LL or 3.84 points. In this example, we will apply a penalty of 10 points
+for each additional estimated parameter. Models that successfully converge and complete the covariance step are
+generally preferred, as indicators of model stability. To reflect this, a penalty of 100 points is applied for failure to converge or fails the
+covariance step. Failure of the correlation test or a condition number &gt; 1000 can indicate poor parameter
+identifiability, and so a penalty of 100 points is added for failing each of these. Finally, a small penalty is applied when selected tokens do
+not influence the resulting control file. This can occur with nested tokens. The penalty is intentionally small
+(0.00001) and is primarily used to distinguish otherwise equivalent models.</p>
 </section>
 <section id="the-data-file">
 <h3>The data file<a class="headerlink" href="#the-data-file" title="Link to this heading"></a></h3>
-<p>Example 1 data file: <code class="xref download docutils literal notranslate"><span class="pre">data.csv</span></code></p>
-<p>The data file MUST be called datafile, as pyDarwin appends R code to the generated model file and assumes the data
-set will read from the file defined as datafile. Below is an example of the full R code including both the
+<p>Example 1 data file: <a class="reference download external" download="" href="https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv"><code class="xref download docutils literal notranslate"><span class="pre">data.csv</span></code></a></p>
+<p>The data file MUST be called dataFile (case sensitive), as pyDarwin appends R code to the generated model file and assumes the data
+set will read from the file defined as dataFile. Below is an example of the full R code including both the
 model code generated from the template and tokens files (including the expanded path to the data file)
 and the R code appended by pyDarwin:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>library(nlmixr2)
@@ -414,14 +436,15 @@ save.image(file = EnvFileName)
 </div>
 <p>This final generated file is saved in the temp folder with the name “NLMXR_Gen_Model.R” where Gen is the generation and
 Model is the model number. The model results needed for pyDarwin are written to the file “NLMXR_Gen_Model.JSON” and the
-model is saved to “NLMXR_Gen_Model.Rdata”.</p>
+model is saved to “NLMXR_Gen_Model.Rdata” where Gen is the generation number and Model is the model number in that generation.
+Results from all candidate models can be found in project_directory/temp_dir/Gen/Model.</p>
 </section>
 </section>
 <section id="execute-search">
 <h2>Execute Search<a class="headerlink" href="#execute-search" title="Link to this heading"></a></h2>
 <p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <span class="xref std std-ref">here</span>.</p>
-<p>See <span class="xref std std-ref">“Examples”</span> for additional details about accessing example files.
-The executable can be identified in the Task Manager as rscript.exe with the argument “NLMXR_Gen_Model.R”, e.g.,
+<p>See <a class="reference internal" href="Examples.html#examples-target"><span class="std std-ref">“Examples”</span></a> for additional details about accessing example files.</p>
+<p>The executable can be identified in the Task Manager as rscript.exe with the argument “NLMXR_Gen_Model.R”, e.g.,
 for generation 1, model 1 in windows:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"C:\PROGRA~1\R</span><span class="se">\b</span><span class="s2">in</span><span class="se">\r</span><span class="s2">script.exe NLMXR_1_1.R"</span>
 </pre></div>

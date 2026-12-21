@@ -48,33 +48,16 @@ organized into folders with all required files available for execution.
 
 
 
-.. _examples_target:
-.. _startExamples:
-
-.. toctree::
-   :hidden:
-
-   NONMEMExample1
-   NONMEM Example2
-   NONMEMExample3
-   NONMEMExample4
-   NONMEMExample5
-   NONMEMExample6
-   Example7
-   Example8
-   Example9
-   Example10
-
 
 .. _examples_target:
 
-To get started with nlmixr2, download the `Examples <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user>`_
+To get started with nlmixr2, download the `nlmixr examples <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user>`_
 
-To get started with NONMEM, download the `Examples <https://github.com/marksale/pyDarwin2/tree/master/examples/NONMEM/user>`_
+To get started with NONMEM, download the `NONMEM examples <https://github.com/marksale/pyDarwin2/tree/master/examples/NONMEM/user>`_
 
 
 After setting up your :ref:`Python virtual environment <install_python_venv>` and :ref:`installing pyDarwin <install_pyDarwin>`,
-you can simply specify the path to the one of the Example[n] folders in the command below and the search will begin:
+syou can simply specify the path to the one of the examples folders in the command below and the search will begin:
 
 .. code-block:: ps1
 

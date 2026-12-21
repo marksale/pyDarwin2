@@ -19,14 +19,12 @@
 .. toctree::
    :caption: User Guide:
 
-   test test test
    Install
    Usage
-   Examples
    Options
    API
    Glossary
-   Troubleshooting 
+   Troubleshooting
 
 
 Indices and tables

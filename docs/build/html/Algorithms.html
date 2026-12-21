@@ -68,7 +68,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
@@ -113,8 +112,8 @@ be more appropriate.</p>
 </div></blockquote>
 <section id="exhaustive-search">
 <span id="ex-desc"></span><h2>Exhaustive Search<a class="headerlink" href="#exhaustive-search" title="Link to this heading"></a></h2>
-<p>The exhaustive search algorithm is simple to understand. The search space is initially represented as a string of integers - one for each dimension. To facilitate the search,
-this integer string is coded into a “minimal binary”. Since all candidate models are executed in an exhaustive search, this algorithm is best suited for small search spaces.</p>
+<p>The exhaustive search algorithm is simple to understand. The search space is initially represented as a string of integers - one for each dimension. To make the search more efficient,
+this integer string is coded into a “minimal binary”, reducing duplication of models. Since all candidate models are executed in an exhaustive search, this algorithm is best suited for small search spaces.</p>
 </section>
 <section id="genetic-algorithm">
 <span id="ga-desc"></span><h2>Genetic Algorithm<a class="headerlink" href="#genetic-algorithm" title="Link to this heading"></a></h2>

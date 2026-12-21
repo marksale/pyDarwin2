@@ -3,14 +3,14 @@
 .. _nlmixr_ex_1_2Cmt_Inits:
 
 ########################################################################################
-nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
+nlmixr2 Example 1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search in nlmixr
 ########################################################################################
 
 This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
 As is customary in population PK model development, the first step would typically be exploratory data analysis (EDA). This serves at least two purposes: validating the dataset and generating initial hypotheses for model development. For simplicity, we will skip this step in this tutorial and assume that the dataset is appropriate and that EDA, together with an understanding of the underlying biology, has generated a set of hypotheses to be tested. However, we will assume that reliable initial estimates for Ka and Cl are not available. The dataset for this example is ``data.csv`` and can be found, along with the other required
-files in :download:`data.csv <https://githu .com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`"Examples" <examples_target>` for more details.
+files in :download:`data.csv <https://github .com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`Examples <startExamples>` for more details.
 
 The next step is to develop and run a simple model that will serve as the starting point for constructing the template file.
 The control file for this simple model (one compartment, no covariates) is given below:

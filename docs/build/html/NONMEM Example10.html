@@ -40,23 +40,23 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="Introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Algorithms.html">Algorithms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Releases.html">Releases</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
-<ul>
+<li class="toctree-l1"><a class="reference internal" href="Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="API.html">API Reference</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Troubleshooting.html">Troubleshooting</a></li>
 </ul>
 
         </div>
@@ -93,7 +93,7 @@ see <a class="reference internal" href="MOGA3Postprocessing.html#moga3-postproce
 <p>In theory, with more than two or more continuous objective, there can be an infinite number of non-dominated
 solutions. Keep in mind that to be dominated requires that ALL objective in some other solution are better.
 One can imagine a set of solutions with 2 continuous objectives with a list of objectives with values
-alternating with decriments of 0.000001, such that all are non-dominated. The solution to this problem, as
+alternating with decrements of 0.000001, such that all are non-dominated. The solution to this problem, as
 well as to improve performance, is to partition the search space such that the direction of the search
 is divided into a finite number of directions. The number of parititions will influence the number of
 non-dominated returned by the algorithm, with the number of non-dominated being (roughly) equal to or
@@ -107,7 +107,7 @@ guide can be found here:
 <p>Practically, the population size will be 50-100 (potentially larger with more complex searchs). The number of
 partitions will then be driven by the number of non-dominated models that the user would like returned for
 further consideration. Perhaps 6-12 partitions might typically be used.</p>
-<p>The number of paritions is set in the options.json file (<a class="reference external" href="https://certara.github.io/pyDarwin/html/Options.html">Options.json</a>).
+<p>The number of partitions is set in the options.json file (<a class="reference external" href="https://certara.github.io/pyDarwin/html/Options.html">Options.json</a>).
 An example is below:</p>
 <div class="highlight-JSON notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="nt">"MOGA"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -133,15 +133,13 @@ An example is below:</p>
 <span class="w">    </span><span class="p">},</span>
 <span class="nt">"author"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"Certara"</span><span class="p">,</span>
 <span class="nt">"downhill_period"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
-<span class="nt">"engine_adapter"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"nlme"</span><span class="p">,</span>
+<span class="nt">"engine_adapter"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"nlmxr"</span><span class="p">,</span>
 <span class="nt">"final_downhill_search"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="nt">"gcc_dir"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"C:\\Program Files\\Certara\\mingw64"</span><span class="p">,</span>
 <span class="nt">"keep_extensions"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"csv"</span><span class="p">],</span>
 <span class="nt">"keep_files"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"res.csv"</span><span class="p">,</span><span class="s2">"residuals.csv"</span><span class="p">],</span>
 <span class="nt">"local_2_bit_search"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="nt">"model_run_timeout"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">1200</span><span class="p">,</span>
 <span class="nt">"niche_radius"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="nt">"nlme_dir"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s2">"C:\\Program Files\\Certara\\NLME_Engine"</span><span class="p">,</span>
 <span class="nt">"num_generations"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
 <span class="nt">"num_niches"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
 <span class="nt">"num_parallel"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
@@ -158,7 +156,7 @@ An example is below:</p>
 <section id="post-run-r-code">
 <h2>Post Run R code<a class="headerlink" href="#post-run-r-code" title="Link to this heading"></a></h2>
 <p>It is important to insure that R returns (to standard output) the correct number of value in all cases.
-This requires using the suppres? function for all other output, e.g., to load the xpose package, the
+This requires using the suppress function for all other output, e.g., to load the xpose package, the
 syntax would be:</p>
 <div class="highlight-R notranslate"><div class="highlight"><pre><span></span><span class="nf">suppressPackageStartupMessages</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="n">xpose</span><span class="p">))</span>
 </pre></div>
@@ -405,351 +403,6 @@ line.</p>
         <span class="c1"># but rses are not in run, need to use pharmpy to read output</span>
         <span class="n">rundir</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="s2">"run_dir"</span><span class="p">)</span>
         <span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span> <span class="o">=</span> <span class="n">read_nmoutput</span><span class="p">(</span><span class="n">rundir</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-</pre></div>
-</div>
-</section>
-</section>
-<section id="nlme">
-<h2>NLME<a class="headerlink" href="#nlme" title="Link to this heading"></a></h2>
-<section id="nlme-post-run-r-code">
-<h3>NLME Post Run R code<a class="headerlink" href="#nlme-post-run-r-code" title="Link to this heading"></a></h3>
-<p>For R post processing code in NLME, the key output is the dmp.txt file. This file, when
-sourced in R (e.g., source(“dmp.txt”)) generates a dmp.txt object that contains most of the
-key output for very easy access.
-The code below returns 3 objectives and one constraint. As for the NONMEM examples, the
-first two objectives are OFV and number of parameters. The third objective is a CmaxPenalty
-for the mean absolute percent bias is Cmax, abs(%(Observed - predicted)) * 10.
-This script also returns a constraint of 1 (infeasible) if any RSE values are &gt; 0.5.</p>
-<div class="highlight-R notranslate"><div class="highlight"><pre><span></span><span class="nf">suppressPackageStartupMessages</span><span class="p">(</span><span class="nf">suppressMessages</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="n">dplyr</span><span class="p">)))</span>
-<span class="nf">suppressPackageStartupMessages</span><span class="p">(</span><span class="nf">suppressWarnings</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="n">stringr</span><span class="p">)))</span>
-<span class="nf">suppressPackageStartupMessages</span><span class="p">(</span><span class="nf">suppressWarnings</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="n">readtext</span><span class="p">)))</span>
-<span class="nf">suppressPackageStartupMessages</span><span class="p">(</span><span class="nf">suppressWarnings</span><span class="p">(</span><span class="nf">library</span><span class="p">(</span><span class="n">tidyr</span><span class="p">)))</span>
-
-<span class="n">GetCmaxPenalty</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="n">CrashPenalty</span><span class="p">){</span>
-<span class="w">    </span><span class="nf">tryCatch</span><span class="p">({</span>
-<span class="w">    </span><span class="nf">source</span><span class="p">(</span><span class="s">"dmp.txt"</span><span class="p">)</span>
-<span class="w">    </span><span class="n">preds</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">dmp.txt</span><span class="o">$</span><span class="n">residuals</span><span class="w"> </span><span class="o">%&gt;%</span>
-<span class="w">        </span><span class="nf">select</span><span class="p">(</span><span class="n">ID5</span><span class="p">,</span><span class="w"> </span><span class="n">IPRED</span><span class="p">,</span><span class="w"> </span><span class="n">DV</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
-<span class="w">        </span><span class="nf">group_by</span><span class="p">(</span><span class="n">ID5</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
-<span class="w">        </span><span class="nf">summarise</span><span class="p">(</span><span class="n">ObsCmax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">DV</span><span class="p">),</span><span class="w"> </span><span class="n">PredCmax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">IPRED</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
-<span class="w">        </span><span class="nf">mutate</span><span class="p">(</span><span class="n">Diff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">100</span><span class="o">*</span><span class="p">(</span><span class="n">ObsCmax</span><span class="o">-</span><span class="n">PredCmax</span><span class="p">)</span><span class="o">/</span><span class="n">ObsCmax</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
-<span class="w">        </span><span class="nf">summarise</span><span class="p">(</span><span class="n">MeanAbsDiff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">Diff</span><span class="p">))</span>
-<span class="w">    </span><span class="kr">return</span><span class="p">(</span><span class="m">10</span><span class="o">*</span><span class="nf">abs</span><span class="p">(</span><span class="n">preds</span><span class="o">$</span><span class="n">MeanAbsDiff</span><span class="p">))</span>
-
-<span class="w">    </span><span class="p">},</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kr">function</span><span class="p">(){</span>
-<span class="w">    </span><span class="kr">return</span><span class="p">(</span><span class="n">CrashPenalty</span><span class="p">)</span>
-<span class="w">    </span><span class="p">})</span>
-<span class="p">}</span>
-
-<span class="n">OFV</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">nParms</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="w"> </span><span class="o">&lt;-</span><span class="w">  </span><span class="n">CrashPenalty</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="m">99999</span>
-<span class="nf">tryCatch</span><span class="p">({</span>
-<span class="w">    </span><span class="kr">if</span><span class="p">(</span><span class="o">!</span><span class="nf">file.exists</span><span class="p">(</span><span class="s">"dmp.txt"</span><span class="p">)){</span>
-<span class="w">        </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">CrashPenalty</span><span class="p">,</span><span class="n">CrashPenalty</span><span class="p">,</span><span class="n">CrashPenalty</span><span class="p">))</span>
-<span class="w">        </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-<span class="w">    </span><span class="p">}</span><span class="kr">else</span><span class="p">{</span>
-<span class="w">        </span><span class="nf">source</span><span class="p">(</span><span class="s">"dmp.txt"</span><span class="p">)</span>
-<span class="w">        </span><span class="n">OFV</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">dmp.txt</span><span class="o">$</span><span class="n">logLik</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="m">-2</span><span class="p">)</span>
-<span class="w">        </span><span class="n">CmaxPenalty</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">GetCmaxPenalty</span><span class="p">(</span><span class="n">CrashPenalty</span><span class="p">)</span>
-<span class="w">        </span><span class="n">nParms</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">dmp.txt</span><span class="o">$</span><span class="n">nParm</span>
-<span class="w">        </span><span class="kr">if</span><span class="p">(</span><span class="o">!</span><span class="nf">file.exists</span><span class="p">(</span><span class="s">"nlme7engine.log"</span><span class="p">)){</span>
-<span class="w">            </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">OFV</span><span class="p">,</span><span class="w"> </span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="p">))</span>
-<span class="w">            </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-<span class="w">        </span><span class="p">}</span><span class="kr">else</span><span class="p">{</span>
-<span class="w">            </span><span class="n">log</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">readLines</span><span class="p">(</span><span class="s">"nlme7engine.log"</span><span class="p">)</span>
-<span class="w">            </span><span class="n">ScoresuccessLine</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">grep</span><span class="p">(</span><span class="s">"external_coords"</span><span class="p">,</span><span class="w"> </span><span class="n">log</span><span class="p">)</span>
-<span class="w">            </span><span class="kr">if</span><span class="w"> </span><span class="p">(</span><span class="nf">length</span><span class="p">(</span><span class="n">ScoresuccessLine</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m">0</span><span class="p">){</span>
-<span class="w">                </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">OFV</span><span class="p">,</span><span class="w"> </span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="p">))</span>
-<span class="w">                </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-<span class="w">            </span><span class="p">}</span><span class="kr">else</span><span class="p">{</span>
-<span class="w">                </span><span class="n">parms</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span><span class="nf">matrix</span><span class="p">(</span><span class="m">-99</span><span class="p">,</span><span class="w"> </span><span class="n">nrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">ncol</span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="p">))</span>
-<span class="w">                </span><span class="n">ScoresuccessLine</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">ScoresuccessLine</span><span class="p">[</span><span class="nf">length</span><span class="p">(</span><span class="n">ScoresuccessLine</span><span class="p">)]</span>
-<span class="w">                </span><span class="n">line</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">str_trim</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="n">ScoresuccessLine</span><span class="p">[</span><span class="m">1</span><span class="p">]])</span>
-<span class="w">                </span><span class="nf">colnames</span><span class="p">(</span><span class="n">parms</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">strsplit</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="s">"\\s{2,}"</span><span class="p">)[[</span><span class="m">1</span><span class="p">]]</span>
-<span class="w">                </span><span class="n">start</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">ScoresuccessLine</span><span class="p">[</span><span class="m">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span>
-<span class="w">                </span><span class="kr">for</span><span class="p">(</span><span class="n">this_parm</span><span class="w"> </span><span class="kr">in</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="n">nParms</span><span class="p">){</span>
-<span class="w">                    </span><span class="n">line</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">str_trim</span><span class="p">(</span><span class="n">log</span><span class="p">[</span><span class="n">start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">this_parm</span><span class="p">])</span>
-<span class="w">                    </span><span class="n">parms</span><span class="p">[</span><span class="n">this_parm</span><span class="p">,]</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">strsplit</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="s">"\\s{2,}"</span><span class="p">)[[</span><span class="m">1</span><span class="p">]]</span>
-<span class="w">                </span><span class="p">}</span>
-<span class="w">                </span><span class="n">parms</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">parms</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="n">rel_std_err</span><span class="o">=</span><span class="w"> </span><span class="nf">as.numeric</span><span class="p">(</span><span class="n">rel_std_err</span><span class="p">))</span>
-<span class="w">                </span><span class="kr">if</span><span class="p">(</span><span class="nf">any</span><span class="p">(</span><span class="n">parms</span><span class="o">$</span><span class="n">rel_std_err</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0.5</span><span class="p">)){</span>
-<span class="w">                    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">OFV</span><span class="p">,</span><span class="w"> </span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="p">))</span>
-<span class="w">                    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-<span class="w">                </span><span class="p">}</span><span class="kr">else</span><span class="p">{</span>
-<span class="w">                    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">OFV</span><span class="p">,</span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="p">))</span>
-<span class="w">                    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">))</span>
-<span class="w">                </span><span class="p">}</span>
-<span class="w">            </span><span class="p">}</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="p">},</span>
-<span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="n">a</span><span class="p">){</span>
-<span class="w">    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="n">OFV</span><span class="p">,</span><span class="w"> </span><span class="n">nParms</span><span class="p">,</span><span class="w"> </span><span class="n">CmaxPenalty</span><span class="p">))</span>
-<span class="w">    </span><span class="nf">print</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">))</span>
-<span class="p">}</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-</section>
-<section id="nlme-post-run-python-code-post-process">
-<span id="moga3-nlme-post-process"></span><h3>NLME Post Run python code - post_process<a class="headerlink" href="#nlme-post-run-python-code-post-process" title="Link to this heading"></a></h3>
-<p>Using a post_process function is the most practical way to develop post run python code. The argument
-to the post_process function is the nlme run folder, e.g., ./temp/1/01.</p>
-<p>Most of the typically need information is in the err1.txt file. Unfortunately, there isn’t an
-equivalent to the dmp.txt file for R in python. The err1.txt must be read and parsed to extract
-the model information. Below is example code to return objectives of OFV, number of estimated
-parameters, and number of failed RSEs and one constraint for exceptions (1).</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_external_coords</span><span class="p">(</span><span class="n">rundir</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""read the err1.txt file in the run directory, find the parameter values and SEs and return the number of</span>
-<span class="sd">    failed RSE (se/value&gt; 0.5).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    rundir : string</span>
-<span class="sd">        run directory</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    int</span>
-<span class="sd">        number of parameters with RSE &gt; 0.5</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    get_external_coords('c:/pyDarwinRun/temp/1/01)</span>
-<span class="sd">    4</span>
-<span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1">## se and parameter estimates in err1.txt</span>
-        <span class="c1">## use sandwich</span>
-        <span class="c1">## start read at " Standard errors of estimated parameters"</span>
-        <span class="n">logfile</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rundir</span><span class="p">,</span> <span class="s1">'err1.txt'</span><span class="p">)</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">logfile</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
-            <span class="n">lines</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="s2">" Standard errors of estimated parameters"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-            <span class="c1">## find next " external_coords"</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">index</span><span class="p">:]</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="s2">" external_coords"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[(</span><span class="n">index</span> <span class="o">+</span> <span class="mi">2</span><span class="p">):]</span>
-        <span class="c1"># get end at " std error time="</span>
-
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">" std error time="</span><span class="p">,</span> <span class="n">line</span><span class="p">):</span>
-                <span class="n">end</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[:</span><span class="n">end</span><span class="p">]</span>
-        <span class="n">external_coor</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">nFailedRSEs</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">nparms</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="c1"># Iterate through each string in the array, test if se/value &gt; 0.5</span>
-        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
-            <span class="n">split_words</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
-            <span class="n">external_coor</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">split_words</span><span class="p">)</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">split_words</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-            <span class="n">se</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">split_words</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
-            <span class="n">nparms</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="k">if</span> <span class="n">se</span> <span class="o">/</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
-                <span class="n">nFailedRSEs</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="k">return</span> <span class="n">nFailedRSEs</span><span class="p">,</span> <span class="n">nparms</span>
-
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mi">999999</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_ofv</span><span class="p">(</span><span class="n">rundir</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""read the err1.txt file in the run directory, find the parameter values and SEs and return the number of</span>
-<span class="sd">    failed RSE (se/value&gt; 0.5).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    rundir : string</span>
-<span class="sd">        run directory</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    float OFV values</span>
-<span class="sd">    int number of parameters</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; get_ofv_nparms('c:/pyDarwinRun/temp/1/01)</span>
-<span class="sd">    [2345.43, 8]</span>
-<span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1">## se and parameter estimates in err1.txt</span>
-        <span class="c1">## use sandwich</span>
-        <span class="c1">## start read at " Standard errors of estimated parameters"</span>
-        <span class="n">logfile</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rundir</span><span class="p">,</span> <span class="s1">'err1.txt'</span><span class="p">)</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">logfile</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
-            <span class="n">lines</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="s2">" -2*Loglikelihood="</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-        <span class="n">ofv</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
-        <span class="k">return</span> <span class="n">ofv</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mi">999999</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">post_process</span><span class="p">(</span><span class="n">rundir</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""post run processing for MOGA3 in python. post_process2 takes the run directory as the argument, return</span>
-<span class="sd">    ofv, number of parameters and number of parameters with RSE &gt; 0.5. Excepteion return available values</span>
-<span class="sd">    and constraint = 1</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    rundir : pyDarwin model run directory</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    objectives, constraint [float, float, float],[constraint]</span>
-
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    post_process2(run)</span>
-<span class="sd">    [10.2, 8, 1],[0]</span>
-<span class="sd">    """</span>
-    <span class="n">ofv</span> <span class="o">=</span> <span class="mi">999999</span>
-    <span class="n">nparms</span> <span class="o">=</span> <span class="mi">999999</span>
-    <span class="n">nfailedRSEs</span> <span class="o">=</span> <span class="mi">999999</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">ofv</span> <span class="o">=</span> <span class="n">get_ofv</span><span class="p">(</span><span class="n">rundir</span><span class="p">)</span>
-        <span class="n">nfailedRSEs</span><span class="p">,</span> <span class="n">nparms</span>  <span class="o">=</span> <span class="n">get_external_coords</span><span class="p">(</span><span class="n">rundir</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">post_process</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
-</pre></div>
-</div>
-<p>The last section of code:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">post_process</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
-</pre></div>
-</div>
-<p>is to permit calling the python code from command line.
-The command line for calling from the project directory and return values, assuming the temp folder is called temp is:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python RSE3penalty.py .\temp\1\01</span>
-<span class="gp gp-VirtualEnv">([8438.103, 7, 3], [0])</span>
-</pre></div>
-</div>
-</section>
-<section id="nlme-post-run-python-code-post-process2">
-<span id="moga3-nlme-post-process2"></span><h3>NLME Post Run python code - post_process2<a class="headerlink" href="#nlme-post-run-python-code-post-process2" title="Link to this heading"></a></h3>
-<p>Below is python code for OFV, nparms and nFailedRSE using post_process2.
-Note that is it not possible to run post_process2 code from command line as the argument is the pyDarwin run object.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_external_coords</span><span class="p">(</span><span class="n">rundir</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""read the err1.txt file in the run directory, find the parameter values and SEs and return the number of</span>
-<span class="sd">    failed RSE (se/value&gt; 0.5).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    rundir : string</span>
-<span class="sd">        run directory</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    int</span>
-<span class="sd">        number of parameters with RSE &gt; 0.5</span>
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; get_external_coords('c:/pyDarwinRun/temp/1/01)</span>
-<span class="sd">    4</span>
-<span class="sd">    """</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1">## se and parameter estimates in err1.txt</span>
-        <span class="c1">## use sandwich</span>
-        <span class="c1">## start read at " Standard errors of estimated parameters"</span>
-        <span class="n">logfile</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rundir</span><span class="p">,</span> <span class="s1">'err1.txt'</span><span class="p">)</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">logfile</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
-            <span class="n">lines</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="s2">" Standard errors of estimated parameters"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-            <span class="c1">## find next " external_coords"</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">index</span><span class="p">:]</span>
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="s2">" external_coords"</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[(</span><span class="n">index</span> <span class="o">+</span> <span class="mi">2</span><span class="p">):]</span>
-        <span class="c1"># get end at " std error time="</span>
-
-        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">" std error time="</span><span class="p">,</span> <span class="n">line</span><span class="p">):</span>
-                <span class="n">end</span> <span class="o">=</span> <span class="n">index</span>
-                <span class="k">break</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[:</span><span class="n">end</span><span class="p">]</span>
-        <span class="n">external_coor</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">nFailedRSEs</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="c1"># Iterate through each string in the array, test if se/value &gt; 0.5</span>
-        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
-            <span class="n">split_words</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
-            <span class="n">external_coor</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">split_words</span><span class="p">)</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">split_words</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-            <span class="n">se</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">split_words</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
-            <span class="k">if</span> <span class="n">se</span> <span class="o">/</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">:</span>
-                <span class="n">nFailedRSEs</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="k">return</span> <span class="n">nFailedRSEs</span>
-
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mi">999999</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">post_process2</span><span class="p">(</span><span class="n">run</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""post run processing for MOGA3 in python. post_process2 takes the run as the argument, return</span>
-<span class="sd">    ofv, number of parameters and number of parameters with RSE &gt; 0.5. Excepteion return available values</span>
-<span class="sd">    and constraint = 1</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    run : pyDarwin run</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    objectives, constraint [float, float, float],[constraint]</span>
-
-
-<span class="sd">    Examples</span>
-<span class="sd">    --------</span>
-<span class="sd">    &gt;&gt;&gt; post_process2(run)</span>
-<span class="sd">    [10.2, 8, 1],[0]</span>
-<span class="sd">    """</span>
-    <span class="n">ofv</span> <span class="o">=</span> <span class="n">nparms</span> <span class="o">=</span> <span class="n">nfailedRSEs</span> <span class="o">=</span> <span class="mi">999999</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="s1">'result'</span><span class="p">)</span>
-        <span class="n">model</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="s1">'model'</span><span class="p">)</span>
-        <span class="n">ntheta</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s1">'theta_num'</span><span class="p">)</span>
-        <span class="n">nomega</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s1">'omega_num'</span><span class="p">)</span>
-        <span class="n">nsigma</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s1">'sigma_num'</span><span class="p">)</span>
-        <span class="n">nparms</span> <span class="o">=</span> <span class="n">ntheta</span> <span class="o">+</span> <span class="n">nomega</span> <span class="o">+</span> <span class="n">nsigma</span>
-        <span class="n">ofv</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s1">'ofv'</span><span class="p">)</span>
-        <span class="n">nfailedRSEs</span> <span class="o">=</span> <span class="n">get_external_coords</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="s1">'run_dir'</span><span class="p">))</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[</span><span class="n">ofv</span><span class="p">,</span> <span class="n">nparms</span><span class="p">,</span> <span class="n">nfailedRSEs</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
