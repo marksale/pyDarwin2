@@ -1,5 +1,5 @@
 library(nlmixr2) 
-dataFile  <- "{project_dir}/data.csv"
+dataFile  <- "{datas_dir}/data.csv"
 estOptions <- "focei"
 
 model <- function() {

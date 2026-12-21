@@ -9,12 +9,11 @@ nlmixr2 Example1: nlmixr2_EX_1_2Cmt_Inits: PK Model, Trivial Exhaustive Search i
 This search is quite simple, the search space consists of only 3 dimensions, each with 2 options. Thus, the total number of candidate models is
 2^3 = 8 models. As the search space is very small, we'll perform an exhaustive search. See :ref:`details <The Algorithms>` on algorithm selection.
 
-As is the usual practice in pop-PK model selection, the first step would typically be exploratory data analysis. This serves at least two purposes: to validate the dataset and to generate initial hypotheses. For the purpose of this tutorial, we will skip this step and assume that we
-have a "correct" dataset and from exploratory data analysis and understanding of the biology, a list of
-hypotheses to be tested. However, we'll assume that we don't have good initial estimates for Ka and Cl. The dataset for this example is ``data.csv`` and can be found, along with the other required files in :download:`data.csv <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`"Examples" <examples_target>` for more details.
+As is customary in population PK model development, the first step would typically be exploratory data analysis (EDA). This serves at least two purposes: validating the dataset and generating initial hypotheses for model development. For simplicity, we will skip this step in this tutorial and assume that the dataset is appropriate and that EDA, together with an understanding of the underlying biology, has generated a set of hypotheses to be tested. However, we will assume that reliable initial estimates for Ka and Cl are not available. The dataset for this example is ``data.csv`` and can be found, along with the other required
+files in :download:`data.csv <https://githu .com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`"Examples" <examples_target>` for more details.
 
-The next step for constructing the template is to get a simple model running. The control file for this simple model
-(one compartment, no covariates) is given below:
+The next step is to develop and run a simple model that will serve as the starting point for constructing the template file.
+The control file for this simple model (one compartment, no covariates) is given below:
 
 
 ::
@@ -26,7 +25,7 @@ The next step for constructing the template is to get a simple model running. Th
     model <- function() {
       ini({
         ## You may label each parameter with a comment
-        tka <- log(c(0, 0.45,5)) # Log Ka
+        tka <- log(c(0, 0.45, 5)) # Log Ka
         tcl <- log(c(0, 2.7, 100)) # Log Cl
         ## You may also label the preceding line with label("label text")
         tv <- log(c(0, 3.45,100)); label("log V")
@@ -41,11 +40,11 @@ The next step for constructing the template is to get a simple model running. Th
         ka <- exp(tka + eta.ka)
         cl <- exp(tcl + eta.cl)
         v <- exp(tv + eta.v)
-        linCmt() ~ prop(prop.sd)  + add(add.sd)
+        linCmt() ~ prop(prop.sd) + add(add.sd)
       })
     }
     data <-   read.csv(dataFile)
-    fit <- nlmixr(model, data,estOptions)
+    fit <- nlmixr(model, data, estOptions)
 
 
 This text will serve as the starting point for developing the template file. 
@@ -58,20 +57,24 @@ path or starting with :ref:`{data_dir}<Data Directory>`).
 The Template file
 ********************
 
-The initial simple model can then be edited by adding tokens. This first example will include only a search for a
-peripheral compartment and for initial estimates for Ka and Cl.  Each token group is identified by a
+The initial model is then modified to create a template file by introducing tokens. In this example, we will search three model dimensions:
+- The initial estimate for Ka.
+- The initial estimate for Cl.
+- The presence or absence of a peripheral compartment.
+
+Each token group is identified by a
 :ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the relationship between weight and a volume of
 distribution. The token stem acts as the key in a key:value pair of a JSON data set. Each token group includes 2
 or more :ref:`token sets <token set>`, one set of tokens for each option in the dimension. The group of token sets
 (a "token group") defines the available options in one dimension of the search space. Exactly one token set will be selected
 from each token group and incorporated into that candidate model.
 
-These dimensions (and therefore 3 tokens groups) and the associated :ref:`token stem<token stem>` are:
+These dimensions (and therefore ) and the associated :ref:`token stem<token stem>` are:
 
 1. Initial Estimate for Ka (Ka_init)
 2. Initial Estimate for Cl (Cl_Init)
 3. Presence/absence of a peripheral compartment (CMT)
-These are specified as the tokens seen in the template file:
+These dimensions are implemented using the following tokens in the template file:
 
 ::
 
@@ -82,7 +85,7 @@ These are specified as the tokens seen in the template file:
     
 
 Note the curly braces, these are required for tokens in the template file. Also note that each token has an index,
-e.g. KA_Init**[1]**. Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:
+e.g. Ka_Init**[1]**. Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:
 
 
 ::
@@ -94,8 +97,8 @@ e.g. KA_Init**[1]**. Two options for text to be substituted for {Ka_Init[1} are 
 
 
 
-The first setting the initial estimate to 0.5,and the 2nd to 1.1. (Note that, as you are taking the log of the value,
-a value of 1.0 will result in an initial estimate of 0, which is not permitted). This will results in these two options
+The first option sets the initial estimate to 0.5, and the second sets it to 1.1. (Note that, as you are taking the log of the value,
+a value of 1.0 will result in an initial estimate of 0, which is not permitted). This results in two possible options
 in the search space:
 
 ::
@@ -107,9 +110,12 @@ in the search space:
 
 This will then define one dimension of the search space, with two possible values. For Ka_init, only one key:value
 pair is needed, as there is only 1 index to Ka_Init. We'll see that most tokens require more than one index, and
-therefore more than one key:value pair. For example, two text substitutions are needed to specify a peripheral
-compartment, one in the ini function for the initial estimates, with the token {CMT[1]} and on in the model function
-({CMT[2]}) to define the parameters. The corresponding values CMT[1] and CMT[2] in the tokens.json file are:
+therefore more than one key:value pair. For example, defining a peripheral compartment requires two separate
+substitutions in the template file. The first token, {CMT[1]}, inserts the initial estimates for the intercompartmental
+clearance (Q) and peripheral volume (Vp) into the ini block. The second token, {CMT[2]}, inserts the corresponding
+parameter definitions into the model block. Both substitutions are necessary to add the peripheral compartment to the
+model. The corresponding values CMT[1] and CMT[2] in the tokens.json file are:
+
 for no peripheral compartment:
 
 ::
@@ -132,7 +138,8 @@ and for a peripheral compartment:
         "vp <- exp(tvp)"
     ]
 
-Note that values for the key:value pairs can be multiple lines simply by including the square braces and including each
+
+Note that values for the key:value pairs can be multiple lines simply by including the square brackets and including each
 line in double quotes, separated by a comma. Related, you can include tabs as "\\t" or new lines as "\\n".
 
 Token sets for each feature to be searched will be defined as these :ref:`token key-text pairs<token key-text pair>`
@@ -145,9 +152,9 @@ in the search space is the number of permutations: 2^3 = 8.
 
 Data file path
 ====================
-Typically, the data file will be in the :ref:`working directory<working directory>`. The models are run in a directory
-two levels down (home directory/generation/model). By convention, for the nlmixr2 implementation, the data set **MUST** be
-defined with the name dataFile, e.g.,
+Typically, the data file is located in the project working directory. Individual models are executed in subdirectories
+organized by generation and model number(home directory/generation/model). By convention, for the nlmixr2
+implementation, the data set **MUST** be defined with the name dataFile (case sensitive), e.g.,
 
 ::
 
@@ -159,10 +166,12 @@ Alternatively (and possibly preferred), the full path can be given, e.g.,
 
     dataFile  <- "c:/myProject/data/data.csv"
 
+In addition, any other of the folders defined in the options.json file (e.g., {project_dir}) can be used to provide the
+path to the data set.
+
 Estimation options
 ====================
-
-The estimation options, similar to the data file name, **MUST** be provided be called estOptions, e.g.,
+Similar to the data file name, the estimation options must be specified using the variable estOptions. For example:
 
 ::
 
@@ -221,11 +230,15 @@ Example 1 tokens file: :download:`json tokens file <https://github.com/marksale/
 
 
 The :ref:`tokens file <tokens_file_target>` provides the :ref:`token key-text pairs<token key-text pair>` that 
-are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
-each :ref:`token set <token set>` within a :ref:`token group <token group>` must have the same number of :ref:`tokens <token>` 
-and new lines can be coded using the escape syntax ("\\n"), not just a new line in the file (which will be ignored in JSON). An alternative to including "\\n" for
-a new line is to use a multiline value, Any number of levels of
-nested tokens (tokens within tokens) is permitted. This can be useful, when one might want to search for covariates 
+are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation.
+
+Requirements are that each :ref:`token set <token set>` within a :ref:`token group <token group>`  must have the same
+number of tokens and new lines can be coded using the escape syntax ("\n"), not just a new line in the file
+(which will be ignored in JSON) not just a new line in the file (which will be ignored in JSON). Alternatively,
+multiline values can be specified using JSON arrays rather than embedding \\n escape sequences.
+Tokens can also be nested to multiple levels (tokens within tokens). This is useful when searching combinations of
+model features that depend on other search dimensions. Any number of levels of nested tokens (tokens within tokens)
+is permitted. This can be useful, when one might want to search for covariates
 on a search parameter, as in searching for an effect of FED vs FASTED state on ALAG1, when ALAG1 is also searched (see
 :ref:`PK example 2 <Example2_nested_tokens>`). Additional levels of nested tokens are permitted, but the logic of correctly coding them can become quickly daunting. 
 The tokens file for Example 1 is given below.
@@ -268,8 +281,8 @@ The Options file
 *****************
 
 Example 1 :ref:`Options file <options file>`  :download:`json options file`<https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/options.json>`
-The options file will likely need to be edited, as the path to :ref:`"rscript.exe" <rscript_path_options_desc>` must
-be provided for the local system.
+The options file will generally need to be modified to specify the location of :ref:`"Rscript.exe" <rscript_path_options_desc>`
+on the local system.
 
 
 Note that, to run in the environment used for this example, the directories are set to:
@@ -280,14 +293,14 @@ Note that, to run in the environment used for this example, the directories are 
     "output_dir": "{project_dir}/output",
     "temp_dir": "{project_dir}/run",
 
-It is recommended that the user set the directories to something appropriate for their environment. If directories are not set, the default is:
+These directories should be configured to match the user's local environment. If directories are not set, the default is:
 
 ::
 
 	{user_dir}\pydarwin\{project_name}
 
-where {user_dir}, on a windows system is typically c:\users\user_name. In either case, the folder names are given in
-the initial and final output to facilitate finding the files and debugging.
+where {user_dir}, on a windows system is typically c:\\users\\user_name. The resolved directory paths are displayed
+in the initial and final console output, making it easier to locate files and troubleshoot problems.
 
 
 ::
@@ -329,13 +342,22 @@ the initial and final output to facilitate finding the files and debugging.
 Penalties
 ====================
 
-The base value for the "fitness" (for GA) or "reward/cost" for other algorithms is the -2LL value from the nlmixr2 output.
-Typically, penalties for increased complexity are added to this. If one parameter is added, and the models are nested,
-a value of 3.84 points per parameter corresponds to p< 0.05. We'll use 10 points for each estimated parameter. Generally,
-a model that converges and has a successful covariance step is viewed as "better" than a model that doesn't. Therefore,
-to capture this, we'll add 100 points for failing to converge, failing a covariance step, and failing the correlation test.
-The non_influential_tokens penalty is added if any tokens selected for this model do not influence the final control file,
-as may be the case for nested tokens. This number should be small, as it is only intended to break ties between otherwise identical models.
+The base value for the "fitness" (for GA) or "reward/cost" for other algorithms to evaluate candidate models is
+based on the -2 log-likelihood (-2LL) reported by nlmixr2. Additional penalties can be applied to address other model
+results typically indicative of a "good" model. These include:
+1. Parsimony
+2. Successful and numerically stable model convergence
+3. Identifiable parameter estimates
+
+
+For model parsimony, based on a likelihood ratio test, a null hypothesis can be tested at a p < 0.05 level
+by a reduction in the -2LL or 3.84 points. In this example, we will apply a penalty of 10 points
+for each additional estimated parameter. Models that successfully converge and complete the covariance step are
+generally preferred, as indicators of model stability. To reflect this, a penalty of 100 points is applied for failure to converge or fails the
+covariance step. Failure of the correlation test or a condition number > 1000 can indicate poor parameter
+identifiability, and so a penalty of 100 points is added for failing each of these. Finally, a small penalty is applied when selected tokens do
+not influence the resulting control file. This can occur with nested tokens. The penalty is intentionally small
+(0.00001) and is primarily used to distinguish otherwise equivalent models.
 
 The data file
 ====================
@@ -343,8 +365,8 @@ The data file
 Example 1 data file: :download:`data.csv <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`
   
 
-The data file MUST be called datafile, as pyDarwin appends R code to the generated model file and assumes the data
-set will read from the file defined as datafile. Below is an example of the full R code including both the
+The data file MUST be called dataFile (case sensitive), as pyDarwin appends R code to the generated model file and assumes the data
+set will read from the file defined as dataFile. Below is an example of the full R code including both the
 model code generated from the template and tokens files (including the expanded path to the data file)
 and the R code appended by pyDarwin:
 
@@ -413,7 +435,8 @@ and the R code appended by pyDarwin:
 
 This final generated file is saved in the temp folder with the name "NLMXR_Gen_Model.R" where Gen is the generation and
 Model is the model number. The model results needed for pyDarwin are written to the file "NLMXR_Gen_Model.JSON" and the
-model is saved to "NLMXR_Gen_Model.Rdata".
+model is saved to "NLMXR_Gen_Model.Rdata" where Gen is the generation number and Model is the model number in that generation.
+Results from all candidate models can be found in project_directory/temp_dir/Gen/Model.
 
 ******************
 Execute Search
@@ -421,7 +444,11 @@ Execute Search
 
 Usage details for starting a search in ``pyDarwin`` can be found :ref:`here<Execution>`.
 
+
+
 See :ref:`"Examples"<examples_target>` for additional details about accessing example files.
+
+
 The executable can be identified in the Task Manager as rscript.exe with the argument "NLMXR_Gen_Model.R", e.g.,
 for generation 1, model 1 in windows:
 
