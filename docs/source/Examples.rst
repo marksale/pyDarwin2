@@ -26,6 +26,8 @@ organized into folders with all required files available for execution.
 
 * :ref:`nlmixr Example 2: Peripheral compartment and covariates <nlmixr_ex_1_2Cmt_Covs1>`
 
+* :ref:`nlmixr Example 3: Full Pop PK search with Genetic Algorithm <nlmixr_GA_FullSearch>`
+
 * :ref:`NONMEM Example 1: PK Model, Trivial Exhaustive Search <NONMEMExample1>`
 
 * :ref:`NONMEM Example 2: PK Model 2, Simulation model by GP with Python code <NONMEMExample2>`

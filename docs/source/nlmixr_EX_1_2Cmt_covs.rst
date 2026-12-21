@@ -1,7 +1,7 @@
 :orphan:
 
 .. _nlmixr_ex_1_2Cmt_Covs1:
-
+aa
 #########################################################################
 nlmixr Example 2 : Exhaustive Search 1 and 2 compartments and 1 covariate
 #########################################################################
@@ -133,7 +133,7 @@ and the values to be substituted in for the presence of an effect of WT on V wil
 Final template file
 ====================
 
-The template file can be downloaded heer
+The template file can be downloaded here
 :download:`template file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs/template.txt>`,
 
 As the search space is small (and the run time is fast), we'll perform an exhaustive search.
@@ -340,7 +340,7 @@ At the end of the run, the output should look like:
     [08:17:32] Number of considered models: 8
     [08:17:32] Number of models that were run during the search: 8
     [08:17:32] Number of unique models to best model: 1
-    [08:17:32] Time to best model: 0.4 minutes
+    [08:17:32] Time to best model: 0.4 minutesFHEER
     [08:17:32] Best overall fitness: -25.149600, iteration 0, model 2
     [08:17:32] Elapsed time: 1.1 minutes
 
