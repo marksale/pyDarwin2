@@ -75,6 +75,8 @@ These dimensions and the associated :ref:`token stems<token stem>` are:
 1. Initial Estimate for Ka (Ka_init)
 2. Initial Estimate for Cl (Cl_Init)
 3. Presence/absence of a peripheral compartment (CMT)
+
+
 These dimensions are implemented using the following tokens in the template file:
 
 ::
