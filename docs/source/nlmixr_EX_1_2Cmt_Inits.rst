@@ -57,7 +57,8 @@ path or starting with :ref:`{data_dir}<Data Directory>`).
 The Template file
 ********************
 
-The initial model is then modified to create a template file by introducing tokens. In this example, we will search three model dimensions:
+The initial model is then modified to create a template file by introducing tokens. In this example, we will search
+three model dimensions:
 - The initial estimate for Ka.
 - The initial estimate for Cl.
 - The presence or absence of a peripheral compartment.
@@ -69,7 +70,7 @@ or more :ref:`token sets <token set>`, one set of tokens for each option in the 
 (a "token group") defines the available options in one dimension of the search space. Exactly one token set will be selected
 from each token group and incorporated into that candidate model.
 
-These dimensions (and therefore ) and the associated :ref:`token stem<token stem>` are:
+These dimensions and the associated :ref:`token stems<token stem>` are:
 
 1. Initial Estimate for Ka (Ka_init)
 2. Initial Estimate for Cl (Cl_Init)
