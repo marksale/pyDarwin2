@@ -13,7 +13,9 @@ As is the usual practice in pop-PK model selection, the first step would typical
 have a "correct" dataset and from exploratory data analysis and understanding of the biology, a list of
 hypotheses to be tested. However, we'll assume that we don't have good initial estimates for Ka and Cl. The dataset for this example is ``data.csv`` and can be found, along with the other required files in :download:`data.csv <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`. See :ref:`"Examples" <examples_target>` for more details.
 
-The next step for constructing the template is to get a simple model running. The control file for this simple model is given below:
+The next step for constructing the template is to get a simple model running. The control file for this simple model
+(one compartment, no covariates) is given below:
+
 
 ::
 
@@ -26,7 +28,6 @@ The next step for constructing the template is to get a simple model running. Th
         ## You may label each parameter with a comment
         tka <- log(c(0, 0.45,5)) # Log Ka
         tcl <- log(c(0, 2.7, 100)) # Log Cl
-        ## This works with interactive models
         ## You may also label the preceding line with label("label text")
         tv <- log(c(0, 3.45,100)); label("log V")
         ## the label("Label name") works with all models
@@ -59,16 +60,17 @@ The Template file
 
 The initial simple model can then be edited by adding tokens. This first example will include only a search for a
 peripheral compartment and for initial estimates for Ka and Cl.  Each token group is identified by a
-:ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the
-relationship between weight and a volume of distribution. Each token group includes 
-2 or more :ref:`token sets <token set>`, one for each option in the dimension.
+:ref:`token stem <token stem>`, e.g., "V2~WT" for the dimension of the relationship between weight and a volume of
+distribution. The token stem acts as the key in a key:value pair of a JSON data set. Each token group includes 2
+or more :ref:`token sets <token set>`, one set of tokens for each option in the dimension. The group of token sets
+(a "token group") defines the available options in one dimension of the search space. Exactly one token set will be selected
+from each token group and incorporated into that candidate model.
 
-These dimensions and the associated :ref:`token stem<token stem>` are:
+These dimensions (and therefore 3 tokens groups) and the associated :ref:`token stem<token stem>` are:
 
-1. Initial Estimate for Ka
-1. Initial Estimate for Ka
-2. Initial Estimate for Cl
-3. Presence/absence of a peripheral compartment
+1. Initial Estimate for Ka (Ka_init)
+2. Initial Estimate for Cl (Cl_Init)
+3. Presence/absence of a peripheral compartment (CMT)
 These are specified as the tokens seen in the template file:
 
 ::
@@ -79,9 +81,8 @@ These are specified as the tokens seen in the template file:
      {CMT[1]}
     
 
-Note the curly braces, these are required for tokens in the template file.
-    
-Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:
+Note the curly braces, these are required for tokens in the template file. Also note that each token has an index,
+e.g. KA_Init**[1]**. Two options for text to be substituted for {Ka_Init[1} are defined in the tokens.json file:
 
 
 ::
@@ -104,16 +105,17 @@ in the search space:
     tka <- log(1.1) # Log Ka
 
 
-This will then define one dimension of the search space, with two possible values.
-Note that two text substitutions are needed to specify a peripheral compartment, one in the ini function for the
-initial estimates, with the token {CMT[1]} and on in the model function ({CMT[2]}) to define the parameters. The
-corresponding values in the tokens.json file are:
+This will then define one dimension of the search space, with two possible values. For Ka_init, only one key:value
+pair is needed, as there is only 1 index to Ka_Init. We'll see that most tokens require more than one index, and
+therefore more than one key:value pair. For example, two text substitutions are needed to specify a peripheral
+compartment, one in the ini function for the initial estimates, with the token {CMT[1]} and on in the model function
+({CMT[2]}) to define the parameters. The corresponding values CMT[1] and CMT[2] in the tokens.json file are:
 for no peripheral compartment:
 
 ::
 
     ""
-    and
+        and
     ""
 
 and for a peripheral compartment:
@@ -124,26 +126,26 @@ and for a peripheral compartment:
         "tq  <- log(2)     # Log intercompartmental clearance",
         "tvp <- log(40)    # Log peripheral volume"
     ]
-    and
+        and
     [
         "q  <- exp(tq)",
         "vp <- exp(tvp)"
     ]
 
-Note that values for the key-value pairs can be multiple lines simply by including the square braces and including each
+Note that values for the key:value pairs can be multiple lines simply by including the square braces and including each
 line in double quotes, separated by a comma. Related, you can include tabs as "\\t" or new lines as "\\n".
 
-Token sets for each feature to be searched will be defined as these :ref:`token key-text pairs<token key-text pair>` (analogous to key-value pairs 
-in JSON, but only text values are permitted).
+Token sets for each feature to be searched will be defined as these :ref:`token key-text pairs<token key-text pair>`
+(analogous to key-value pairs in JSON, but only text values are permitted).
 
-Each of the 3 dimensions in this search has two options. Therefore, the total number of candidate models
+Each of the 3 dimensions/token groups in this search has two options. Therefore, the total number of candidate models
 in the search space is the number of permutations: 2^3 = 8.
 
 
 
 Data file path
 ====================
-Typically, the data file will be in the :ref:`working directory<working directory>`. As the models are run in a directory
+Typically, the data file will be in the :ref:`working directory<working directory>`. The models are run in a directory
 two levels down (home directory/generation/model). By convention, for the nlmixr2 implementation, the data set **MUST** be
 defined with the name dataFile, e.g.,
 
@@ -215,7 +217,8 @@ Example 1 nlmixr: :download:`template file <https://github.com/marksale/pyDarwin
 The Tokens file
 ******************
 
-Example 1 tokens file: :download:`json tokens file <../examples/nlmxr/user/closed_form/EX_1_2Cmt_Inits/tokens.json>`
+Example 1 tokens file: :download:`json tokens file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/tokens.json>`
+
 
 The :ref:`tokens file <tokens_file_target>` provides the :ref:`token key-text pairs<token key-text pair>` that 
 are substituted into the template file. This file uses a `JSON <https://www.json.org/json-en.html>`_ file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation. Requirements are that
@@ -283,7 +286,8 @@ It is recommended that the user set the directories to something appropriate for
 
 	{user_dir}\pydarwin\{project_name}
 
-In either case, the folder names are given in the initial and final output to facilitate finding the files and debugging.
+where {user_dir}, on a windows system is typically c:\users\user_name. In either case, the folder names are given in
+the initial and final output to facilitate finding the files and debugging.
 
 
 ::
@@ -336,7 +340,7 @@ as may be the case for nested tokens. This number should be small, as it is only
 The data file
 ====================
 
-Example 1 data file: :download:`data.csv <../examples/nlmxr/user/close_form/EX_1_2Cmt_Inits.csv>`
+Example 1 data file: :download:`data.csv <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/data.csv>`
   
 
 The data file MUST be called datafile, as pyDarwin appends R code to the generated model file and assumes the data
