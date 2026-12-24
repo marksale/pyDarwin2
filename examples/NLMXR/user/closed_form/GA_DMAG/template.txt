@@ -1,0 +1,35 @@
+library(nlmixr2)
+dataFile  <- "{data_dir}/dataWithPeriod.csv"
+estOptions <- "saem"
+
+model <- function() {
+  ini({
+    ## You may label each parameter with a comment
+    tcl <- log(0.5) # Log Cl
+    ## You may also label the preceding line with label("label text")
+    tv <- 3.45
+	{CL~WT[1]}
+	{CL~AGE[1]}
+	{CMT[1]}
+	{V~WT[1]}
+	{V~SEX[1]}
+	{V~AGE[1]}
+	{V~COV2[1]}
+	{CL~SEX[1]}
+	{CL~SCR[1]}
+	{IOVV[1]}
+	{IOVCL[1]}
+    ## the label("Label name") works with all models
+    eta.cl ~ 0.3
+    eta.v ~ 0.1
+    prop.sd <- 0.1
+    {add.res[1]}
+  })
+  model({
+    cl <- exp(tcl {CL~WT[2]} {CL~AGE[2]} {CL~SEX[2]} {CL~SCR[2]} {IOVCL[2]} + eta.cl)
+    v <- exp(tv {V~WT[2]} {V~SEX[2]} {V~AGE[2]} {V~COV2[2]} {IOVV[2]} + eta.v )
+	{CMT[2]}
+    linCmt() ~ prop(prop.sd) {add.res[2]}
+  })
+}
+ 

@@ -50,6 +50,10 @@ As before, pyDarwin appends the following code to the generated candidate model 
     data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
     # as dataFile = path_to_data (literal)
     fit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model
+    if(estOptions == "saem"){
+        fit <- nlmixr2(object  = fit, data  = data,
+        est   = "agq",   control = impControl(nIter = 0) ) # Evaluate likelihood at SAEM estimates)
+    }
     library(jsonlite)
     library(stringr)
     ui <- nlmixr(model)

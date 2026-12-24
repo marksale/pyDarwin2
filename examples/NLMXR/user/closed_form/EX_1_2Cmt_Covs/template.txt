@@ -21,9 +21,9 @@ model <- function() {
     prop.sd <- 0.1
   })
   model({
-    ka <- exp(tka {V~WT[2]} + eta.ka)
+    ka <- exp(tka  + eta.ka)
     cl <- exp(tcl {CL~WT[2]} + eta.cl)
-    v <- exp(tv + eta.v)
+    v <- exp(tv  {V~WT[2]} + eta.v)
 	{CMT[2]}
     linCmt() ~ prop(prop.sd)
   })

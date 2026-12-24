@@ -49,7 +49,10 @@ As before, pyDarwin appends the following code to the generated candidate model 
 
     data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
     # as dataFile = path_to_data (literal)
-    fit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model
+    fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model
+    if(estOptions == "saem"){
+        fit <- nlmixr2(object  = fit, data  = data,  est  = "agq",   control = impControl(nIter = 0) ) # Evaluates IS likelihood at SAEM estimates)
+        }
     library(jsonlite)
     library(stringr)
     ui <- nlmixr(model)
@@ -164,9 +167,9 @@ The final template file for Example 1 is given below.
         prop.sd <- 0.1
     })
     model({
-        ka <- exp(tka {V~WT[2]} + eta.ka)
+        ka <- exp(tka  + eta.ka)
         cl <- exp(tcl {CL~WT[2]} + eta.cl)
-        v <- exp(tv + eta.v)
+        v <- exp(tv {V~WT[2]}  + eta.v)
         {CMT[2]}
         linCmt() ~ prop(prop.sd)
       })

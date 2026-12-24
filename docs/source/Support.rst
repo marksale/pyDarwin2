@@ -24,7 +24,7 @@ Help
 
     <embed>
         <p>For user support, contact
-        <a href="mailto:msale2@yahoo.com?subject=pyDarwin Question&body=
+        <a href="mailto:msale2@yahoo.com?subject=pyDarwin2 Question&body=
             Name: %0d%0a
             Email: %0d%0a
             Organization/Institution: %0d%0a

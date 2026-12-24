@@ -2,7 +2,7 @@
 
 Python solution for using several machine learning methods to search a candidate solution space for the optimal population models in NLME or NONMEM.
 
-Visit [pyDarwin Documentation](https://github.com/marksale/pyDarwin/blob/master/docs/mddocs/Algorithms.md) to learn more.
+Visit [pyDarwin2 Documentation](https://github.com/marksale/pyDarwin/blob/master/docs/mddocs/Algorithms.md) to learn more.
 
 ## System Requirements
 
@@ -29,11 +29,11 @@ If needed, create a new virtual environment:
 
 This will create a virtual environment in the folder `.venv`
 
-Next, use `pip` to install the `pyDarwin` package from the Certara managed `PyPi` repo:
+Next, use `pip` to install the `pyDarwin2` package from the Certara managed `PyPi` repo:
 
 ### Released Version
 
-`pip install pyDarwin`
+`pip install pyDarwin2`
 
 
 ## Usage
@@ -48,7 +48,7 @@ To execute, call the `run_search` function from the `darwin` module and provide 
 
 ### Example
 
-After cloning https://github.com/marksale/pyDarwin from GitHub, navigate to one of the example folders e.g., 
+After cloning https://github.com/marksale/pydarwin2 from GitHub, navigate to one of the example folders e.g., 
 
 `cd .\pyDarwin\examples\user\Example1`
 

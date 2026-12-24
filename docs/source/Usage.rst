@@ -73,19 +73,19 @@ A running search can be stopped using the following command:
 Execution on Linux Grids
 =========================
 
-The following requirements should be met in order to execute pyDarwin on Linux Grids.
+The following requirements should be met in order to execute pyDarwin2 on Linux Grids.
 
 * You must have access to the grid system (e.g., you are able to connect to the system via terminal session).
-* You must make pyDarwin installation available for all grid nodes. 
+* You must make pyDarwin2 installation available for all grid nodes.
 * Your search project must be available for all grid nodes as well.
 * You should be familiar with your grid controller commands (e.g., how to submit a job, query finished jobs, and delete jobs).
 * You should be familiar with regular expressions e.g., for usage in ``submit_job_id_re`` and ``poll_job_id_re`` fields in ``options.json``.
 * :mono_ref:`model_run_man <model_run_man_options_desc>` must be set to ``darwin.GridRunManager``.
 
 .. note::
-    If all grid nodes share the same file system, you can simply deploy pyDarwin in your home directory (always use virtual environment!).
+    If all grid nodes share the same file system, you can simply deploy pyDarwin2 in your home directory (always use virtual environment!).
 
-There are two ways to utilize grids for search in pyDarwin:
+There are two ways to utilize grids for search in pyDarwin2:
 
 1. Run search :ref:`locally <local_execution>`, submit individual model runs to the grid (local search, grid model runs).
 2. Submit search :ref:`to the grid <running_grid_search>`, as well as all the model runs (grid search, grid model runs).
@@ -189,10 +189,6 @@ Or alternatively, run grid search in folder:
 .. note::
     Files must be named as ``template.txt``, ``tokens.json``, and ``options.json`` when using the folder argument.
 
-.. warning::
-   Prior to pyDarwin 3.1.0 either ``.`` or absolute path must be used as ``folder_path``.
-
-
 A few things to do before that:
 
 * Ensure that :mono_ref:`submit_search_command <submit_search_command_options_desc>` has been set up correctly in options.json, in addition to other grid settings.
@@ -205,14 +201,14 @@ A few things to do before that:
 Customizing Python Environment
 -----------------------------------
 
-In some cases, you may need to perform additional actions before you call pyDarwin. For example, if you use `modules <https://www.google.com/search?q=module+HPC>`_, 
+In some cases, you may need to perform additional actions before you call pyDarwin2. For example, if you use `modules <https://www.google.com/search?q=module+HPC>`_,
 you'll need to load the corresponding module first. You can achieve that with a simple script:
 
     .. code-block:: bash
 
         #!/bin/bash
 
-        module load pydarwin/3.1.0
+        module load pydarwin2/0.1.0
         python "$@"
 
 Use the script as :mono_ref:`python_path <python_path_options_desc>`:
@@ -378,10 +374,10 @@ Parameter initial estimate blocks require special treatment. A template file wil
     Fixed initial estimates **MUST** be placed before searched initial estimates
 
 
-pyDarwin automatically determines the correct indices for any THETA/OMEGA/SIGMA elements that are part of the search options.
+pyDarwin2 automatically determines the correct indices for any THETA/OMEGA/SIGMA elements that are part of the search options.
 In order to correctly number these, it first must determine the number of “fixed” (i.e., present in all models, not searched) elements for each. 
 For this reason, the fixed elements of THETA/OMEGA/SIGMA must come before any searched elements in the $THETA/$OMEGA/$SIGMA blocks. 
-pyDarwin counts the number of fixed initial estimates in (for example) the $THETA block, then starts numbering the searched THETAs with the next consecutive number. 
+pyDarwin2 counts the number of fixed initial estimates in (for example) the $THETA block, then starts numbering the searched THETAs with the next consecutive number.
 As is the case for NONMEM, the indices for fixed THETAs are determined entirely by their position in the $THETA block. That is, if the $THETA block is:
 
 ::
@@ -391,11 +387,11 @@ As is the case for NONMEM, the indices for fixed THETAs are determined entirely 
     0.1
     0.1
 
-These will be THETA(1) to THETA(3) and pyDarwin will start with an index of 4. 
-Errors would occur if pyDarwin simply counted the number THETA/ETA/EPS values in the $PK, $ERROR, $MIX, $AES and $DES block if, for example, fixed THETAs were used in $THETA and they did not appear in $PK.
+These will be THETA(1) to THETA(3) and pyDarwin2 will start with an index of 4.
+Errors would occur if 2 simply counted the number THETA/ETA/EPS values in the $PK, $ERROR, $MIX, $AES and $DES block if, for example, fixed THETAs were used in $THETA and they did not appear in $PK.
 Therefore, the sequencing of THETA/ETA/EPS indices is based on the values and positions in the initial values blocks.
-In addition, to correctly number the elements, pyDarwin needs a little more help finding the correct indices. Specifically, comments (text after a ';') in the $THETA block and THETA initial estimate tokens MUST be used. 
-If this text is not present, and more than one initial estimate was used in a token set (e.g., CL=THETA(VMAX)*CONC/(THETA(KM)+CONC), pyDarwin would not know which initial estimate is to be associated with THETA(EMAX) and which with THETA(KM).
+In addition, to correctly number the elements, pyDarwin2 needs a little more help finding the correct indices. Specifically, comments (text after a ';') in the $THETA block and THETA initial estimate tokens MUST be used.
+If this text is not present, and more than one initial estimate was used in a token set (e.g., CL=THETA(VMAX)*CONC/(THETA(KM)+CONC), pyDarwin2 would not know which initial estimate is to be associated with THETA(EMAX) and which with THETA(KM).
 
 Generally, it is less confusing to have a separate line for each initial estimate, with a comment for that initial estimate. 
 However, multiple initial estimates can be put on a single line, with multiple ';' separating the defining text (please ensure that you are following naming conventions outlined below).
@@ -484,7 +480,7 @@ A diagram of the token structure is given below
 .. figure:: tokens.png
 
 Note the "nested token" -- a token ("{K23~WT[1]}") within a token, circled in red. Any number of levels of nested tokens is permitted (but the logic becomes very difficult with more than one).
-pyDarwin will first substitute the full text 
+pyDarwin2 will first substitute the full text
 into the template, then scans the resulting text again. This nested token will then be found and the text from the {K23~WT[1]} token set will be substituted. 
 
 
@@ -534,7 +530,7 @@ is created, this approach would lead to ambiguity. Each initial estimate must be
 Options File
 =========================
 
-A JSON file with key-value pairs specifying various options for executing pyDarwin. While some fields are mandatory, some are
+A JSON file with key-value pairs specifying various options for executing pyDarwin2. While some fields are mandatory, some are
 algorithm-specific, while others are only relevant for execution on Linux Grids.
 
 See :ref:`Options List <Options>` for details.
@@ -553,11 +549,11 @@ the search space, you may also search for different structures of the omega matr
     Omega structure alone can be searched without any tokens for compartments, covariates, etc.
     If searching Omega submatrices, options for Omega band/block search must be additionally specified.
 
-Omega structure is encoded by a set of separate genes: one of the genes represents the omega block pattern, another one is for the band width (only applicable to NONMEM models). The pattern is the index of a valid pattern composed by pyDarwin.
+Omega structure is encoded by a set of separate genes: one of the genes represents the omega block pattern, another one is for the band width (only applicable to NONMEM models). The pattern is the index of a valid pattern composed by pyDarwin2.
 
 In case of independent omega search, the set is repeated as many times as the number of search blocks in the template.
 
-Valid patterns are created based on the maximum omega search block length and maximum size of submatrices (specified through :mono_ref:`max_omega_sub_matrix<max_omega_sub_matrix_options_desc>`, see :ref:`Omega Submatrices Search<omega_submatrices_search_target>` for details) if applicable. For example, for search_block(A, B, C, D, E) and max_omega_sub_matrix = 4, pyDarwin will consider the following 16 patterns::
+Valid patterns are created based on the maximum omega search block length and maximum size of submatrices (specified through :mono_ref:`max_omega_sub_matrix<max_omega_sub_matrix_options_desc>`, see :ref:`Omega Submatrices Search<omega_submatrices_search_target>` for details) if applicable. For example, for search_block(A, B, C, D, E) and max_omega_sub_matrix = 4, pyDarwin2 will consider the following 16 patterns::
 
     ()
     (A B C D E)
@@ -584,48 +580,10 @@ The number of patterns for different combinations of :mono_ref:`max_omega_search
    :file: pattern_num.csv
    :header-rows: 1
 
-By default, pyDarwin will try to search omega structure for each  search block/band individually. This is only possible if all search blocks are placed in the template. If any search block is found in the tokens, the omega search will be performed uniformly, i.e. all search blocks will have the same pattern.
+By default, pyDarwin2 will try to search omega structure for each  search block/band individually. This is only possible if all search blocks are placed in the template. If any search block is found in the tokens, the omega search will be performed uniformly, i.e. all search blocks will have the same pattern.
 Individual omega search will further increase the search space size. It can be turned off by setting :mono_ref:`individual_omega_search <individual_omega_search_options_desc>` to ``false``.
 
 .. _omega_block_search_target:
-
-Omega Block Search
-=========================
-
-Omega block search is only applicable to NLME models. It takes a diagonal Omega matrix and searches for a block Omega matrix.
-
-To enable block search for NLME models,
-
-#.  Set :mono_ref:`search_omega_blocks <search_omega_blocks_options_desc>` to ``true`` in the :ref:`options file<options_file_target>`.
-
-#.  Add one or more ``#search_block(randomEffectList)`` to the :ref:`template file<template_file_target>` and/or the :ref:`tokens file<tokens_file_target>`, where ``randomEffectList`` denotes the list of random effects that one wants to search whether their associated covariance matrix (Omega) is diagonal or block.
-
-
-.. note::
-    * Only names, commas, and spaces (including tabs and new lines) are allowed inside the ``#search_block``; no comments, no nested braces.
-
-    * Only those random effects having diagonal Omegas are allowed inside the ``search_block``; if you put some random effects having ``block``/``same``/``fixed`` Omega, pyDarwin will halt the search.
-
-    * If there are random effects dependent (``same``) on the ones in the ``#search_block``, pyDarwin will halt the search.
-
-    * Random effects present in ``#search_block`` but absent in the model (i.e., not present in any ``ranef`` statement) will be ignored.
-
-When creating individual models, pyDarwin puts the new ``ranef`` statement below every ``#search_block`` and fills it with corresponding Omegas, and then removes the associated random effects from the original ``ranef`` statements (basically moves the Omegas from original ``ranef`` statement to the new one). Empty ``diag`` and ``ranef`` statements are removed from the model. For example, if a template contains ::
-
-    ranef(diag(nV, nCl) = c(1, 1))
-
-and the following statement is added to it ::
-
-    #search_block(nV, nCl))
-
-with ``search_omega_blocks`` set to ``true`` in the options file, then pyDarwin will create two models with one having ::
-
-    ranef(diag(nV, nCl) = c(1, 1))
-
-and the other one having ::
-
-    ranef(block(nV, nCl) = c(1, 0, 1))
-
 
 Omega Band Search
 =========================
@@ -790,13 +748,13 @@ Resulting in one fewer variance parameters to be estimated (covariance of ETA(2)
 
 
 ********************
-pyDarwin Outputs
+pyDarwin2 Outputs
 ********************
 
 Console output
 =========================
 
-After the search command is submitted, pyDarwin first verifies that the following files and executables are available:
+After the search command is submitted, pyDarwin2 first verifies that the following files and executables are available:
 
 #. The template file
 #. The tokens file
@@ -818,7 +776,7 @@ The startup output also lists the location of:
 #. Rscript.exe, if used
 
 
-pyDarwin provides verbose output about whether individual models have executed successfully.
+pyDarwin2 provides verbose output about whether individual models have executed successfully.
 
 A typical line of output might be::
 
@@ -836,7 +794,7 @@ If the :mono_ref:`remove_temp_dir <remove_temp_dir_options_desc>` is set to fals
 File output
 =========================
 
-The file output from pyDarwin is generated in real time. That is, as soon as a model is finished, the results are written to the results.csv and models.json files. Similarly, 
+The file output from pyDarwin2 is generated in real time. That is, as soon as a model is finished, the results are written to the results.csv and models.json files. Similarly,
 messages (what appears on the console output) are written continuously to the messages.txt file.
 
 Messages.txt

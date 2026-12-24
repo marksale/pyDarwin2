@@ -1,4 +1,4 @@
-  Example 1: PK Model, Trivial Exhaustive Search — pyDarwin 3.2.0 documentation       
+  Example 1: PK Model, Trivial Exhaustive Search — pyDarwin2 0.1.0 documentation       
 
 [pyDarwin](index.html)
 

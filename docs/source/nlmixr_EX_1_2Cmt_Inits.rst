@@ -404,21 +404,34 @@ and the R code appended by pyDarwin:
 
     data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
     # as dataFile = path_to_data (literal)
-    fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model
+    fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model, and estimation options MUST be called estOptions
+    if(estOptions == "saem"){
+      fit <- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))
+    }
+
     library(jsonlite)
     library(stringr)
     ui <- nlmixr(model)
     nsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))
     nomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))
     ntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))
-
+    OFV <- fit$objDf$OBJF
+    if(is.null(OFV)) OFV <- 9999999
     corr <- fit$cor
-    diag(corr) <- 0
-    corr <- abs(corr)
     condNum <- fit$conditionNumberCor
+    if(is.null(corr)) {
+      corr <- 9999
+      condNum <-  99999
+      Covar <- FALSE
+    }else{
+      diag(corr) <- 0
+      corr <- abs(corr)
+      Covar <- TRUE
+    }
     messages <- fit$runInfo
     messages <- str_remove_all(messages, fixed('"'))
-    json <- list(GOF = fit$objDf,
+    json <- list(OFV = OFV,
+                 Covar = Covar,
                  ntheta = ntheta,
                  nomega = nomega,
                  nsigma = nsigma,

@@ -260,21 +260,34 @@ class NLMXREngineAdapter(ModelEngineAdapter):
         control = control + """
 data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
 # as dataFile = path_to_data (literal)
-fit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model
+fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model, and estimation options MUST be called estOptions
+if(estOptions == "saem"){
+    fit <- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))
+}
+
 library(jsonlite)
 library(stringr)
 ui <- nlmixr(model)
 nsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))
 nomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))
 ntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))
-
-corr <- fit$cor
-diag(corr) <- 0
-corr <- abs(corr)
+OFV <- fit$objDf$OBJF
+if(is.null(OFV)) OFV <- 9999999
+corr <- fit$cor 
 condNum <- fit$conditionNumberCor
+if(is.null(corr)) {
+  corr <- 9999
+  condNum <-  99999
+  Covar <- FALSE
+}else{
+  diag(corr) <- 0
+  corr <- abs(corr)
+  Covar <- TRUE
+} 
 messages <- fit$runInfo 
 messages <- str_remove_all(messages, fixed('"'))
-json <- list(GOF = fit$objDf,
+json <- list(OFV = OFV,
+             Covar = Covar,
              ntheta = ntheta,
              nomega = nomega,
              nsigma = nsigma,
@@ -403,11 +416,11 @@ save.image(file = EnvFileName)
         try:
             with open(res_file, "r", encoding="utf-8") as file:
                 output = json.load(file)
-            theses_messages = output.get('messages')
+            these_messages = output.get('messages')
 
-            success, compact_messages = NLMXREngineAdapter.get_error_messages_nlmxr(theses_messages)
+            success, compact_messages = NLMXREngineAdapter.get_error_messages_nlmxr(these_messages)
             res.success = success
-            res.covariance = isinstance(output['condNum'][0], (int, float))
+            res.covariance = output["Covar"]
             if res.covariance:
                 if output['maxCorr'][0] > corr_th:
                     res.correlation = False
@@ -417,7 +430,7 @@ save.image(file = EnvFileName)
             else:
                 res.correlation = False
                 res.condition_num = 9999999
-            res.ofv =  output['GOF'][0]['OBJF']
+            res.ofv =  output['OFV'][0]
             res.estimated_theta_num = output['ntheta'][0]
             res.estimated_omega_num = output['nomega'][0]
             res.estimated_sigma_num = output['nsigma'][0]

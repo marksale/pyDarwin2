@@ -181,6 +181,7 @@ class Options:
         self.isMOGA3 = self.algorithm == 'MOGA3'
         self.isGA = self.algorithm == 'GA'
         self.isPSO = self.algorithm == 'PSO'
+        self.isPSO = self.algorithm == 'FABE'
 
         self.data_dir = utils.apply_aliases(opts.get('data_dir'), project_dir_alias) or self.project_dir
         self.output_dir = utils.apply_aliases(opts.get('output_dir'), project_dir_alias) \
