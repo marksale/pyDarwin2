@@ -256,7 +256,7 @@ The final template file for Example 1 is given below.</p>
 <section id="the-tokens-file">
 <span id="tokens-file"></span><h2>The Tokens file<a class="headerlink" href="#the-tokens-file" title="Link to this heading"></a></h2>
 <p>Example 1 tokens file: <a class="reference download external" download="" href="https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Inits/tokens.json"><code class="xref download docutils literal notranslate"><span class="pre">json</span> <span class="pre">tokens</span> <span class="pre">file</span></code></a></p>
-<p>The <span class="xref std std-ref">tokens file</span> provides the <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a> that
+<p>The <a class="reference internal" href="Usage.html#tokens-file-target"><span class="std std-ref">tokens file</span></a> provides the <a class="reference internal" href="Glossary.html#token-key-text-pair"><span class="std std-ref">token key-text pairs</span></a> that
 are substituted into the template file. This file uses a <a class="reference external" href="https://www.json.org/json-en.html">JSON</a> file format.  Unfortunately, comments are not  permitted in JSON files and so this file is without any annotation.</p>
 <p>Requirements are that each <a class="reference internal" href="Glossary.html#token-set"><span class="std std-ref">token set</span></a> within a <a class="reference internal" href="Glossary.html#token-group"><span class="std std-ref">token group</span></a>  must have the same
 number of tokens and new lines can be coded using the escape syntax (”n”), not just a new line in the file
@@ -401,21 +401,34 @@ model &lt;- function() {
 
 data &lt;- read.csv(dataFile) # data file to be defined by user in template or tokens.json
 # as dataFile = path_to_data (literal)
-fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be called model
+fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be called model, and estimation options MUST be called estOptions
+if(estOptions == "saem"){
+  fit &lt;- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))
+}
+
 library(jsonlite)
 library(stringr)
 ui &lt;- nlmixr(model)
 nsigma &lt;- nrow(ui$iniDf |&gt; filter(!is.na(err) &amp; !fix))
 nomega &lt;- nrow(ui$iniDf |&gt; filter(!is.na(neta1) &amp; !fix))
 ntheta &lt;- nrow(ui$iniDf |&gt; filter(is.na(neta1) &amp; is.na(err) &amp; !fix))
-
+OFV &lt;- fit$objDf$OBJF
+if(is.null(OFV)) OFV &lt;- 9999999
 corr &lt;- fit$cor
-diag(corr) &lt;- 0
-corr &lt;- abs(corr)
 condNum &lt;- fit$conditionNumberCor
+if(is.null(corr)) {
+  corr &lt;- 9999
+  condNum &lt;-  99999
+  Covar &lt;- FALSE
+}else{
+  diag(corr) &lt;- 0
+  corr &lt;- abs(corr)
+  Covar &lt;- TRUE
+}
 messages &lt;- fit$runInfo
 messages &lt;- str_remove_all(messages, fixed('"'))
-json &lt;- list(GOF = fit$objDf,
+json &lt;- list(OFV = OFV,
+             Covar = Covar,
              ntheta = ntheta,
              nomega = nomega,
              nsigma = nsigma,
@@ -442,7 +455,7 @@ Results from all candidate models can be found in project_directory/temp_dir/Gen
 </section>
 <section id="execute-search">
 <h2>Execute Search<a class="headerlink" href="#execute-search" title="Link to this heading"></a></h2>
-<p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <span class="xref std std-ref">here</span>.</p>
+<p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <a class="reference internal" href="Usage.html#execution"><span class="std std-ref">here</span></a>.</p>
 <p>See <a class="reference internal" href="Examples.html#examples-target"><span class="std std-ref">“Examples”</span></a> for additional details about accessing example files.</p>
 <p>The executable can be identified in the Task Manager as rscript.exe with the argument “NLMXR_Gen_Model.R”, e.g.,
 for generation 1, model 1 in windows:</p>

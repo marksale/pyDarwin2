@@ -3,11 +3,26 @@
 .. _nlmixr_GA_FullSearch:
 
 #########################################################################
-nlmixr Example 3 : Full Search PK model with Genetic Algorithm
+nlmixr Example 3 : Full Search PK model with Genetic Algorithm and SAEM
 #########################################################################
 
 This example will be a realistic full search for a population pk model. It reproduces the search described
 in `Li et al. <https://link.springer.com/article/10.1007/s10928-024-09932-9>`_
+
+The search algorithm will be :ref:`Genetic Algorithm <GA_desc>`, which has been found to be the most general search
+algorithm. The estimation algorithm will be SAEM, which may have advantages (e.g., robustness to initial estimates)
+in this application (`Richardson et. al <https://www.nature.com/articles/s43856-025-01054-8>`_)
+The base model for the search included between subject variability on Cl and V. The search space includes:
+
+*   1,2 or 3 compartments
+*   Between subject variability (log normal) on
+
+    *  Q
+    *  peripheral volume 1
+    *  Q2
+    *  peripheral volume 2
+
+*   Between occasion variability on
 
 
 

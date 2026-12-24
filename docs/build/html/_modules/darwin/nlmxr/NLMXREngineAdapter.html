@@ -39,23 +39,22 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">About pyDarwin2</span></p>
+              <p class="caption" role="heading"><span class="caption-text">About:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../Introduction.html">Introduction</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../Installation.html">Installation</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Algorithms.html">Algorithms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../Examples.html">Examples</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Developer Reference</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Additional Information</span></p>
-<ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../Support.html">Support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Releases.html">Releases</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../Install.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Options.html">Options List</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../API.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Glossary.html">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../Troubleshooting.html">Troubleshooting</a></li>
 </ul>
 
         </div>
@@ -371,21 +370,34 @@
         <span class="n">control</span> <span class="o">=</span> <span class="n">control</span> <span class="o">+</span> <span class="s2">"""</span>
 <span class="s2">data &lt;- read.csv(dataFile) # data file to be defined by user in template or tokens.json</span>
 <span class="s2"># as dataFile = path_to_data (literal)</span>
-<span class="s2">fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be alled model</span>
+<span class="s2">fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be called model, and estimation options MUST be called estOptions</span>
+<span class="s2">if(estOptions == "saem"){</span>
+<span class="s2">    fit &lt;- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))</span>
+<span class="s2">}</span>
+
 <span class="s2">library(jsonlite)</span>
 <span class="s2">library(stringr)</span>
 <span class="s2">ui &lt;- nlmixr(model)</span>
 <span class="s2">nsigma &lt;- nrow(ui$iniDf |&gt; filter(!is.na(err) &amp; !fix))</span>
 <span class="s2">nomega &lt;- nrow(ui$iniDf |&gt; filter(!is.na(neta1) &amp; !fix))</span>
 <span class="s2">ntheta &lt;- nrow(ui$iniDf |&gt; filter(is.na(neta1) &amp; is.na(err) &amp; !fix))</span>
-
-<span class="s2">corr &lt;- fit$cor</span>
-<span class="s2">diag(corr) &lt;- 0</span>
-<span class="s2">corr &lt;- abs(corr)</span>
+<span class="s2">OFV &lt;- fit$objDf$OBJF</span>
+<span class="s2">if(is.null(OFV)) OFV &lt;- 9999999</span>
+<span class="s2">corr &lt;- fit$cor </span>
 <span class="s2">condNum &lt;- fit$conditionNumberCor</span>
+<span class="s2">if(is.null(corr)) {</span>
+<span class="s2">  corr &lt;- 9999</span>
+<span class="s2">  condNum &lt;-  99999</span>
+<span class="s2">  Covar &lt;- FALSE</span>
+<span class="s2">}else{</span>
+<span class="s2">  diag(corr) &lt;- 0</span>
+<span class="s2">  corr &lt;- abs(corr)</span>
+<span class="s2">  Covar &lt;- TRUE</span>
+<span class="s2">} </span>
 <span class="s2">messages &lt;- fit$runInfo </span>
 <span class="s2">messages &lt;- str_remove_all(messages, fixed('"'))</span>
-<span class="s2">json &lt;- list(GOF = fit$objDf,</span>
+<span class="s2">json &lt;- list(OFV = OFV,</span>
+<span class="s2">             Covar = Covar,</span>
 <span class="s2">             ntheta = ntheta,</span>
 <span class="s2">             nomega = nomega,</span>
 <span class="s2">             nsigma = nsigma,</span>
@@ -537,11 +549,11 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">res_file</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
                 <span class="n">output</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
-            <span class="n">theses_messages</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'messages'</span><span class="p">)</span>
+            <span class="n">these_messages</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'messages'</span><span class="p">)</span>
 
-            <span class="n">success</span><span class="p">,</span> <span class="n">compact_messages</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">get_error_messages_nlmxr</span><span class="p">(</span><span class="n">theses_messages</span><span class="p">)</span>
+            <span class="n">success</span><span class="p">,</span> <span class="n">compact_messages</span> <span class="o">=</span> <span class="n">NLMXREngineAdapter</span><span class="o">.</span><span class="n">get_error_messages_nlmxr</span><span class="p">(</span><span class="n">these_messages</span><span class="p">)</span>
             <span class="n">res</span><span class="o">.</span><span class="n">success</span> <span class="o">=</span> <span class="n">success</span>
-            <span class="n">res</span><span class="o">.</span><span class="n">covariance</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s1">'condNum'</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">covariance</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s2">"Covar"</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">covariance</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">output</span><span class="p">[</span><span class="s1">'maxCorr'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">corr_th</span><span class="p">:</span>
                     <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
@@ -551,7 +563,7 @@
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">res</span><span class="o">.</span><span class="n">correlation</span> <span class="o">=</span> <span class="kc">False</span>
                 <span class="n">res</span><span class="o">.</span><span class="n">condition_num</span> <span class="o">=</span> <span class="mi">9999999</span>
-            <span class="n">res</span><span class="o">.</span><span class="n">ofv</span> <span class="o">=</span>  <span class="n">output</span><span class="p">[</span><span class="s1">'GOF'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s1">'OBJF'</span><span class="p">]</span>
+            <span class="n">res</span><span class="o">.</span><span class="n">ofv</span> <span class="o">=</span>  <span class="n">output</span><span class="p">[</span><span class="s1">'OFV'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">res</span><span class="o">.</span><span class="n">estimated_theta_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'ntheta'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">res</span><span class="o">.</span><span class="n">estimated_omega_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'nomega'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
             <span class="n">res</span><span class="o">.</span><span class="n">estimated_sigma_num</span> <span class="o">=</span> <span class="n">output</span><span class="p">[</span><span class="s1">'nsigma'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>

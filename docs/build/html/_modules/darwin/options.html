@@ -51,7 +51,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../Usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../Examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../Options.html">Options List</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../API.html">API Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../Glossary.html">Glossary</a></li>
@@ -274,6 +273,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">isMOGA3</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="s1">'MOGA3'</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">isGA</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="s1">'GA'</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">isPSO</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="s1">'PSO'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">isPSO</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">==</span> <span class="s1">'FABE'</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">data_dir</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">apply_aliases</span><span class="p">(</span><span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'data_dir'</span><span class="p">),</span> <span class="n">project_dir_alias</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">project_dir</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">apply_aliases</span><span class="p">(</span><span class="n">opts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'output_dir'</span><span class="p">),</span> <span class="n">project_dir_alias</span><span class="p">)</span> \

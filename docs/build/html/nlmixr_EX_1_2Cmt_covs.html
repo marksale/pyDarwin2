@@ -124,7 +124,10 @@ a simple 1 compartment, no covariates. The control file for this simple model is
 <p>As before, pyDarwin appends the following code to the generated candidate model code:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>data &lt;- read.csv(dataFile) # data file to be defined by user in template or tokens.json
 # as dataFile = path_to_data (literal)
-fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be alled model
+fit &lt;- nlmixr2(model, data, est = estOptions) # model MUST be called model
+if(estOptions == "saem"){
+    fit &lt;- nlmixr2(object  = fit, data  = data,  est  = "agq",   control = impControl(nIter = 0) ) # Evaluates IS likelihood at SAEM estimates)
+    }
 library(jsonlite)
 library(stringr)
 ui &lt;- nlmixr(model)
@@ -221,9 +224,9 @@ The final template file for Example 1 is given below.</p>
     <span class="n">prop</span><span class="o">.</span><span class="n">sd</span> <span class="o">&lt;-</span> <span class="mf">0.1</span>
 <span class="p">})</span>
 <span class="n">model</span><span class="p">({</span>
-    <span class="n">ka</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tka</span> <span class="p">{</span><span class="n">V</span><span class="o">~</span><span class="n">WT</span><span class="p">[</span><span class="mi">2</span><span class="p">]}</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">ka</span><span class="p">)</span>
+    <span class="n">ka</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tka</span>  <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">ka</span><span class="p">)</span>
     <span class="n">cl</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tcl</span> <span class="p">{</span><span class="n">CL</span><span class="o">~</span><span class="n">WT</span><span class="p">[</span><span class="mi">2</span><span class="p">]}</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">cl</span><span class="p">)</span>
-    <span class="n">v</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tv</span> <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">v</span><span class="p">)</span>
+    <span class="n">v</span> <span class="o">&lt;-</span> <span class="n">exp</span><span class="p">(</span><span class="n">tv</span> <span class="p">{</span><span class="n">V</span><span class="o">~</span><span class="n">WT</span><span class="p">[</span><span class="mi">2</span><span class="p">]}</span>  <span class="o">+</span> <span class="n">eta</span><span class="o">.</span><span class="n">v</span><span class="p">)</span>
     <span class="p">{</span><span class="n">CMT</span><span class="p">[</span><span class="mi">2</span><span class="p">]}</span>
     <span class="n">linCmt</span><span class="p">()</span> <span class="o">~</span> <span class="n">prop</span><span class="p">(</span><span class="n">prop</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span>
   <span class="p">})</span>
@@ -321,7 +324,7 @@ The options file will likely need to be edited, as the path to Rscript.exe shoul
 </section>
 <section id="execute-search">
 <h2>Execute Search<a class="headerlink" href="#execute-search" title="Link to this heading"></a></h2>
-<p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <span class="xref std std-ref">here</span>.</p>
+<p>Usage details for starting a search in <code class="docutils literal notranslate"><span class="pre">pyDarwin</span></code> can be found <a class="reference internal" href="Usage.html#execution"><span class="std std-ref">here</span></a>.</p>
 <p>See <a class="reference internal" href="Examples.html#examples-target"><span class="std std-ref">“Examples”</span></a> for additional details about accessing example files.</p>
 <p>Initialization of the run should generate output similar to this:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">08</span><span class="p">:</span><span class="mi">16</span><span class="p">:</span><span class="mi">23</span><span class="p">]</span> <span class="n">Running</span> <span class="n">pyDarwin2</span> <span class="n">v0</span><span class="mf">.1.0</span>
