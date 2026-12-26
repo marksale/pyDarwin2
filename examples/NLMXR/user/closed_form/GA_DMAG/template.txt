@@ -20,8 +20,7 @@ model <- function() {
 	{IOVV[1]}
 	{IOVCL[1]}
     ## the label("Label name") works with all models
-    eta.cl ~ 0.3
-    eta.v ~ 0.1
+    eta.cl + eta.v ~ c(0.1, {CovCl_V[1]}, 0.1)
     prop.sd <- 0.1
     {add.res[1]}
   })

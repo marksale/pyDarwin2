@@ -306,6 +306,13 @@ Here is the list of all available options. Note that many of the options have de
     * | :opt_name:`break_on_no_change` -- *positive int*: Number of iterations used to determine whether the optimization has converged.
       | *Default*: 5
 
+.. _search_omega_nlmixr:
+
+
+.. _nlmixr_search_etas:
+
+.. _nlmixr_search_etas_init:
+
 .. _search_omega_bands_options_desc:
 
 * | :opt_name:`search_omega_bands` -- *boolean*: Set to ``true`` to search omega bands.

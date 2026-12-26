@@ -6,77 +6,156 @@
 nlmixr Example 3 : Full Search PK model with Genetic Algorithm and SAEM
 #########################################################################
 
-This example will be a realistic full search for a population pk model. It reproduces the search described
+This example will be a realistic full search for a population pk model. It largely reproduces the search described
 in `Li et al. <https://link.springer.com/article/10.1007/s10928-024-09932-9>`_
+The main new technique introduced is search for (simple) off diagonal OMEGA elements. This is easy in nlmixr, as
+setting an off diagonal element to 0 fixes it to that value. So, all that is needed to the search for 0 vs non-zero
+values. This is done just initial estimates for THETA were search in :ref:`Example 1 <nlmixr_ex_1_2Cmt_Inits>`. In this
+example, we'll search for a correlation between the eta on V and the eta on Cl.
+The templat code to set that initial estimate is:
 
-The search algorithm will be :ref:`Genetic Algorithm <GA_desc>`, which has been found to be the most general search
-algorithm. The estimation algorithm will be SAEM, which may have advantages (e.g., robustness to initial estimates)
-in this application (`Richardson et. al <https://www.nature.com/articles/s43856-025-01054-8>`_)
+::
+
+    eta.cl + eta.v ~ c(0.1, {CovCl_V[1]}, 0.1)
+
+and the token set is:
+
+::
+
+ 	"CovCl_V": [
+		[
+		 "0"
+		],
+		[
+			"0.01"
+	    ]
+	]
+
+Note that this logic can be extended to more complex searches, but the logic becomes very complex when some of the etas
+themselves are searched, changing the size of the matrix. More complex omega searches can be handled
+with the :ref:`Search omega nlmixr <search_omega_nlmixr>` method, and
+used in :ref:`Example 4 <nlmixr_GA_OMEGA_search>`
+The search algorithm will be :ref:`Genetic Algorithm <GA_desc>`, and using the SAEM algorithm for estimation. SAEM may have advantages (e.g., robustness to initial estimates) helpful in pyDarwin
+(`Richardson et. al <https://www.nature.com/articles/s43856-025-01054-8>`_)
 The base model for the search included between subject variability on Cl and V. The search space includes:
 
 *   1,2 or 3 compartments
-*   Between subject variability (log normal) on
+*   Between subject variability (log normal) on:
 
     *  Q
     *  peripheral volume 1
     *  Q2
     *  peripheral volume 2
 
-*   Between occasion variability on
+*   Between occasion variability on:
 
+    * V
+    * Cl
+    * Q
+
+*   V as a function of:
+
+    *   WT
+    *   Sex
+    *   Age
+    *   COV2 (a random number, uncorrelated with any parameters
+
+*   Cl as a function of:
+
+    *   WT
+    *   Sex
+    *   Age
+    *   Serum Creatinine
+
+*   WT as a predictor of:
+
+    *   Q
+    *   Q2
+    *   Vp
+    *   Vp2
+
+*   Additive residual Error
+.. _template file:
+
+********************
+The Template file
+********************
+The template file is given below:
 
 
 ::
 
     library(nlmixr2)
-    dataFile = "C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv"
-    estOptions <- "focei"
+    dataFile  <- "{data_dir}/dataWithPeriod.csv"
+    estOptions <- "saem"
 
     model <- function() {
       ini({
         ## You may label each parameter with a comment
-        tka <- log(1.1) # Log Ka
         tcl <- log(0.5) # Log Cl
         ## You may also label the preceding line with label("label text")
-        tv <- 3.45; label("log V")
-
+        tv <- 3.45
+        {CL~WT[1]}
+        {CL~AGE[1]}
+        {CMT[1]}
+        {V~WT[1]}
+        {V~SEX[1]}
+        {V~AGE[1]}
+        {V~COV2[1]}
+        {CL~SEX[1]}
+        {CL~SCR[1]}
+        {IOVV[1]}
+        {IOVCL[1]}
         ## the label("Label name") works with all models
-        eta.ka ~ 0.6
-        eta.cl ~ 0.3
-        eta.v ~ 0.1
+        eta.cl + eta.v ~ c(0.1, {CovCl_V[1]}, 0.1)
         prop.sd <- 0.1
+        {add.res[1]}
       })
       model({
-        ka <- exp(tka  + eta.ka)
-        cl <- exp(tcl  + eta.cl)
-        v <- exp(tv + eta.v)
-
-        linCmt() ~ prop(prop.sd)
+        cl <- exp(tcl {CL~WT[2]} {CL~AGE[2]} {CL~SEX[2]} {CL~SCR[2]} {IOVCL[2]} + eta.cl)
+        v <- exp(tv {V~WT[2]} {V~SEX[2]} {V~AGE[2]} {V~COV2[2]} {IOVV[2]} + eta.v )
+        {CMT[2]}
+        linCmt() ~ prop(prop.sd) {add.res[2]}
       })
     }
 
 
-As before, pyDarwin appends the following code to the generated candidate model code:
+
+As before, pyDarwin appends the following code to the generated candidate model code to run the model and collect
+the results:
 
 ::
 
     data <- read.csv(dataFile) # data file to be defined by user in template or tokens.json
     # as dataFile = path_to_data (literal)
-    fit <- nlmixr2(model, data, est = estOptions) # model MUST be alled model
+    fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model, and estimation options MUST be called estOptions
+    if(estOptions == "saem"){
+        fit <- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))
+    }
+
     library(jsonlite)
     library(stringr)
     ui <- nlmixr(model)
     nsigma <- nrow(ui$iniDf |> filter(!is.na(err) & !fix))
     nomega <- nrow(ui$iniDf |> filter(!is.na(neta1) & !fix))
     ntheta <- nrow(ui$iniDf |> filter(is.na(neta1) & is.na(err) & !fix))
-
+    OFV <- fit$objDf$OBJF
+    if(is.null(OFV)) OFV <- 9999999
     corr <- fit$cor
-    diag(corr) <- 0
-    corr <- abs(corr)
     condNum <- fit$conditionNumberCor
+    if(is.null(corr)) {
+      corr <- 9999
+      condNum <-  99999
+      Covar <- FALSE
+    }else{
+      diag(corr) <- 0
+      corr <- abs(corr)
+      Covar <- TRUE
+    }
     messages <- fit$runInfo
     messages <- str_remove_all(messages, fixed('"'))
-    json <- list(GOF = fit$objDf,
+    json <- list(OFV = OFV,
+                 Covar = Covar,
                  ntheta = ntheta,
                  nomega = nomega,
                  nsigma = nsigma,
@@ -91,99 +170,8 @@ As before, pyDarwin appends the following code to the generated candidate model 
     writeLines(Out, con = outFileName)
     save.image(file = EnvFileName)
 
-.. _template file: 
-
-********************
-The Template file
-********************
-
-This example will include covariates in addition to the search for a peripheral compartment, as in :ref:`Example 1 <nlmixr_ex_1_2Cmt_Inits>`.
-"V2~WT" will be the token stem for the dimension of the
-relationship between weight and a volume of distribution.
-
-These dimensions and the associated :ref:`token stem<token stem>` are:
-
-1. Effect of Weight on Volume ("V2~WT") - None or a power model.
-2. Effect of Weight on Clearance ("CL~WT") - None or a power model
-3. Adding a peripheral compartment.
-
-Covariate effects
-====================
-
-For the effect of Weight on Volume, we've chosen the :ref:`token stem<token stem>` of "V~WT". Two tokens will be
-required for this :ref:`token set<token set>`. The first will add the initial estimate in the ini function,
- 2nd will provide the code to add the effect of WT to the parameter (V or Cl). For V~WT, the tokens (in
-the template file will be:
 
 
-::
-
-     "{V~WT[1]}"
-         and
-     "{V~WT[2]}"
-
-    
-Two values (from the key:value pairs in the tokens.json file) to be substituted for {V~WT[1]} and
-{V~WT[2]} for **NO** relationship will be empty strings:
-
-::
-
-     ""
-         and
-     ""
-
-and the values to be substituted in for the presence of an effect of WT on V will be
-
-::
-
-     "dWTdV <- 0.5"
-         and
-     "+ dWTdV * (WT/70) "
-
-
-
-
-Final template file
-====================
-
-The template file can be downloaded here
-:download:`template file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs/template.txt>`,
-
-As the search space is small (and the run time is fast), we'll perform an exhaustive search.
-The final template file for Example 1 is given below.
-
-::
-
-    library(nlmixr2)
-
-    dataFile  <- "{project_dir}/data.csv"
-    estOptions <- "focei"
-
-    model <- function() {
-        ini({
-        ## You may label each parameter with a comment
-        tka <- log(1.1) # Log Ka
-        tcl <- log(0.5) # Log Cl
-        ## This works with interactive models
-        ## You may also label the preceding line with label("label text")
-        tv <- 3.45; label("log V")
-        {CMT[1]}
-        {V~WT[1]}
-        {CL~WT[1]}
-        ## the label("Label name") works with all models
-        eta.ka ~ 0.6
-        eta.cl ~ 0.3
-        eta.v ~ 0.1
-        prop.sd <- 0.1
-    })
-    model({
-        ka <- exp(tka {V~WT[2]} + eta.ka)
-        cl <- exp(tcl {CL~WT[2]} + eta.cl)
-        v <- exp(tv + eta.v)
-        {CMT[2]}
-        linCmt() ~ prop(prop.sd)
-      })
-    }
 
     
 .. _tokens File:
@@ -192,45 +180,269 @@ The final template file for Example 1 is given below.
 The Tokens file
 ******************
 
-Example 1 tokens file: The tokens.json file can be downloaded here
-:download:`tokens.json file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs/tokens.json>`,
+Example 3 tokens file: The tokens.json file can be downloaded here
+:download:`tokens.json file <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/tokens.json>`,
 and is given below
 
 
 ::
 
     {
-	"V~WT": [
-		[
-		  "",
-		  ""
-		],
-		[
-		  "dWTdV <- 0.5",
-          "+ dWTdV * (WT/70) "
-	    ]
-	],
- 	"CL~WT": [
-		[
-		 "",
-		 ""
-		],
-		[
-		  "dWTdCl <- 0.5",
-          "+ dWTdCl * (WT/70) "
-	    ]
-	],
-	"CMT": [
-	  [
-		"",
-		""
-	  ],
-      [
-		"tq  <- log(2)     # Log intercompartmental clearance \n       tvp <- log(40)    # Log peripheral volume",
-		"q  <- exp(tq) \n vp <- exp(tvp)"
-	  ]
-    ]
+        "V~WT": [
+            [
+              "",
+              ""
+            ],
+            [
+              "dWTdV <- 0.5",
+              "+ dWTdV * (WT/70) "
+            ]
+        ],
+        "V~SEX": [
+            [
+              "",
+              ""
+            ],
+            [
+              "dVdSEX <- 0.05",
+              "+ dVdSEX * SEX "
+            ]
+        ],
+
+        "V~AGE": [
+            [
+              "",
+              ""
+            ],
+            [
+              "dVdAGE <- 0.1",
+              "+ dVdAGE * (AGE/60) "
+            ]
+        ],
+        "V~COV2": [
+            [
+              "",
+              ""
+            ],
+            [
+              "dVdCov2 <- 0.1",
+              "+ dVdCov2 * (COV2/15.4) "
+            ]
+        ],
+        "CL~WT": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dCldWT <- 0.5",
+              "+ dCldWT * (WT/70) "
+            ]
+        ],
+        "CL~AGE": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dCLdAGE <- -0.1",
+              "+ dCLdAGE * (AGE/60) "
+            ]
+        ],
+        "CL~SEX": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dCldSEX <- 0.1",
+              "+ dCldSEX * SEX "
+            ]
+        ],
+        "CL~SCR": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dCldSCR<- -0.1",
+              "+ dCldSCR * SCR "
+            ]
+        ],
+        "Q~WT": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dQdWT <- 0.5",
+              "+ dQdWT * (WT/70) "
+            ]
+        ],
+        "Q2~WT": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dQ2dWT <- 0.5",
+              "+ dQ2dWT * (WT/70) "
+            ]
+        ],
+        "vp~WT": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dvpdWT <- 0.5",
+              "+ dvpdWT * (WT/70) "
+            ]
+        ],
+        "vp2~WT": [
+            [
+             "",
+             ""
+            ],
+            [
+              "dvp2dWT <- 0.5",
+              "+ dvp2dWT * (WT/70) "
+            ]
+        ],
+        "IOVV": [
+            [
+             "",
+             ""
+            ],
+            [
+              "iov.v ~ 0.1 | OCC", "+ iov.v"]
+        ],
+        "CovCl_V": [
+            [
+             "0"
+            ],
+            [
+                "0.01"
+            ]
+        ],
+
+        "IOVCL": [
+            [
+             "",
+             ""
+            ],
+            [
+              "iov.cl ~ 0.1 | OCC",
+              "+ iov.cl"
+            ]
+        ],
+        "IOVQ": [
+            [
+             "",
+             ""
+            ],
+            [
+              "iov.q ~ 0.1 | OCC",
+              "+ iov.q"
+            ]
+        ],
+        "CMT": [
+          [
+            "",
+            ""
+          ],
+          [
+            [
+                "tq  <- log(2)     # Log intercompartmental clearance ",
+                "tvp <- log(40)    # Log peripheral volume",
+                "{IOVQ[1]}",
+                "{Q~WT[1]}",
+                "{vp~WT[1]}",
+                "{q.eta[1]}",
+                "{vp.eta[1]}"
+            ],
+            [
+                "q  <- exp(tq {Q~WT[2]} {IOVQ[2]} {q.eta[2]})",
+                "vp <- exp(tvp {vp~WT[2]} {vp.eta[2]})"
+            ]
+          ],
+          [
+            [
+                "tq  <- log(2)     # Log intercompartmental clearance ",
+                "tvp <- log(40)    # Log peripheral volume",
+                "tq2 <- log(0.5)",
+                "tvp2 <- log(4.0)",
+                "{IOVQ[1]}",
+                "{Q~WT[1]}",
+                "{vp~WT[1]}",
+                "{Q2~WT[1]}",
+                "{vp2~WT[1]}",
+                "{q.eta[1]}",
+                "{vp.eta[1]}",
+                "{q2.eta[1]}",
+                "{vp2.eta[1]}"
+            ],
+            [
+                "q  <- exp(tq {Q~WT[2]} {IOVQ[2]} {q.eta[2]})",
+                "vp <- exp(tvp {vp~WT[2]}  {vp.eta[2]})",
+                "q2 <- exp(tq2 {Q2~WT[2]} {q2.eta[2]})",
+                "vp2 <- exp(tvp2 {vp2~WT[2]}  {vp2.eta[2]})"
+            ]
+          ]
+        ] ,
+        "add.res": [
+            [
+                "",
+                ""
+            ],
+            [
+                "add.sd <- 1",
+                "+ add(add.sd)"
+            ]
+        ],
+        "q.eta": [
+            [
+                "",
+                ""
+            ],
+            [
+               "eta.q ~ 0.1",
+                "+ eta.q"
+            ]
+        ],
+        "vp.eta": [
+            [
+                "",
+                ""
+            ],
+            [
+                "eta.vp ~ 0.1",
+                "+ eta.vp"
+            ]
+        ],
+        "q2.eta": [
+            [
+                "",
+                ""
+            ],
+            [
+                "eta.q2 ~ 0.1",
+                "+ eta.q2"
+            ]
+        ],
+        "vp2.eta": [
+            [
+                "",
+                ""
+            ],
+            [
+                "eta.vp2 ~ 0.1",
+                "+ eta.vp2"
+            ]
+        ]
     }
+
+
 
 
 .. _The Options File:
@@ -239,17 +451,41 @@ and is given below
 The Options file
 *****************
 
-Example 1 :ref:`Options file <options file>`
-:download:`options <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs/options.json>`,
+Example 3 :ref:`Options file <options file>`
+:download:`options <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GFA_DMAG/options.json>`,
 The options file will likely need to be edited, as the path to Rscript.exe should be set to the local path.
 
 ::
 
     {
         "author": "Mark Sale",
-        "algorithm": "EX",
+        "algorithm": "GA",
 
 
+        "GA": {
+            "crossover_rate": 0.95,
+            "elitist_num": 4,
+            "mutation_rate": 0.95,
+            "attribute_mutation_probability": 0.1,
+            "mutate": "flipBit",
+            "niche_penalty": 20,
+            "selection": "tournament",
+            "selection_size": 2,
+            "sharing_alpha": 0.1,
+            "crossover_operator": "cxOnePoint"
+        },
+
+        "random_seed": 11,
+        "population_size": 80,
+        "num_parallel": 4,
+        "num_generations": 7,
+
+
+        "downhill_period": 3,
+        "num_niches": 2,
+        "niche_radius": 2,
+        "local_2_bit_search": true,
+        "final_downhill_search": true,
         "engine_adapter": "nlmxr",
         "num_parallel": 2,
         "crash_value": 99999999,
@@ -277,26 +513,22 @@ The options file will likely need to be edited, as the path to Rscript.exe shoul
         "model_run_timeout": 1200
     }
 
-Penalties
-====================
 
-The penalties are set to the same values as in
+
 
 The data file
 ====================
 
-Example 2: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/EX_1_2Cmt_Covs/data.csv>`
-  
+Example 3: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/data_withPeriod.csv>`
 
 ******************
 Execute Search
 ******************
-
 Usage details for starting a search in ``pyDarwin`` can be found :ref:`here<Execution>`.
 
 See :ref:`"Examples"<examples_target>` for additional details about accessing example files.
 
-Initialization of the run should generate output similar to this:
+Initialization of the run should generate outpust similar to this:
 
 ::
 

@@ -55,7 +55,6 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="Install.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Usage.html">Usage</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Examples.html">Examples</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Options List</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#description">Description</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#aliases">Aliases</a><ul>
@@ -484,7 +483,7 @@ similar to other models in the current generation.</div>
 </li>
 </ul>
 </div></blockquote>
-<ul id="search-omega-bands-options-desc">
+<span id="nlmixr-search-etas-init"></span><span id="nlmixr-search-etas"></span><span id="search-omega-nlmixr"></span><ul id="search-omega-bands-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">search_omega_bands</span> – <em>boolean</em>: Set to <code class="docutils literal notranslate"><span class="pre">true</span></code> to search omega bands.</div>
 <div class="line"><em>Default</em>: false</div>
@@ -530,7 +529,7 @@ similar to other models in the current generation.</div>
 <ul id="random-seed-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">random_seed</span> – <em>positive int</em>: A seed value for random number generator. Used by all machine learning algorithms.</div>
-<div class="line">The random_seed is also used to generate off-diagonal estimates when <span class="xref std std-ref">Searching Omega Structure</span>, regardless if using one of the machine learning algorithms or performing an <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">Exhaustive Search</span></a>.</div>
+<div class="line">The random_seed is also used to generate off-diagonal estimates when <a class="reference internal" href="Usage.html#omega-search-usage-target"><span class="std std-ref">Searching Omega Structure</span></a>, regardless if using one of the machine learning algorithms or performing an <a class="reference internal" href="Algorithms.html#ex-desc"><span class="std std-ref">Exhaustive Search</span></a>.</div>
 </div>
 </li>
 </ul>
@@ -928,7 +927,7 @@ The two bit local search substantially increases the robustness of the search. A
 </ul>
 <ul id="remove-temp-dir-options-desc">
 <li><div class="line-block">
-<div class="line"><span class="opt-name">remove_temp_dir</span> – <em>boolean</em>: Whether to delete entire <a href="#id15"><span class="problematic" id="id16">:mono_ref:`temp_dir &lt;temp_dir_options_desc&gt;`</span></a> after the search is finished or stopped. Doesn’t have any effect when search is <span class="xref std std-ref">run on a grid</span>.</div>
+<div class="line"><span class="opt-name">remove_temp_dir</span> – <em>boolean</em>: Whether to delete entire <a href="#id15"><span class="problematic" id="id16">:mono_ref:`temp_dir &lt;temp_dir_options_desc&gt;`</span></a> after the search is finished or stopped. Doesn’t have any effect when search is <a class="reference internal" href="Usage.html#grid-execution"><span class="std std-ref">run on a grid</span></a>.</div>
 <div class="line"><em>Default</em>: <code class="docutils literal notranslate"><span class="pre">false</span></code></div>
 </div>
 </li>
@@ -1055,7 +1054,7 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <ul id="generic-grid-adapter-options-desc">
 <li><div class="line-block">
 <div class="line"><span class="opt-name">generic_grid_adapter</span> – <em>JSON</em>: These settings are necessary only when you use <code class="docutils literal notranslate"><span class="pre">darwin.GridRunManager</span></code> as <a href="#id53"><span class="problematic" id="id54">:mono_ref:`model_run_man &lt;model_run_man_options_desc&gt;`</span></a>.</div>
-<div class="line">Examples for different workload managers can be found <span class="xref std std-ref">here</span></div>
+<div class="line">Examples for different workload managers can be found <a class="reference internal" href="Usage.html#generic-grid-adapter-examples"><span class="std std-ref">here</span></a></div>
 <div class="line">For local runs this entire section is ignored.</div>
 </div>
 </li>
@@ -1064,7 +1063,7 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <div><ul>
 <li><div class="line-block">
 <div class="line"><span class="opt-name">python_path</span> <sup>required</sup> – <em>string</em>: Path to your Python interpreter, preferably to the instance of the interpreter located in <a class="reference internal" href="Install.html#install-python-venv"><span class="std std-ref">virtual environment</span></a> where pyDarwin is deployed. The path must be available to all grid nodes that run jobs.</div>
-<div class="line">Alternatively it may be set to a <span class="xref std std-ref">custom script</span>.</div>
+<div class="line">Alternatively it may be set to a <a class="reference internal" href="Usage.html#customizing-python-script"><span class="std std-ref">custom script</span></a>.</div>
 </div>
 </li>
 </ul>
@@ -1084,7 +1083,7 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <li><div class="line-block">
 <div class="line"><span class="opt-name">submit_search_command</span> <sup>required</sup> – <em>string</em>: A command that submits search job to the grid queue. Similar to <code class="docutils literal notranslate"><span class="pre">submit_command</span></code>, but for entire search.</div>
 <div class="line">Example: <code class="docutils literal notranslate"><span class="pre">qsub</span> <span class="pre">-b</span> <span class="pre">y</span> <span class="pre">-cwd</span> <span class="pre">-o</span> <span class="pre">{project_stem}_out.txt</span> <span class="pre">-e</span> <span class="pre">{project_stem}_err.txt</span> <span class="pre">-N</span> <span class="pre">'{project_name}'</span></code></div>
-<div class="line">Required only for <span class="xref std std-ref">grid search</span>.</div>
+<div class="line">Required only for <a class="reference internal" href="Usage.html#running-grid-search"><span class="std std-ref">grid search</span></a>.</div>
 <div class="line">Available aliases are: <a class="reference internal" href="#common-aliases"><span class="std std-ref">all common aliases</span></a>, <a class="reference internal" href="#darwin-cmd-alias"><span class="std std-ref">{darwin_cmd}</span></a>.</div>
 </div>
 </li>
@@ -1152,7 +1151,7 @@ and <a class="reference internal" href="api/darwin.html#darwin.MemoryModelCache.
 <span id="id59"></span><h3>Common aliases<a class="headerlink" href="#common-aliases" title="Link to this heading"></a></h3>
 <div class="line-block">
 <div class="line">These aliases are applicable to several different options, so it’s easier to refer to them as a group.</div>
-<div class="line">They also can be used in <span class="xref std std-ref">templates</span>.</div>
+<div class="line">They also can be used in <a class="reference internal" href="Usage.html#template-file-target"><span class="std std-ref">templates</span></a>.</div>
 </div>
 <blockquote id="project-dir-alias">
 <div><ul>

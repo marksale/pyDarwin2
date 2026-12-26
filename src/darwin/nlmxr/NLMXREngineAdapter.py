@@ -28,6 +28,75 @@ class NLMXREngineAdapter(ModelEngineAdapter):
     def get_engine_name() -> str:
         return 'nlmxr'
 
+    import re
+
+    import re
+
+    def extract_eta_inits(model_code, eta_list):
+     """"
+     eta_list = ['eta.v', 'eta.cl', 'eta.ka']
+     estimates, modified_model = extract_eta_inits(
+    model_code, eta_list)
+    print(modified_model)
+     """
+        match = re.search(r'ini\s*\{(.*?)\}', model_code, re.DOTALL)
+
+        if not match:
+            return {}, model_code
+
+        ini_block = match.group(1)
+        results = {}
+
+        # Extract estimates and comment out original lines
+        for eta in eta_list:
+            pattern = (
+                rf'^(\s*)({re.escape(eta)}\s*~\s*'
+                rf'([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?).*)$'
+            )
+
+            def comment_line(m):
+                results[eta] = float(m.group(3))
+                return m.group(1) + '# ' + m.group(2)
+
+            ini_block = re.sub(
+                pattern, comment_line, ini_block,
+                flags=re.MULTILINE | re.IGNORECASE
+            )
+
+        # Construct covariance matrix
+        covariance_terms = []
+
+        for i in range(len(eta_list)):
+            for j in range(i + 1):
+                if i == j:
+                    covariance_terms.append(str(results[eta_list[i]]))
+                else:
+                    covariance_terms.append(
+                        '{' + eta_list[j].replace('eta.', 'eta.') +
+                        eta_list[i].replace('eta.', '') + '[1]}'
+                    )
+
+        eta_names = ' + '.join(eta_list)
+
+        covariance_code = (
+                f'\n    {eta_names} ~ c('
+                + ', '.join(covariance_terms)
+                + ')'
+        )
+
+        # Insert covariance specification at end of ini block
+        ini_block = ini_block.rstrip() + '\n' + covariance_code + '\n'
+
+        modified_code = (
+                model_code[:match.start(1)]
+                + ini_block
+                + model_code[match.end(1):]
+        )
+
+        return results, modified_code
+
+
+
     @staticmethod
     def init_template(template: Template):
         template_text = template.template_text
