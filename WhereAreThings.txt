@@ -37,3 +37,26 @@ Note that Modelrun.py copies Rcode.R, needs to revert to old version
 Basic control file (without matching THETA indices) is done in ModelEngineAdapter::make_control
 
 errors collected from _get_error_messages in ModelRun.py.
+
+omega band: NONMEM, setting gene_max and gene_length
+  for EX, in _init_omega_search
+  template.gene_max.append
+  template.omega_band_pos 
+  
+ in template get_search_space_coordinates:
+ num_groups = self.get_search_space_coordinates()
+ omega_band_pos set in darwinApp:
+	if template.omega_band_pos is None:
+    template.omega_band_pos = len(template.gene_max) - 1
+ in get_search_space_coordinates:
+	num_groups = [list(range(len(token_group))) for token_group in self.tokens.values()]
+	this is tokens only, not omega
+   then:
+   num_groups.append adds for omega
+ 
+ 
+ nlmxr:
+ set omega_band_pos in DarwinApp::_init_omega_search,
+	  if options.engine_adapter.startswith('nlmxr') and template.omega_band_pos is None:
+            template.omega_band_pos = len(template.gene_max) - 1
+            

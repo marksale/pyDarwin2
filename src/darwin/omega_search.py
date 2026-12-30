@@ -20,12 +20,8 @@ def apply_omega_bands(control: str, model_code: ModelCode, omega_band_pos: int, 
     if not options.search_omega_blocks:
         return control, bands
 
-    if nlme:
-        band_width = []
-        mask_idx = model_code.IntCode[omega_band_pos:]
-    else:
-        band_width = model_code.IntCode[omega_band_pos::2]
-        mask_idx = model_code.IntCode[omega_band_pos + 1::2]
+    band_width = model_code.IntCode[omega_band_pos::2]
+    mask_idx = model_code.IntCode[omega_band_pos + 1::2]
 
     # need to know where the band width is specified, rest is omega submatrices
     control, band_arr = set_bands_impl(control, band_width, mask_idx)

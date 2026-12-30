@@ -148,7 +148,11 @@ def init_search(model_template: Template) -> bool:
     if not _check_tokens(model_template, adapter):
         return False
 
-    _init_omega_search(model_template, adapter)
+    if options.engine_adapter == 'nonmem':
+        _init_omega_searchNONMEM(model_template, adapter)
+
+    if options.engine_adapter == 'nlmxr':
+        _init_omega_searchNLMXR(model_template, adapter)
 
     adapter.init_template(model_template)
 
@@ -349,28 +353,23 @@ def _has_omega_search(tokens: OrderedDict, pattern: str) -> bool:
     return False
 
 
-def _init_omega_search(template: darwin.Template, adapter: darwin.ModelEngineAdapter):
+def _init_omega_searchNONMEM(template: darwin.Template, adapter: darwin.ModelEngineAdapter):
     """
     see if Search_OMEGA and omega_band_width are in the token set
     if so, find how many bits needed for band width, and add that gene
     final gene in genome is omega band width, values 0 to max omega size -1
     """
 
-    if options.engine_adapter.startswith('nonmem') or options.engine_adapter.startswith('nlmxr'):
-        options.search_omega_blocks = options.get('search_omega_bands', False)
+    options.search_omega_blocks = options.get('search_omega_bands', False)
 
-        if options.search_omega_blocks and options.random_seed is None:
-            raise DarwinError('random_seed is required for omega band search')
+    if options.search_omega_blocks and options.random_seed is None:
+        raise DarwinError('random_seed is required for omega band search')
 
-        options.max_omega_band_width = options.get('max_omega_band_width', 1)
+    options.max_omega_band_width = options.get('max_omega_band_width', 1)
 
-        if options.search_omega_blocks and options.max_omega_band_width < 1:
-            log.warn('max_omega_band_width must be at least 1, omitting omega band width search')
-            options.search_omega_blocks = False
-
-    elif options.engine_adapter.startswith('nlme'):
-        options.search_omega_blocks = options.get('search_omega_blocks', False)
-        options.max_omega_band_width = None
+    if options.search_omega_blocks and options.max_omega_band_width < 1:
+        log.warn('max_omega_band_width must be at least 1, omitting omega band width search')
+        options.search_omega_blocks = False
 
     options.search_omega_sub_matrix = False
 
@@ -473,6 +472,127 @@ def _init_omega_search(template: darwin.Template, adapter: darwin.ModelEngineAda
 
         if template.omega_band_pos is None:
             template.omega_band_pos = len(template.gene_max) - 1
+
+
+def _init_omega_searchNLMXR(template: darwin.Template, adapter: darwin.ModelEngineAdapter):
+    """
+    support of specif correlations
+    """
+
+    options.search_omega_blocks = options.get('search_omega_bands', False)
+
+    if options.search_omega_blocks and options.random_seed is None:
+        raise DarwinError('random_seed is required for omega band search')
+
+    options.max_omega_band_width = options.get('max_omega_band_width', 1)
+
+    if options.search_omega_blocks and options.max_omega_band_width < 1:
+        log.warn('max_omega_band_width must be at least 1, omitting omega band width search')
+        options.search_omega_blocks = False
+
+
+    options.search_omega_sub_matrix = False
+
+    if not options.search_omega_blocks:
+        return
+
+    omega_search_limit = options.get('OMEGA_SEARCH_LIMIT', 16)
+    options.OMEGA_SEARCH_LIMIT = omega_search_limit
+
+    options.individual_omega_search = options.get('individual_omega_search', True)
+
+    if options.individual_omega_search and _has_omega_search(template.tokens, adapter.get_omega_search_pattern()):
+        log.warn('Token file contains omega search blocks, turning individual omega search off')
+        options.individual_omega_search = False
+
+    max_len_config = options.get('max_omega_search_len', None)
+
+    if max_len_config is not None and max_len_config < 2:
+        log.warn(f"max_omega_search_len must be [2, {omega_search_limit}], disabling omega search")
+        options.search_omega_blocks = False
+
+        return
+
+    max_len_config = max_len_config or 0
+
+    if max_len_config > omega_search_limit:
+        log.warn(f"max_omega_search_len is too big, resetting to {omega_search_limit}")
+        max_len_config = omega_search_limit
+
+    max_len = max_len_config
+    max_lens = []
+
+    # calculate it if it wasn't set, or if it was set and individual search was requested
+    if not max_len or options.individual_omega_search:
+        (max_len, max_lens) = adapter.get_max_search_block(template)
+
+        if max_len > 0 and not max_len_config:
+            log.message(f"Calculated max omega search length = {max_len}")
+
+    if max_len > omega_search_limit:
+        # if it was calculated for uniform (not individual) search
+        if not max_len_config and not options.individual_omega_search:
+            log.warn(f"max omega search length is too big, resetting to {omega_search_limit}")
+            max_len = omega_search_limit
+
+    # if individual search was requested and the max len was set, make all the lengths equal
+    if options.individual_omega_search and max_len_config:
+        max_lens = [max_len_config] * len(max_lens)
+
+    if max_len < 2:
+        log.warn(f"max omega search length must be [2, {omega_search_limit}], disabling omega search")
+        options.search_omega_blocks = False
+
+    # if not individual_omega_search, max_omega_search_lens contains the only value, and omega_idx is always 0
+    options.max_omega_search_lens = max_lens or [max_len]
+    options.max_omega_search_len = max_len_config if max_len_config else max_len
+
+    if not options.search_omega_blocks:
+        return
+
+    options.search_omega_sub_matrix = options.get('search_omega_sub_matrix', False)
+    options.max_omega_sub_matrix = options.get('max_omega_sub_matrix', 4)
+
+    if options.search_omega_sub_matrix and options.max_omega_sub_matrix < 2:
+        log.warn('max_omega_sub_matrix must be at least 2, omitting search_omega_sub_matrix')
+        options.search_omega_sub_matrix = False
+
+    (can_search, err) = adapter.can_omega_search(template.template_text)
+
+    if not can_search:
+        log.warn(f"{err} Turning off OMEGA search.")
+
+        options.search_omega_blocks = False
+        options.search_omega_sub_matrix = False
+
+        return
+
+    if options.max_omega_band_width is not None:
+        log.message(f"Including search of band OMEGA, with width up to {options.max_omega_band_width}")
+
+    if options.search_omega_sub_matrix:
+        log.message(f"Including search for OMEGA submatrices, with size up to {options.max_omega_sub_matrix}")
+
+    for i in options.max_omega_search_lens:
+        if options.max_omega_band_width is not None:
+            # if no submatrices add no-block mask as band_width = 0
+            extra_band = 0 if options.search_omega_sub_matrix else 1
+
+            # this is the number of off diagonal bands (diagonal is NOT included)
+            template.gene_max.append(options.max_omega_band_width - 1 + extra_band)
+            template.gene_length.append(math.ceil(math.log(options.max_omega_band_width + extra_band, 2)))
+
+            if template.omega_band_pos is None:
+                template.omega_band_pos = len(template.gene_max) - 1
+
+        size = len(get_omega_block_masks(i))
+
+        template.gene_max.append(size - 1)
+        template.gene_length.append(math.ceil(math.log(size, 2)))
+
+        if template.omega_band_pos is None:
+            template.omega_band_pos = len(template.gene_max) - 1
+
 
 
 def _check_tokens(model_template: Template, adapter: ModelEngineAdapter) -> bool:

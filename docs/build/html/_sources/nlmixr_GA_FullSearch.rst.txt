@@ -519,7 +519,7 @@ The options file will likely need to be edited, as the path to Rscript.exe shoul
 The data file
 ====================
 
-Example 3: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/data_withPeriod.csv>`
+Example 3: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/datawithPeriod.csv>`
 
 ******************
 Execute Search

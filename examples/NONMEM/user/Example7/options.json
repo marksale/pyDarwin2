@@ -1,8 +1,25 @@
 {
   "author": "Certara",
   "algorithm": "EX",
+   "GA": {
+        "crossover_rate": 0.95,
+        "elitist_num": 1,
+        "mutation_rate": 0.95,
+        "attribute_mutation_probability": 0.1,
+        "mutate": "flipBit",
+        "niche_penalty": 20,
+        "selection": "tournament",
+        "selection_size": 2,
+        "sharing_alpha": 0.1,
+        "crossover_operator": "cxOnePoint"
+    },
+
+    "random_seed": 11,
+    "population_size": 4,
+    "num_parallel": 4,
+    "num_generations": 7,
   "exhaustive_batch_size": 500,
-  "num_parallel": 4,
+  "num_parallel": 1,
   "crash_value": 99999999,
   "random_seed": 11,
   "penalty": {
@@ -15,11 +32,10 @@
     "condition_number": 100,
     "non_influential_tokens": 0.00001
   },
-  "search_omega_bands": true,
-  "max_omega_band_width": 1,
-  "search_omega_sub_matrix": true,
-  "max_omega_sub_matrix": 2,
+  "search_omega_bands": true, 
+  "max_omega_band_width": 2,
+  "search_omega_sub_matrix": false, 
   "remove_run_dir": false,
-  "nmfe_path": "c:/nm74g64/util/nmfe74.bat",
+  "nmfe_path": "c:/nm76g64/util/nmfe76.bat",
   "model_run_timeout": 1200
 }

@@ -519,7 +519,7 @@ The options file will likely need to be edited, as the path to Rscript.exe shoul
 The data file
 ====================
 
-Example 3: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/data_withPeriod.csv>`
+Example 3: :download:`data files <https://github.com/marksale/pyDarwin2/tree/master/examples/NLMXR/user/closed_form/GA_DMAG/dataWithPeriod.csv>`
 
 ******************
 Execute Search
@@ -528,65 +528,48 @@ Usage details for starting a search in ``pyDarwin`` can be found :ref:`here<Exec
 
 See :ref:`"Examples"<examples_target>` for additional details about accessing example files.
 
-Initialization of the run should generate outpust similar to this:
+Initialization of the run should generate output similar to w
 
 ::
 
-    [08:16:23] Running pyDarwin2 v0.1.0
-    [08:16:23] Changing directory to C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs
-    [08:16:23] Options file found at options.json
-    [08:16:23] Preparing project working folder...
-    [08:16:23] Preparing project output folder...
-    [08:16:23] Preparing project temp folder...
-    [08:16:23] Model run priority is below_normal
-    [08:16:23] Using darwin.MemoryModelCache
-    [08:16:23] Writing intermediate output to C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/output\results.csv
-    [08:16:23] Models will be saved in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/working\models.json
-    [08:16:23] Template file found at template.txt
-    [08:16:23] Tokens file found at tokens.json
-    [08:16:23] Algorithm: EX
-    [08:16:23] Engine: NLMXR
-    [08:16:23] random_seed: 17389361
-    [08:16:23] use_effect_limit: False
-    [08:16:23] Project dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs
-    [08:16:23] Data dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs
-    [08:16:23] Project working dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/working
-    [08:16:23] Project temp dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/run
-    [08:16:23] Project output dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/output
-    [08:16:23] Key models dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/working\key_models
-    [08:16:23] Search space size: 8
-    [08:16:24] nlmixr2 is installed
-    [08:16:24] Search start time: Mon Dec 21 08:16:24 2026
-    [08:16:24] Not using Post Run R code
-    [08:16:24] Not using Post Run Python code
-    [08:16:24] Checking files in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs\run\0\2
-    [08:16:24] Data set # 1 was found: C:/pyDarwin2/examples/nlmxr/user/closed_form/EX_1_2Cmt_Covs/data.csv
-    [08:16:46] Iteration =     0, Model     2,           Done,    fitness =   -25.150,  message = No important warnings
+    [08:05:34] Running pyDarwin2 v0.1.0
+    [08:05:34] Changing directory to C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG
+    [08:05:34] Options file found at options.json
+    [08:05:34] Preparing project working folder...
+    [08:05:34] Preparing project output folder...
+    [08:05:34] Preparing project temp folder...
+    [08:05:34] Model run priority is below_normal
+    [08:05:34] Using darwin.MemoryModelCache
+    [08:05:34] Writing intermediate output to C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/output\results.csv
+    [08:05:34] Models will be saved in C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/working\models.json
+    [08:05:34] Template file found at template.txt
+    [08:05:34] Tokens file found at tokens.json
+    [08:05:34] Algorithm: GA
+    [08:05:34] Engine: NLMXR
+    [08:05:34] Population size: 80
+    [08:05:34] num_generations: 7
+    [08:05:34] random_seed: 11
+    [08:05:34] use_effect_limit: False
+    [08:05:34] Project dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG
+    [08:05:34] Data dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG
+    [08:05:34] Project working dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/working
+    [08:05:34] Project temp dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/run
+    [08:05:34] Project output dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/output
+    [08:05:34] Key models dir: C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG/working\key_models
+    [08:05:34] Search space size: 6291456
+    [08:05:34] Estimated number of models to run: 2906
+    [08:05:34] nlmixr2 is installed
+    [08:05:34] Search start time: Sat Dec 26 08:05:34 2026
+    [08:05:34] Starting generation 1
+    [08:05:35] Not using Post Run R code
+    [08:05:35] Not using Post Run Python code
+    [08:05:35] Checking files in C:\pyDarwin2\examples\nlmxr\user\closed_form\GA_DMAG\run\1\01
+    [08:05:35] Data set # 1 was found: C:/pyDarwin2/examples/nlmxr/user/closed_form/GA_DMAG/dataWithPeriod.csv
+    [08:10:14] Generation =     1, Model     1,           Done,    fitness = 10399.696,  message = No important warnings
+    [08:16:53] Generation =     1, Model     2,           Done,    fitness =  9416.823,  message = No important warnings
+    [08:20:20] Generation =     1, Model     3,           Done,    fitness =  9649.299,  message = No important warnings
+    [08:23:46] Generation =     1, Model     4,           Done,    fitness =  9995.900,  message = No important warnings
+    [08:24:41] Generation =     1, Model     5,           Done,    fitness =  9399.180,  message = No important warnings
 
-It is important to notice that the temp directory (temp_dir) is listed and since:
-    
-    ::
 
-        "remove_temp_dir": false,
-
-is set to false in the options file, all key NONMEM outputs are saved. This temp directory is where you should look for the output after the
-inevitable errors.
-During the search, the current, interim best model files can be found in the working dir, along with the messages (same content as output 
-to console) and a models.json file that can be used to restart searches that are interrupted. 
-The final outputs will be found in the Project output dir. 
-At the end of the run, the output should look like:
-
-::
-        
-    [[08:17:32] Iteration =     0, Model     7,           Done,    fitness =   282.254,  message = No important warnings, error = last objective function was not at minim
-    [08:17:32] Iteration =     0, Model     8,           Done,    fitness =   291.551,  message = No important warnings, error = last objective function was not at minim
-    [08:17:32] Current Best fitness = -25.149600000000007
-    [08:17:32] Final output from best model is in C:\pyDarwin2\examples\nlmxr\user\closed_form\EX_1_2Cmt_Covs/output\FinalResultFile.out
-    [08:17:32] Number of considered models: 8
-    [08:17:32] Number of models that were run during the search: 8
-    [08:17:32] Number of unique models to best model: 1
-    [08:17:32] Time to best model: 0.4 minutesFHEER
-    [08:17:32] Best overall fitness: -25.149600, iteration 0, model 2
-    [08:17:32] Elapsed time: 1.1 minutes
-
-The final best model files and a list of all runs (results.csv) can be found in the output folder. 
+The final best model files and a list of all runs (results.csv) can be found in the output folder.

@@ -174,14 +174,13 @@ class Options:
 
         if not os.path.isabs(self.working_dir):
             raise DarwinError('working_dir must be an absolute path')
-
         project_dir_alias = {'project_dir': self.project_dir, 'working_dir': self.working_dir}
 
         self.isMOGA = self.algorithm == 'MOGA' or self.algorithm == 'MOGA3'
         self.isMOGA3 = self.algorithm == 'MOGA3'
         self.isGA = self.algorithm == 'GA'
         self.isPSO = self.algorithm == 'PSO'
-        self.isPSO = self.algorithm == 'FABE'
+        self.isFABE = self.algorithm == 'FABE'
 
         self.data_dir = utils.apply_aliases(opts.get('data_dir'), project_dir_alias) or self.project_dir
         self.output_dir = utils.apply_aliases(opts.get('output_dir'), project_dir_alias) \
@@ -223,6 +222,15 @@ class Options:
 
         self.effect_limit = opts.get('effect_limit', -1)
         self.use_effect_limit = self.effect_limit > 0
+
+        if options.engine_adapter != 'nonmem' and 'search_omega_sub_matrix' in self._options:
+            log.warn('search_omega_sub_matrix only available for NONMEM, turning of search omega sub matrix')
+            self._options['search_omega_sub_matrix'] = False
+
+        if options.algorithm == 'GA' and self._options['GA']['elitist_num'] > (self._options['population_size'] - 1):
+            text = f"elitist_num > population_size - 1, setting elitist_num to population_size - 1, {self._options['population_size'] - 1}"
+            log.warn(text)
+            self._options['GA']['elitist_num'] = self._options['population_size'] - 1
 
         if (options.engine_adapter != 'nonmem' or options.algorithm not in ['GA', 'MOGA', 'MOGA3']) and self.use_effect_limit:
             log.warn('Can only use effect_limit with GA/MOGA/MOGA3 and NONMEM, turned off')

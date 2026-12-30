@@ -33,12 +33,6 @@ class NLMXREngineAdapter(ModelEngineAdapter):
     import re
 
     def extract_eta_inits(model_code, eta_list):
-     """"
-     eta_list = ['eta.v', 'eta.cl', 'eta.ka']
-     estimates, modified_model = extract_eta_inits(
-    model_code, eta_list)
-    print(modified_model)
-     """
         match = re.search(r'ini\s*\{(.*?)\}', model_code, re.DOTALL)
 
         if not match:
@@ -333,7 +327,7 @@ fit <- nlmixr2(model, data, est = estOptions) # model MUST be called model, and 
 if(estOptions == "saem"){
     fit <- addCwres(fit, focei = TRUE, updateObject = TRUE, envir = parent.frame(1))
 }
-
+ 
 library(jsonlite)
 library(stringr)
 ui <- nlmixr(model)

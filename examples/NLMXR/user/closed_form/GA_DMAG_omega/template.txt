@@ -1,0 +1,27 @@
+library(nlmixr2)
+dataFile  <- "{data_dir}/newdata.csv"
+estOptions <- "focei"
+
+model <- function() {
+  ini({
+    tcl <- c(0,100,100000) # Log Cl
+    ## You may also label the preceding line with label("label text")
+    tv <- c(0,500,10000)
+    ## the label("Label name") works with all models
+    eta.cl ~ sqrt(0.4)
+	eta.v ~ sqrt(0.3) 
+	{kaeta[1]}
+	{alag[1]}
+    prop.sd <- sqrt(0.1) 
+    add.sd <- sqrt(10)
+	tka <- c(0,2)
+  })
+  model({ 
+    cl <- tcl * exp(eta.cl)
+    v <-  tv * exp(eta.v )   
+	ka <- tka {kaeta[2]}
+	{alag[2]}
+    linCmt() ~ prop(prop.sd)  + add(add.sd)
+  })
+}
+ 
